@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.13.1
+- Szutr na Paścia Góra Access dopasowany do zdjęć: szary tłuczeń z drobnym ziarnem i ciemniejszym, ubitym pasem pośrodku
+
 ## 0.13.0
 - Las na prawdziwych mapach wygląda jak Las Chełmiecki: gęste świerki i buki (ciągły podszyt z paproci i łopianu), pochmurne, rozproszone światło i mgła
 - Tekstury lasu (igły świerka, liście buka, roślina podszytu, kora) wygenerowane w Magnific i wycięte do kart z przezroczystością

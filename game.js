@@ -85,7 +85,7 @@ function tuftGeo(){const P=[];for(let i=0;i<7;i++){const a=i*.9,x=Math.cos(a)*.1
 
 /* ---------- las świerkowo-bukowy (prawdziwe mapy) ---------- */
 const FOREST={sky:['#a9b9b4','#e2e6df'],fog:0xb8c3b4,far:150,sun:0xfff0d8,dirt:[.30,.22,.14],ground:[.12,.21,.07],alt:[.17,.27,.09],side:.16,mount:0x70857a,hemi:1.45,sunI:1.0};
-const GRAVEL=[.50,.47,.41];
+const GRAVEL=[.56,.55,.52];
 function gmesh(P,N,U,I){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
 function cardsGeo(cards){const P=[],N=[],U=[],I=[];for(const c of cards){const k=P.length/3,{o,d,n,L,W,cen}=c,sd=d.clone().cross(n).normalize();
   const a=cen?o.clone().addScaledVector(d,-L/2):o.clone(),q=[[0,-1],[1,-1],[1,1],[0,1]];
@@ -143,7 +143,9 @@ function buildWorld(){
   for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d),a=wd(s,d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
     const nz=noise(s*.3,d*.3),t=smooth(HW-.7,HW+.7,a+(nz-.5)*1.6),gn=noise(s*.07+9,d*.07);
     const rut=1-.18*Math.exp(-Math.pow((a-.8)*2.2,2))+(noise(s*.5,d*2)-.5)*.16;
-    let c=[0,1,2].map(k=>lerp(B.dirt[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
+    let dc=B.dirt;
+    if(RT&&RT.surf==='gravel'){const sp=.8+.4*noise(s*5.3,d*5.3)+.15*(hash(Math.floor(s*6),Math.floor(d*6))-.5),mid=Math.exp(-Math.pow(d/.9,2));dc=[0,1,2].map(k=>lerp(B.dirt[k]*sp,[.34,.29,.23][k]*(.9+.2*noise(s*1.3,d*3)),mid*.8))}
+    let c=[0,1,2].map(k=>lerp(dc[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
     if(biome&&a>5){const band=.78+.34*hash(Math.floor(y*1.3+noise(s*.04,d)*2),2);c=c.map(v=>v*band)}
     if(s>LEN-.6&&s<LEN+.9&&a<HW){const k=(Math.floor(d*1.5)+Math.floor(s*1.5))&1;c=[k,k,k]}
     Col.push(...c)}}
