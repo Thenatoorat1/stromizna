@@ -48,7 +48,7 @@ document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(65,1,.1,900);
 const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
 addEventListener('resize',resize);resize();
-let scene, sun, chunks=[], world, skyMesh, mounts, bike;
+let scene, sun, chunks=[], world, skyMesh, mounts, bike, riderModel=null;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
 
@@ -112,7 +112,7 @@ function buildWorld(){
   const b=new THREE.Mesh(new THREE.BoxGeometry(HW*2+.9,1,.15),new THREE.MeshBasicMaterial({map:t}));b.position.y=4.3;g.add(b);g.position.set(x,y,-s);scene.add(g)};
  gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
- bike=makeBike();scene.add(bike.root,bike.pivot);
+ bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);
  dust.init();
 }
 
@@ -241,21 +241,71 @@ function makeBike(){
  const shoes=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.07,.22),black);rider.add(m);return m});
  rider.add(hips,chest,hd);[hips,chest].forEach(m=>m.castShadow=true);
  const Z5=[0,0,0,0,0],I4=new THREE.Matrix4(),V0=V(0,0,0);
+ let model=null;
  function pose(crouch,trick,crank,shift=0,rise=0,fx=null){
   const tk=fx?fx.tk:Z5,F=fx?fx.F:I4,RO=fx?fx.RO:V0,su=tk[1],cc=tk[2],tb=tk[4]-tk[3];
   const hip=V(0,1.08-crouch*.2+rise,.27+crouch*.04+shift), sh=V(tb*.12,1.45-crouch*.24+trick*.12+rise*.6-.4*su,-.06+trick*.12+shift*.6-.45*su);
+  const feet=[],hands=[];
   span(torso,hip,sh);hips.position.copy(hip);chest.position.copy(sh);hd.position.set(0,sh.y+.24,sh.z-.1);
   [-1,1].forEach((x,i)=>{const k=i?'r':'l',a=crank+i*Math.PI;
    const ped=V(x*.13,.36+Math.sin(a)*.17,.08+Math.cos(a)*.17);span(cranks[i],V(x*.07,.36,.08),ped);pedals[i].position.copy(ped);
    const foot=ped.clone().add(V(0,.045,0)).applyMatrix4(F).sub(RO);
    if(su)foot.lerp(V(x*.13,hip.y+.03,hip.z+.8),su);
    if(cc&&i===0)foot.lerp(V(.2,.92,-.1),cc);
-   shoes[i].position.copy(foot);
+   shoes[i].position.copy(foot);feet.push(foot.clone());
    const h=V(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,V(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
    const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).applyMatrix4(F).sub(RO).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
-   span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand)})}
+   span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand);hands.push(hand.clone())});
+  if(model)model.drive(rider,{hip:V(0,hip.y,hip.z),sh,feet,hands})}
+ function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend};
+ return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel};
+}
+
+/* ---------- model rowerzysty (GLB ze szkieletem) sterowany kośćmi ---------- */
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_wa=V(0,0,0),_wb=V(0,0,0);
+function aimB(bone,child,dir){
+ bone.getWorldPosition(_wa);child.getWorldPosition(_wb);_wb.sub(_wa).normalize();
+ _qa.setFromUnitVectors(_wb,dir);bone.getWorldQuaternion(_qb).premultiply(_qa);
+ bone.parent.getWorldQuaternion(_qa).invert();bone.quaternion.copy(_qb.premultiply(_qa));bone.updateMatrixWorld(true);
+}
+function riderRig(gltf){
+ const G=new THREE.Group(),S=2.0,sc=gltf.scene;G.scale.setScalar(S);G.rotation.y=Math.PI/2;G.add(sc);
+ const by=n=>sc.getObjectByName(n),L=(a,b)=>`tripo0_${a}_Limb_${b}`;
+ const N={pel:by('tripo1_Left_Limb_0'),ch:by('tripoHead_0'),hd:by('tripoHead_1'),hd2:by('tripoHead_2'),cl:by('bone_5'),
+  sh:[by('bone_26'),by('bone_6')],el:[by('bone_27'),by('bone_7')],wr:[by('bone_28'),by('bone_8')],
+  hp:[by(L('Left',0)),by(L('Right',0))],kn:[by(L('Left',1)),by(L('Right',1))],an:[by(L('Left',2)),by(L('Right',2))],to:[by(L('Left',3)),by(L('Right',3))]};
+ const bones=[N.pel,N.ch,N.hd,...N.sh,...N.el,...N.hp,...N.kn,...N.an];
+ const bind=bones.map(b=>[b,b.quaternion.clone()]);
+ sc.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=true;const m=o.material;m.metalness=0;m.roughness=.75;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=4;m.map.needsUpdate=true}}});
+ G.updateMatrixWorld(true);
+ const dist=(a,b)=>a.getWorldPosition(_wa).distanceTo(b.getWorldPosition(_wb));
+ const len={arm:[dist(N.sh[1],N.el[1]),dist(N.el[1],N.wr[1])],leg:[dist(N.hp[1],N.kn[1]),dist(N.kn[1],N.an[1])]};
+ const P=V(0,0,0),Q=V(0,0,0),W=V(0,0,0);
+ function drive(rider,T){
+  rider.updateWorldMatrix(true,false);
+  for(const [b,q] of bind)b.quaternion.copy(q);
+  G.position.set(0,0,0);G.updateMatrixWorld(true);
+  N.hp[0].getWorldPosition(P);N.hp[1].getWorldPosition(Q);P.add(Q).multiplyScalar(.5);rider.worldToLocal(P);
+  G.position.copy(T.hip).sub(P);G.updateMatrixWorld(true);
+  const toW=v=>rider.localToWorld(v.clone()),dirW=v=>v.clone().transformDirection(rider.matrixWorld);
+  /* tułów i głowa */
+  const shW=toW(T.sh);N.pel.getWorldPosition(P);const td=shW.clone().sub(P).normalize();
+  aimB(N.pel,N.ch,td);N.ch.getWorldPosition(P);aimB(N.ch,N.hd,shW.clone().sub(P).normalize());
+  const tl=T.sh.clone().sub(T.hip).normalize(),hdir=dirW(tl.multiplyScalar(.4).add(V(0,1,-.35).multiplyScalar(.6)).normalize());
+  aimB(N.hd,N.hd2,hdir);
+  /* ręce i nogi: dwukostkowe IK z biegunem */
+  const limb=(root,mid,end,target,pole,l1,l2,after)=>{
+   root.getWorldPosition(P);const rl=rider.worldToLocal(P.clone()),tl2=rider.worldToLocal(target.clone());
+   const kl=ik(rl,tl2,l1,l2,pole),kw=toW(kl);
+   aimB(root,mid,kw.clone().sub(P).normalize());
+   mid.getWorldPosition(P);aimB(mid,end,target.clone().sub(P).normalize());if(after)after()};
+  for(let i=0;i<2;i++){const x=i?1:-1;
+   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.03,.07))),V(x,-.3,.3),len.arm[0],len.arm[1]);
+   limb(N.hp[i],N.kn[i],N.an[i],toW(T.feet[i].clone().add(V(0,.065,.05))),V(x*.15,0,-1),len.leg[0],len.leg[1],
+    ()=>aimB(N.an[i],N.to[i],dirW(V(0,-.3,-1).normalize())))}
+ }
+ return{G,drive};
 }
 
 /* ---------- kurz i dźwięk ---------- */
@@ -502,6 +552,7 @@ $('go').onclick=start;
 $('reroll').onclick=()=>{seed=1+Math.floor(Math.random()*9000);rebuild()};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{biome=+b.dataset.b;document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',o===b));rebuild()};
 rebuild();
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
 let last=performance.now();
 renderer.setAnimationLoop(now=>{const dt=clamp((now-last)/1000,0,.05);last=now;frame(dt)});
 window.__g={get P(){return P},get T(){return T},get mode(){return mode},step,start,trailAng,end};
