@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.18.2
+- Naprawiony ślad opony, który rysował się obok roweru na trasach z mapy (zakosy): położenie tylnego koła liczone teraz ze światowej pozycji i kierunku roweru, a nie z osi trasy, więc ślad (i kamyczki) startuje dokładnie spod tylnego koła
+
 ## 0.18.1
 - Mobilnie: prędkość (z paskiem wheelie) przeniesiona na górę ekranu, żeby nie była pod przyciskami; mniejsza minimapa i komunikaty niżej
 - Po udanym triku (salto, spin, trik Q/E, whip) rider dostaje chwilowe przyspieszenie (Turbo): kopniak prędkości plus ok. 1,3-2,5 s mocniejszego przyspieszania i wyższy limit prędkości, im lepszy trik, tym mocniej

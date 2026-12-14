@@ -464,7 +464,7 @@ const trk={M:2600,init(){this.k=0;this.last=null;this.brk=true;const M=this.M;th
  reset(){this.pos.fill(0);this.m.geometry.attributes.position.needsUpdate=true;this.brk=true;this.last=null;this.sp.fill(-9999);this.sv.forEach(v=>v[3]=0)},
  put(i,x,y,z,nx,nz,w){const o=(i%this.M)*6;this.pos[o]=x-nx*w;this.pos[o+1]=y;this.pos[o+2]=z-nz*w;this.pos[o+3]=x+nx*w;this.pos[o+4]=y;this.pos[o+5]=z+nz*w},
  step(dt,inp){if(!this.m)return;if(waterTex)waterTex.offset.y-=dt*.9;
-  const rs=P.s-.55*Math.cos(P.psi),rd=P.d-.55*Math.sin(P.psi),x=cx(rs)+rd,z=-rs,gr=!P.air&&P.crashT<=0&&mode!=='menu';
+  const wx=cx(P.s)+P.d-.62*Math.sin(P.psi),wz=-P.s+.62*Math.cos(P.psi),rs=-wz,rd=wx-cx(rs),x=wx,z=wz,gr=!P.air&&P.crashT<=0&&mode!=='menu';
   if(gr&&P.v>1.5){const y=ground(rs,rd)+.035;
    if(!this.last||this.brk||Math.hypot(x-this.last[0],z-this.last[2])>.3){
     let dx=0,dz=-1;if(this.last&&!this.brk){dx=x-this.last[0];dz=z-this.last[2];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
