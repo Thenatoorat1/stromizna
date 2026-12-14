@@ -188,7 +188,7 @@ function makeBike(){
    const h=V(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,V(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
    const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
    span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand)})}
- pose(0,0,0);const pivot=new THREE.Group();return{root,body,frame,rider,wheels,pose,pivot};
+ frame.position.y=rider.position.y=-.5;pose(0,0,0);const pivot=new THREE.Group();return{root,body,frame,rider,wheels,pose,pivot};
 }
 
 /* ---------- kurz i dźwięk ---------- */
