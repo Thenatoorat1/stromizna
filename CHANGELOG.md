@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.9
+- Dźwięk kamyczków cichszy (około 3x) i słychać go tylko co jakiś czas (odstęp 1,5-4 s).
+
 ## 0.20.8
 - Naprawa: głośniczek i opcja Dźwięk wył. teraz zatrzymują muzykę (na telefonach głośność elementu audio jest ignorowana, więc muzykę pauzujemy).
 
