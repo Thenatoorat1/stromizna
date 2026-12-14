@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.17.0
+- Strumyk w rowie na Paścia Góra Access (płynąca woda, szum słychać blisko rowu)
+- Dźwięki generowane w przeglądarce: chrzęst szutru zależny od prędkości, hamowania i poślizgu, stuknięcia kamyczków spod koła, szum lasu, śpiew ptaków, szum strumyka
+- Muzyka drum and bass (172 BPM, bas reese, perkusja, melodia), która robi się gęstsza wraz z prędkością. Klawisz M wyłącza i włącza muzykę
+
 ## 0.16.0
 - Paścia Góra Access: rów wzdłuż prawej strony drogi, prawie na całej długości (od ok. 70 m do końca), ciemniejszy, bez podszytu w środku
 - Za metą rogatka w biało-czerwone pasy, zamykająca drogę
