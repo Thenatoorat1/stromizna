@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.10.0
+- Teren w wyższej rozdzielczości: siatka dwa razy gęstsza wzdłuż trasy i gęstsza przy ścieżce
+- Nowa tekstura gruntu ze zdjęciowym detalem (Magnific) i mapa normalnych: widać żwir, igły i nierówności; tekstura jest mieszana w dwóch skalach, żeby nie było widać powtórzeń
+- Więcej trawy i zróżnicowanie kolorów łąki, ostrzejsze cienie (mapa cieni 2048) i wyższa ostrość na ekranach HiDPI
+
 ## 0.9.5
 - Chwyt kierownicy przerobiony: nadgarstek wyżej i za gripem, kostki palców nad nim, a każdy palec zgina się w trzech stawach i obejmuje grip
 

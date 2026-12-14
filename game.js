@@ -42,7 +42,7 @@ function ground(s,d){
 
 /* ---------- scena ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(65,1,.1,900);
@@ -55,6 +55,9 @@ const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness
 function canvasTex(n,draw){const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const detail=canvasTex(256,(g,n)=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,n,n);const r=rng(5);for(let i=0;i<5200;i++){const v=150+r()*105|0;g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.arc(r()*n,r()*n,.5+r()*r()*3.2,0,7);g.fill()}});
 detail.anisotropy=8;
+const texL=new THREE.TextureLoader(),maxAn=8;
+function ldTex(u,enc){const t=texL.load(u+'?v='+VERSION);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAn;if(enc)t.encoding=enc;return t}
+const groundTex=ldTex('assets/ground.jpg'),groundNrm=ldTex('assets/ground_n.jpg');
 const puff=canvasTex(64,g=>{const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 
 function merge(parts){const P=[],N=[],C=[];for(const [geo,color,m] of parts){const g=geo.index?geo.toNonIndexed():geo.clone();if(m)g.applyMatrix4(m);const c=new THREE.Color(color),pos=g.attributes.position,no=g.attributes.normal;for(let i=0;i<pos.count;i++){P.push(pos.getX(i),pos.getY(i),pos.getZ(i));N.push(no.getX(i),no.getY(i),no.getZ(i));const k=.85+.3*hash(i,pos.getY(i));C.push(c.r*k,c.g*k,c.b*k)}}
@@ -70,26 +73,30 @@ function buildWorld(){
  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,35,B.far);world=scene;
  scene.add(new THREE.HemisphereLight(0xcfe0ff,biome?0x8a4a28:0x4a5530,1.05));
- sun=new THREE.DirectionalLight(B.sun,1.6);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+ sun=new THREE.DirectionalLight(B.sun,1.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
  const sky=canvasTex(256,(g,n)=>{const gr=g.createLinearGradient(0,0,0,n);gr.addColorStop(0,B.sky[0]);gr.addColorStop(.46,B.sky[1]);gr.addColorStop(1,B.sky[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);if(!biome){const r=rng(9);for(let i=0;i<260;i++){g.fillStyle='rgba(255,250,235,.06)';g.beginPath();g.ellipse(r()*n,50+r()*60,8+r()*16,3+r()*5,0,0,7);g.fill()}}});
  skyMesh=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,fog:false}));scene.add(skyMesh);
  mounts=new THREE.Group();const r=rng(seed);
  for(let i=0;i<22;i++){const a=i/22*6.283,h=45+r()*90;const m=new THREE.Mesh(new THREE.ConeGeometry(70+r()*60,h,biome?6:9),new THREE.MeshBasicMaterial({color:new THREE.Color(B.mount).lerp(new THREE.Color(B.sky[1]),.35+r()*.3),fog:false}));m.position.set(Math.cos(a)*470,h/2-90,Math.sin(a)*470);mounts.add(m)}
  scene.add(mounts);
- const ground_m=mat(0xffffff,{vertexColors:true,map:detail,roughness:1});
+ const ground_m=mat(0xffffff,{vertexColors:true,map:groundTex,normalMap:groundNrm,roughness:1});
+ ground_m.normalScale.set(1.1,1.1);
+ ground_m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
+  vec4 t1=texture2D(map,vUv),t2=texture2D(map,vUv*.137+vec2(.31,.57));
+  diffuseColor*=vec4(t1.rgb*clamp(t2.rgb*1.25,.55,1.35),1.);`)};
  const veg=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.9});
  const rockM=mat(biome?0xa4532f:0x77766d,{flatShading:true});
  const tuftM=mat(biome?0xb59a4a:0x5c8a24,{side:THREE.DoubleSide});
  const treeG=biome?cactusGeo():pineGeo(), rockG=rockGeo(), tuftG=tuftGeo();
- const ds=[];for(let d=-48;d<=48;){ds.push(d);const a=Math.abs(d);d+=a<6?.55:a<14?1.4:a<24?3:6}
+ const ds=[];for(let d=-48;d<=48;){ds.push(d);const a=Math.abs(d);d+=a<6?.36:a<14?.9:a<24?2.2:5}
  chunks=[];const C=50,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
  for(let s0=-50;s0<LEN+200;s0+=C){
-  const g=new THREE.Group(),P=[],U=[],Col=[],I=[],n=C+1;
-  for(let i=0;i<n;i++){const s=s0+i,x0=cx(s);for(const d of ds){const y=ground(s,d),a=Math.abs(d);P.push(x0+d,y,-s);U.push((x0+d)/5,s/5);
+  const g=new THREE.Group(),P=[],U=[],Col=[],I=[],n=2*C+1;
+  for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d),a=Math.abs(d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
     const nz=noise(s*.3,d*.3),t=smooth(HW-.7,HW+.7,a+(nz-.5)*1.6),gn=noise(s*.07+9,d*.07);
     const rut=1-.18*Math.exp(-Math.pow((a-.8)*2.2,2))+(noise(s*.5,d*2)-.5)*.16;
-    let c=[0,1,2].map(k=>lerp(B.dirt[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz),t));
+    let c=[0,1,2].map(k=>lerp(B.dirt[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
     if(biome&&a>5){const band=.78+.34*hash(Math.floor(y*1.3+noise(s*.04,d)*2),2);c=c.map(v=>v*band)}
     if(s>LEN-.6&&s<LEN+.9&&a<HW){const k=(Math.floor(d*1.5)+Math.floor(s*1.5))&1;c=[k,k,k]}
     Col.push(...c)}}
@@ -102,7 +109,7 @@ function buildWorld(){
   inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
-  for(let i=0;i<(biome?110:700);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
+  for(let i=0;i<(biome?160:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
   for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
   inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
