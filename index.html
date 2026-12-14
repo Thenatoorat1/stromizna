@@ -14,6 +14,7 @@ html,body{height:100%;overflow:hidden;margin:0;padding:0}
 body{background:var(--ink);color:var(--paper);font-family:var(--f);user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;display:block}
 .layer{position:fixed;inset:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:15px;letter-spacing:.1em;opacity:.7;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
 #hud{pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 .c{position:absolute}
 #tl{left:max(16px,env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
@@ -56,6 +57,7 @@ button:focus-visible{outline:3px solid var(--ok)}
  <div class="c" id="msg"></div>
 </div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Bez rąk</button><button id="bE">Whip</button><button id="bJ">Skok</button><button id="bB">Hamuj</button></div>
+<div id="ver"></div>
 <div id="menu" class="layer"><div class="box">
  <h1>Stro<em>mizna</em></h1>
  <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
@@ -68,6 +70,6 @@ button:focus-visible{outline:3px solid var(--ok)}
  </div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="game.js"></script>
+<script>const VERSION="0.5.0";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

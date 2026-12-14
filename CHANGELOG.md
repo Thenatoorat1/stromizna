@@ -1,0 +1,22 @@
+# Historia wersji
+
+Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
+
+## 0.5.0
+- Rower downhillowy full suspension: widelec, wahacz, amortyzator, koła mullet, hamulce tarczowe, łańcuch
+- Animowana amortyzacja przodu i tyłu (lądowania, hamowanie, wheelie, drgania)
+
+## 0.4.0
+- Kolarz spada z roweru i turla się po upadku
+- Nowy kask full-face
+
+## 0.3.0
+- Wheelie pod S z paskiem równowagi i punktami
+- Hamulec pod Ctrl
+
+## 0.2.0
+- Skok ładowany przytrzymaniem spacji
+- Nowa fizyka roweru (poślizg, przechył, ugięcie) i pedałowanie
+
+## 0.1.0
+- Pierwszy prototyp: losowe trasy, las i kanion, skoki, triki, życia
