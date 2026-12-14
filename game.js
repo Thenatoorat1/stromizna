@@ -297,7 +297,8 @@ function riderRig(gltf){
  const N={pel:by('tripo1_Left_Limb_0'),ch:by('tripoHead_0'),hd:by('tripoHead_1'),hd2:by('tripoHead_2'),cl:by('bone_5'),
   sh:[by('bone_26'),by('bone_6')],el:[by('bone_27'),by('bone_7')],wr:[by('bone_28'),by('bone_8')],
   hp:[by(L('Left',0)),by(L('Right',0))],kn:[by(L('Left',1)),by(L('Right',1))],an:[by(L('Left',2)),by(L('Right',2))],to:[by(L('Left',3)),by(L('Right',3))],fg:[by('bone_29'),by('bone_9')]};
- const bones=[N.pel,N.ch,N.hd,...N.sh,...N.el,...N.hp,...N.kn,...N.an];
+ const bones=[N.pel,N.ch,N.hd,...N.wr,...N.sh,...N.el,...N.hp,...N.kn,...N.an];
+ for(let k=9;k<=44;k++){const fb=by('bone_'+k);if(fb)bones.push(fb)}
  const bind=bones.map(b=>[b,b.quaternion.clone()]);
  sc.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=true;const m=o.material;m.metalness=0;m.roughness=.75;if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=4;m.map.needsUpdate=true}}});
  G.updateMatrixWorld(true);
