@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.9.5
+- Chwyt kierownicy przerobiony: nadgarstek wyżej i za gripem, kostki palców nad nim, a każdy palec zgina się w trzech stawach i obejmuje grip
+
 ## 0.9.4
 - Chwyt kierownicy jak w rzeczywistości: nadgarstek za gripem, dłoń na nim, a palce zaciśnięte wokół kierownicy
 

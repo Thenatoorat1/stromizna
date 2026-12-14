@@ -306,7 +306,7 @@ function riderRig(gltf){
  const len={arm:[dist(N.sh[1],N.el[1]),dist(N.el[1],N.wr[1])],leg:[dist(N.hp[1],N.kn[1]),dist(N.kn[1],N.an[1])]};
  const P=V(0,0,0),Q=V(0,0,0),W=V(0,0,0);
  const fb=[[29,33,37,41],[9,13,17,21]];
- function curl(i,ax){fb[i].forEach((b0,k)=>{for(let j=1;j<4;j++){const bn=by('bone_'+(b0+j));bn&&rotW(bn,ax,k?-.62:-.3)}})}
+ function curl(i,ax){fb[i].forEach((b0,k)=>{const cu=k?[-.55,-1,-.9]:[-.3,-.5,-.4];for(let j=0;j<3;j++){const bn=by('bone_'+(b0+j));bn&&rotW(bn,ax,cu[j])}})}
  function drive(rider,T){
   rider.updateWorldMatrix(true,false);
   for(const [b,q] of bind)b.quaternion.copy(q);
@@ -326,8 +326,8 @@ function riderRig(gltf){
    aimB(root,mid,kw.clone().sub(P).normalize());
    mid.getWorldPosition(P);aimB(mid,end,target.clone().sub(P).normalize());if(after)after()};
   for(let i=0;i<2;i++){const x=i?1:-1;
-   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.055,.055))),V(x,-.3,.3),len.arm[0],len.arm[1],
-    ()=>{aimB(N.wr[i],N.fg[i],dirW(V(x*-.1,-.4,-.91).normalize()));curl(i,dirW(V(1,0,0)))});
+   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.05,.13))),V(x,-.3,.3),len.arm[0],len.arm[1],
+    ()=>{aimB(N.wr[i],N.fg[i],dirW(V(x*-.1,-.2,-.98).normalize()));curl(i,dirW(V(1,0,0)))});
    limb(N.hp[i],N.kn[i],N.an[i],toW(T.feet[i].clone().add(V(0,.065,.05))),V(x*.15,0,-1),len.leg[0],len.leg[1],
     ()=>aimB(N.an[i],N.to[i],dirW(V(0,-.3,-1).normalize())))}
  }
