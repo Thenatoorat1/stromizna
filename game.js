@@ -501,10 +501,11 @@ function loadAudio(){
  for(const[k,f]of[['rollG','roll_gravel'],['rollR','roll_road'],['free','freewheel']])dec('assets/audio/'+f+'.mp3').then(b=>{au[k]=lp(b)}).catch(()=>{});
  au.peb=[];for(const i of[1,2,3])dec('assets/audio/peb'+i+'.mp3').then(b=>au.peb.push(b)).catch(()=>{});
  au.mel={race:new Audio('assets/audio/music_race.mp3?v='+VERSION),menu:new Audio('assets/audio/music_menu.mp3?v='+VERSION)};
- for(const k in au.mel){const e=au.mel[k];e.loop=true;e.volume=0;e.addEventListener('error',()=>{au.mel=null})}}
+ for(const k in au.mel){const e=au.mel[k];e.loop=true;e.volume=0;e.addEventListener('error',()=>{au.mel=null})}
+ try{au.mg=au.c.createGain();au.mg.gain.value=SV.muted?0:SV.mv/100;au.mg.connect(au.c.destination);for(const k in au.mel){au.mel[k].volume=1;au.c.createMediaElementSource(au.mel[k]).connect(au.mg)}au.mgOk=true}catch(e){au.mgOk=false}}
 function musicCtl(n){const m=au&&au.mel;if(!m)return;const want=(!musicOn||SV.muted)?null:(mode==='play'?'race':'menu');
  if(au.cur!==want){for(const k in m)if(k!==want)m[k].pause();if(want){const e=m[want];e.currentTime=want==='race'?0:e.currentTime;const pr=e.play();pr&&pr.catch(()=>{au.cur=null})}au.cur=want}
- if(want)m[want].volume=Math.min(1,(want==='race'?.5+.25*n:.45)*(SV.muted?0:SV.mv/100))}
+ if(want)m[want].volume=Math.min(1,(want==='race'?.5+.25*n:.45)*(au.mgOk?1:SV.mv/100))}
 addEventListener('pointerdown',()=>{audioInit();au&&au.c.resume()});addEventListener('keydown',()=>{audioInit();au&&au.c.resume()});
 function musicTick(){if(!au||au.mel||!musicOn||mode!=='play'||au.c.state!=='running'){if(au)au.nt=0;return}
  const c=au.c,SD=60/172/4;if(!au.nt||au.nt<c.currentTime-.2){au.nt=c.currentTime+.05}

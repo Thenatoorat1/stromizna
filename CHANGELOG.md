@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.10
+- Naprawa suwaków głośności: muzyka idzie teraz przez WebAudio (osobny regulator), więc suwak muzyki działa też na telefonach; suwak efektów już działał na głównym torze dźwięku.
+
 ## 0.20.9
 - Dźwięk kamyczków cichszy (około 3x) i słychać go tylko co jakiś czas (odstęp 1,5-4 s).
 
