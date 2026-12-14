@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.18.0
+- Prawdziwe nagrania z Magnific zamiast syntezatora: muzyka drum and bass do jazdy (ok. 2,7 min) i spokojniejszy utwór w menu, pętle szutru, lasu i strumyka oraz trzy wersje kamyczków
+- Muzyka przełącza się sama (menu / jazda), głośniejsza przy większej prędkości, M ją wyłącza. Syntezator zostaje jako zapas, gdyby pliki się nie wczytały
+
 ## 0.17.0
 - Strumyk w rowie na Paścia Góra Access (płynąca woda, szum słychać blisko rowu)
 - Dźwięki generowane w przeglądarce: chrzęst szutru zależny od prędkości, hamowania i poślizgu, stuknięcia kamyczków spod koła, szum lasu, śpiew ptaków, szum strumyka
