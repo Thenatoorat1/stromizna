@@ -13,16 +13,16 @@ const BIOMES=[
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
 let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
-const MAPS=[{id:'stary-singiel',name:'Stary Singiel'},{id:'pascia-gora-access',name:'Paścia Góra Access'}],mapCache={};
-function prepMap(d){
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel'}],mapCache={};
+function prepMap(d,mp){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
- return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:2.3,
+ return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,
   cx:s=>at(d.cx,s),cosA:s=>{const k=(at(d.cx,s+3)-at(d.cx,s-3))/6;return 1/Math.sqrt(1+k*k)},
   base:s=>s<0?d.ele[0]-s*.1:s>L?d.ele[d.ele.length-1]-(s-L)*.1:at(d.ele,s),
   side:(s,dd)=>{const fx=clamp((s-g.s0)/g.ds,0,g.nS-1.001),fy=clamp((dd-g.d0)/g.dd,0,g.nD-1.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=i*g.nD+j;
    return lerp(lerp(h[k],h[k+1],v),lerp(h[k+g.nD],h[k+g.nD+1],v),u)}}}
-const loadMap=id=>mapCache[id]||(mapCache[id]=fetch('assets/maps/'+id+'.json?v='+VERSION).then(r=>r.json()).then(prepMap));
+const loadMap=id=>mapCache[id]||(mapCache[id]=fetch('assets/maps/'+id+'.json?v='+VERSION).then(r=>r.json()).then(d=>prepMap(d,MAPS.find(m=>m.id===id))));
 
 /* ---------- generator trasy ---------- */
 function makeTrack(){
@@ -34,7 +34,8 @@ function makeTrack(){
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
  for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)&&(!RT||r()<.45)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2))*dm(s),r:.42+r()*.25,rock:true});
- for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
+if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+1.3+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<.3})}
+ else for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
  const rb=rng(seed*13+biome+5);
  for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:clamp(side*(HW+1.4+Math.pow(rb(),1.5)*17)*dm(s),-46,46),r:sz/1.15,rock:true})}
  T={p,jumps,drops,obs,bucket};
@@ -82,12 +83,44 @@ function cactusGeo(){const c=(r,h)=>new THREE.CylinderGeometry(r,r,h,8);return m
 function rockGeo(){const g=new THREE.IcosahedronGeometry(1,1).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.75+.5*hash(Math.round(x*9)+Math.round(z*9)*3,Math.round(y*9));p.setXYZ(i,x*k,y*k*.75,z*k)}g.computeVertexNormals();return g}
 function tuftGeo(){const P=[];for(let i=0;i<7;i++){const a=i*.9,x=Math.cos(a)*.16,z=Math.sin(a)*.16,w=.035;P.push(x-w,0,z, x+w,0,z, x*2.2,.34+.2*hash(i,3),z*2.2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const n=new Float32Array(P.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));return g}
 
+/* ---------- las świerkowo-bukowy (prawdziwe mapy) ---------- */
+const FOREST={sky:['#a9b9b4','#e2e6df'],fog:0xb8c3b4,far:150,sun:0xfff0d8,dirt:[.30,.22,.14],ground:[.12,.21,.07],alt:[.17,.27,.09],side:.16,mount:0x70857a,hemi:1.45,sunI:1.0};
+const GRAVEL=[.50,.47,.41];
+function gmesh(P,N,U,I){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
+function cardsGeo(cards){const P=[],N=[],U=[],I=[];for(const c of cards){const k=P.length/3,{o,d,n,L,W,cen}=c,sd=d.clone().cross(n).normalize();
+  const a=cen?o.clone().addScaledVector(d,-L/2):o.clone(),q=[[0,-1],[1,-1],[1,1],[0,1]];
+  for(const [u,v] of q){const p=a.clone().addScaledVector(d,u*L).addScaledVector(sd,v*W/2);P.push(p.x,p.y,p.z);const nn=n.clone().multiplyScalar(.45).add(V(0,.55,0)).normalize();N.push(nn.x,nn.y,nn.z);U.push(u,(v+1)/2)}
+  I.push(k,k+1,k+2,k,k+2,k+3)}return gmesh(P,N,U,I)}
+function trunkGeo(h,r0,r1,seg,rep){const P=[],N=[],U=[],I=[],rows=6;for(let j=0;j<=rows;j++){const t=j/rows,r=lerp(r0,r1,Math.pow(t,.8));for(let i=0;i<=seg;i++){const a=i/seg*6.2832;P.push(Math.cos(a)*r,t*h,Math.sin(a)*r);N.push(Math.cos(a),.1,Math.sin(a));U.push(i/seg*2,t*h/rep)}}
+ for(let j=0;j<rows;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;I.push(a,b,a+1,a+1,b,b+1)}return gmesh(P,N,U,I)}
+function spruceFoliage(){const r=rng(11),cards=[],NW=22;
+ for(let k=0;k<NW;k++){const t=k/(NW-1),y=2.4+t*13.6,L=lerp(3.1,.6,Math.pow(t,.8)),nb=6-Math.floor(t*2.2);
+  for(let i=0;i<nb;i++){const a=k*2.399+i*6.2832/nb+(r()-.5)*.5,dr=lerp(.38,-.05,t)+(r()-.5)*.15,d=V(Math.cos(a)*Math.cos(dr),-Math.sin(dr),Math.sin(a)*Math.cos(dr)).normalize();
+   const roll=(r()-.5)*1.3,up=V(0,1,0),n=up.clone().applyAxisAngle(d,roll).normalize();cards.push({o:V(0,y,0).addScaledVector(d,.12),d,n,L:L*(.85+r()*.3),W:L*.78})}}
+ for(let i=0;i<4;i++){const a=i*1.571,d=V(Math.cos(a)*.35,.94,Math.sin(a)*.35).normalize(),n=V(-Math.sin(a),0,Math.cos(a));cards.push({o:V(0,15.6,0),d,n,L:1.6,W:1.1})}
+ return cardsGeo(cards)}
+function beechFoliage(){const r=rng(23),cards=[];
+ for(let i=0;i<46;i++){const a=r()*6.283,b=Math.acos(2*r()-1),rad=Math.cbrt(r()),c=V(Math.sin(b)*Math.cos(a)*3.4*rad,9.8+Math.cos(b)*2.4*rad,Math.sin(b)*Math.sin(a)*3.4*rad);
+  const d=V(r()-.5,r()-.5,r()-.5).normalize(),h=V(r()-.5,r()-.5,r()-.5).cross(d).normalize();cards.push({o:c,d,n:h,L:2.1+r()*.9,W:2.1+r()*.9,cen:true})}
+ return cardsGeo(cards)}
+function plantGeo(){const cards=[],r=rng(5);for(let i=0;i<3;i++){const a=i*2.1,d=V(Math.cos(a),0,Math.sin(a)),n=V(0,1,0);cards.push({o:V(0,.18+i*.04,0),d:d.clone().applyAxisAngle(V(0,1,0),0),n,L:1.3,W:1.3,cen:true});}
+ for(let i=0;i<2;i++){const a=i*3.1+.7,d=V(Math.cos(a),.6,Math.sin(a)).normalize();cards.push({o:V(0,.3,0),d,n:V(-Math.sin(a),0,Math.cos(a)),L:1.1,W:1.1,cen:true})}return cardsGeo(cards)}
+let forestA=null;
+function forestAssets(){if(forestA)return forestA;
+ const T=(u,e)=>ldTex('assets/forest/'+u,e),rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},sRGB=THREE.sRGBEncoding;
+ const bark=rep(T('bark.jpg',sRGB)),spr=T('spruce.png',sRGB),bee=T('beech.png',sRGB),pl=T('plant.png',sRGB);[spr,bee,pl].forEach(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping});
+ const fm=(map,color)=>new THREE.MeshStandardMaterial({map,color,alphaTest:.5,side:THREE.DoubleSide,roughness:1});
+ forestA={spruceTrunk:trunkGeo(17,.30,.05,8,2.2),beechTrunk:trunkGeo(11,.30,.08,9,2.5),spruceF:spruceFoliage(),beechF:beechFoliage(),plant:plantGeo(),
+  barkM:new THREE.MeshStandardMaterial({map:bark,color:0xc8c0b4,roughness:1}),beechBarkM:new THREE.MeshStandardMaterial({map:bark,color:0x9a9a94,roughness:1}),
+  spruceM:fm(spr,0xd6dccf),beechM:fm(bee,0xe3ead8),plantM:fm(pl,0xdfe6d6)};
+ return forestA}
+
 function buildWorld(){
- B=BIOMES[biome];makeTrack();
+ B=RT?Object.assign({},FOREST,{dirt:RT.surf==='gravel'?GRAVEL:FOREST.dirt}):BIOMES[biome];makeTrack();
  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
- scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,35,B.far);world=scene;
- scene.add(new THREE.HemisphereLight(0xcfe0ff,biome?0x8a4a28:0x4a5530,1.05));
- sun=new THREE.DirectionalLight(B.sun,1.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,RT?18:35,B.far);world=scene;
+ scene.add(new THREE.HemisphereLight(RT?0xe4f0ea:0xcfe0ff,biome?0x8a4a28:RT?0x38472a:0x4a5530,B.hemi||1.05));
+ sun=new THREE.DirectionalLight(B.sun,B.sunI||1.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
  const sky=canvasTex(256,(g,n)=>{const gr=g.createLinearGradient(0,0,0,n);gr.addColorStop(0,B.sky[0]);gr.addColorStop(.46,B.sky[1]);gr.addColorStop(1,B.sky[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);if(!biome){const r=rng(9);for(let i=0;i<260;i++){g.fillStyle='rgba(255,250,235,.06)';g.beginPath();g.ellipse(r()*n,50+r()*60,8+r()*16,3+r()*5,0,0,7);g.fill()}}});
  skyMesh=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,fog:false}));scene.add(skyMesh);
@@ -117,14 +150,17 @@ function buildWorld(){
   const w=ds.length;for(let i=0;i<n-1;i++)for(let j=0;j<w-1;j++){const a=i*w+j,b=a+w;I.push(a,a+1,b,a+1,b+1,b)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(Col,3));geo.setIndex(I);geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,ground_m);mesh.receiveShadow=true;g.add(mesh);
-  const inst=(geom,material,list,shadow)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geom,material,list.length);list.forEach((l,i)=>{E.set(l[5]||0,l[4],0);Q.setFromEuler(E);M.compose(V(l[0],l[1],l[2]),Q,V(l[3],l[3],l[3]));m.setMatrixAt(i,M)});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=shadow;g.add(m)};
+  const inst=(geom,material,list,shadow,tint)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geom,material,list.length);const cc=new THREE.Color();list.forEach((l,i)=>{E.set(l[5]||0,l[4],0);Q.setFromEuler(E);M.compose(V(l[0],l[1],l[2]),Q,V(l[3],l[3],l[3]));m.setMatrixAt(i,M);if(tint){const k=.78+.42*hash(l[0]*3.1,l[2]*1.7);cc.setRGB(k,k*(.94+.1*hash(l[2],l[0])),k*.9);m.setColorAt(i,cc)}});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=shadow;g.add(m)};
   const here=T.obs.filter(o=>o.s>=s0&&o.s<s0+C);
   const xy=(o,dy)=>[cx(o.s)+o.d,ground(o.s,o.d)+dy,-o.s];
-  inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
+  if(RT){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]);
+   inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
+  else inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
-  for(let i=0;i<(biome?160:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
+  for(let i=0;i<(biome?160:RT?450:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
   for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14)*dm(s);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
+  if(RT){const FA=forestA||forestAssets(),pl=[];for(let i=0;i<190;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.4+rr()*rr()*16)*dm(s);pl.push([cx(s)+d,ground(s,d)-.02,-s,.55+rr()*.9,rr()*6])}inst(FA.plant,FA.plantM,pl,false,1)}
   inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }

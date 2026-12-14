@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.13.0
+- Las na prawdziwych mapach wygląda jak Las Chełmiecki: gęste świerki i buki (ciągły podszyt z paproci i łopianu), pochmurne, rozproszone światło i mgła
+- Tekstury lasu (igły świerka, liście buka, roślina podszytu, kora) wygenerowane w Magnific i wycięte do kart z przezroczystością
+- Paścia Góra Access ma szutrową drogę (jasny żwir) zamiast ziemi; Stary Singiel zostaje ścieżką w ziemi
+- Losowe góry bez zmian
+
 ## 0.12.0
 - Druga trasa z Lasu Chełmieckiego: Paścia Góra Access (ok. 3,1 km, spadek ok. 190 m). To był dojazd pod górę, więc w grze jedzie się nim w dół (od szczytu do dołu)
 - Lepsze prostowanie śladów: zakręty i nawrotki są miękko ograniczane do ok. 50 stopni względem uśrednionego kierunku trasy, a teren wokół jest próbkowany wzdłuż obróconej osi, więc ślady z ostrymi nawrotami też się mieszczą
