@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.7.0
+- E + A/D: obrót roweru w lewo/prawo w powietrzu (pełny obrót = Spin 360, potem 720 itd.), trzeba dokończyć obrót przed lądowaniem
+- E bez kierunku: whip jak dotąd
+- Q + W: superman, Q + S: can-can, Q + A/D: tabletop w lewo/prawo, Q bez kierunku: bez rąk
+- Każdy trik ma własną animację kolarza i roweru, punkty i nazwę wyświetlaną w locie
+
 ## 0.6.0
 - Drzewa, kaktusy i kamienie poza trasą są twarde: zderzenie przy większej prędkości kończy się wywrotką, przy mniejszej odbijasz się i tracisz prędkość
 - Dodane głazy przy trasie, na które też można wpaść

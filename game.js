@@ -240,14 +240,19 @@ function makeBike(){
  const helmet=makeHelmet();hd.add(helmet);
  const shoes=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.07,.22),black);rider.add(m);return m});
  rider.add(hips,chest,hd);[hips,chest].forEach(m=>m.castShadow=true);
- function pose(crouch,trick,crank,shift=0,rise=0){
-  const hip=V(0,1.08-crouch*.2+rise,.27+crouch*.04+shift), sh=V(0,1.45-crouch*.24+trick*.12+rise*.6,-.06+trick*.12+shift*.6);
+ const Z5=[0,0,0,0,0],I4=new THREE.Matrix4(),V0=V(0,0,0);
+ function pose(crouch,trick,crank,shift=0,rise=0,fx=null){
+  const tk=fx?fx.tk:Z5,F=fx?fx.F:I4,RO=fx?fx.RO:V0,su=tk[1],cc=tk[2],tb=tk[4]-tk[3];
+  const hip=V(0,1.08-crouch*.2+rise,.27+crouch*.04+shift), sh=V(tb*.12,1.45-crouch*.24+trick*.12+rise*.6-.4*su,-.06+trick*.12+shift*.6-.45*su);
   span(torso,hip,sh);hips.position.copy(hip);chest.position.copy(sh);hd.position.set(0,sh.y+.24,sh.z-.1);
   [-1,1].forEach((x,i)=>{const k=i?'r':'l',a=crank+i*Math.PI;
    const ped=V(x*.13,.36+Math.sin(a)*.17,.08+Math.cos(a)*.17);span(cranks[i],V(x*.07,.36,.08),ped);pedals[i].position.copy(ped);
-   const foot=ped.clone().add(V(0,.045,0));shoes[i].position.copy(foot);
+   const foot=ped.clone().add(V(0,.045,0)).applyMatrix4(F).sub(RO);
+   if(su)foot.lerp(V(x*.13,hip.y+.03,hip.z+.8),su);
+   if(cc&&i===0)foot.lerp(V(.2,.92,-.1),cc);
+   shoes[i].position.copy(foot);
    const h=V(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,V(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
-   const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
+   const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).applyMatrix4(F).sub(RO).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
    span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand)})}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
  return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend};
@@ -285,7 +290,7 @@ for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id)
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
-const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
+const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,tk:[0,0,0,0,0],qkt:[0,0,0,0,0],spin:0,spinV:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 /* twarde przeszkody: drzewa, kaktusy, kamienie i głazy; pozycje w świecie (x, s) */
@@ -301,7 +306,7 @@ function collide(q){let hit=0;q.o=null;
   if(vn>hit)hit=vn;q.o=o});
  return hit}
 function crash(why){
- if(P.crashT>0)return;P.fc=P.rc=0;P.fcv=P.rcv=0;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=3;Object.assign(P,{rs:P.s,rd:P.d,ryW:P.y+.9,rv:Math.max(2,P.v*.8),rvy:2+P.v*.12,rvd:(Math.random()-.5)*2,rpsi:P.psi,roll:0,rspin:P.v*.6,rtilt:(Math.random()-.5)*.6});P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
+ if(P.crashT>0)return;P.spin=P.spinV=0;P.tk.fill(0);P.qkt.fill(0);P.te=P.tq=0;P.fc=P.rc=0;P.fcv=P.rcv=0;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=3;Object.assign(P,{rs:P.s,rd:P.d,ryW:P.y+.9,rv:Math.max(2,P.v*.8),rvy:2+P.v*.12,rvd:(Math.random()-.5)*2,rpsi:P.psi,roll:0,rspin:P.v*.6,rtilt:(Math.random()-.5)*.6});P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
 }
 function step(dt,inp){
  if(P.crashT>0){P.crashT-=dt;P.tumble+=dt*(3+P.v*.5);P.v*=1-2.2*dt;const ns=P.s+P.v*dt*.6;P.s=ns;
@@ -369,14 +374,19 @@ function step(dt,inp){
  if(P.air){
   if(P.wa>0){P.pitch+=P.wa;P.pw=P.ww*.5;P.wa=P.ww=0;endWheelie()}
   P.airT+=dt;
-  const tw=P.airT>.18?-inp.y*(inp.y<0?4.2:2.4):P.pw*.9;
-  P.pw=lerp(P.pw,tw,Math.min(1,dt*(Math.abs(inp.y)>.1?5:2)));
+  const iy=inp.q?0:inp.y,tw=P.airT>.18?-iy*(iy<0?4.2:2.4):P.pw*.9;
+  P.pw=lerp(P.pw,tw,Math.min(1,dt*(Math.abs(iy)>.1?5:2)));
   P.pitch+=P.pw*dt;P.rot+=P.pw*dt;
-  if(Math.abs(inp.y)<.1){const want=clamp(Math.atan2(P.vy,P.v)*.8,-.5,.4),w=Math.atan2(Math.sin(want-P.pitch),Math.cos(want-P.pitch));P.pitch+=w*Math.min(1,dt*1.8)}
-  P.psi+=P.steer*.5*dt;
-  P.tq=clamp(P.tq+(inp.q?3:-4)*dt,0,1);P.te=clamp(P.te+(inp.e?3:-4)*dt,0,1);
-  if(P.tq>.9)P.qs+=dt;if(P.te>.9)P.es+=dt;
- }else if(P.crashT<=0){P.pitch=lerp(P.pitch,slopeA,Math.min(1,dt*14));P.tq=P.te=0}
+  if(Math.abs(iy)<.1){const want=clamp(Math.atan2(P.vy,P.v)*.8,-.5,.4),w=Math.atan2(Math.sin(want-P.pitch),Math.cos(want-P.pitch));P.pitch+=w*Math.min(1,dt*1.8)}
+  const dX=Math.abs(inp.x)>.35?Math.sign(inp.x):0,dY=Math.abs(inp.y)>.35?Math.sign(inp.y):0,spinning=inp.e&&dX!==0;
+  P.psi+=P.steer*.5*dt*(spinning||inp.q?.3:1);
+  P.te=clamp(P.te+(inp.e&&!dX?3:-4)*dt,0,1);if(P.te>.9)P.es+=dt;
+  if(spinning)P.spinV=lerp(P.spinV,dX*8.5,Math.min(1,dt*6));else P.spinV=(Math.round(P.spin/TAU)*TAU-P.spin)*5;
+  P.spin+=P.spinV*dt;
+  const kind=inp.q?(dX?(dX<0?3:4):dY>0?1:dY<0?2:0):-1;
+  for(let k=0;k<5;k++){P.tk[k]=clamp(P.tk[k]+(k===kind?3.2:-4)*dt,0,1);if(P.tk[k]>.9)P.qkt[k]+=dt}
+  P.tq=Math.max(...P.tk);
+ }else if(P.crashT<=0){P.pitch=lerp(P.pitch,slopeA,Math.min(1,dt*14));P.tq=P.te=0;P.tk.fill(0);P.spin*=1-Math.min(1,dt*12);P.spinV=0}
  {const gnd=!P.air,brk=inp.b&&gnd?1:0,cr=clamp(P.v/18,0,1);
   const tf=gnd?clamp(.24+brk*.3+P.charge*.35-P.wa*.3+(noise(P.s*1.1,P.d*1.1)-.5)*.3*cr,0,1):0;
   const tr=gnd?clamp(.26+P.charge*.35+P.wa*.35+(noise(P.s*1.1+7,P.d*1.1+3)-.5)*.3*cr,0,1):0;
@@ -392,29 +402,33 @@ function step(dt,inp){
  if(P.s>=LEN&&P.crashT<=0)end(true);
 }
 function endWheelie(){if(P.wt>.6){const pts=Math.round(P.wt*200);P.score+=pts;say(`Wheelie ${P.wt.toFixed(1)} s +${pts}`)}P.wt=0}
+const TAU=Math.PI*2,KN=['Bez rąk','Superman','Can-can','Tabletop','Tabletop'],KB=[150,260,210,320,320],KR=[400,520,450,560,560];
 function land(gv){
  const t=P.airT, impact=gv-P.vy;
  const sl=Math.atan((ground(P.s+.8,P.d)-ground(P.s-.8,P.d))/1.6);
  const diff=Math.atan2(Math.sin(P.pitch-sl),Math.cos(P.pitch-sl));
  const flips=Math.floor((Math.abs(P.rot)+1.4)/(Math.PI*2));
+ const se=P.spin-Math.round(P.spin/TAU)*TAU,turns=Math.round(Math.abs(P.spin)/TAU);
  if(t>.3){
   if(P.tq>.35||P.te>.35)return crash('Nie zdążyłeś złapać!');
+  if(Math.abs(se)>.8)return crash('Zła rotacja!');
   if(diff<-.6)return crash('Przez kierownicę!');
   if(diff>.8)return crash('Na plecy!');
   if(impact>13)return crash('Za twarde lądowanie!');
   let pts=Math.round(t*100),name=[];
   if(flips){pts+=800*flips;name.push(flips>1?'Podwójne salto':'Salto')}
-  if(P.qs>.05){pts+=Math.round(150+P.qs*400);name.push('Bez rąk')}
+  for(let k=0;k<5;k++)if(P.qkt[k]>.05&&!name.includes(KN[k])){pts+=Math.round(KB[k]+P.qkt[k]*KR[k]);name.push(KN[k])}
+  if(turns){pts+=600*turns;name.push(`Spin ${turns*360}`)}
   if(P.es>.05){pts+=Math.round(120+P.es*350);name.push('Whip')}
   if(Math.abs(diff)<.14&&t>.55){pts+=100;name.push('Czysto')}
   P.score+=pts;if(t>.55)say(`${name.join(' + ')||'Lot'} +${pts}`);
   P.crouch=1;thud(Math.min(.6,impact*.06),400);dust.emit(cx(P.s)+P.d,P.y,-P.s,16,1.4);
  }
- P.pitch=sl;P.qs=P.es=P.rot=0;P.pw=0;
+ P.pitch=sl;P.qs=P.es=P.rot=0;P.pw=0;P.qkt.fill(0);P.spin=se;P.spinV=0;
 }
 
 /* ---------- pętla ---------- */
-const look=V(0,0,0);
+const look=V(0,0,0),TF=new THREE.Matrix4(),TR=new THREE.Matrix4(),TT=new THREE.Matrix4(),FB=new THREE.Matrix4(),RO=V(0,0,0);
 function frame(dt){
  const inp=mode==='play'?input():{x:0,y:0};
  if(mode==='play')for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
@@ -426,9 +440,12 @@ function frame(dt){
  const lean=clamp(P.lean,-.75,.75)+sway;
  const dF=clamp(P.fc,0,1)*FT*Math.sin(HA),dR=clamp(P.rc,0,1)*.173,Ry=-.13,Rz=.66,cw=Math.cos(P.wa),sw=Math.sin(P.wa);
  b.body.position.y=.5-(dF+dR)/2-P.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
- b.body.rotation.set(P.wa+P.pitch+(dR-dF)/1.33+(P.crashT>0?-P.tumble:0),-P.te*.9,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
- b.frame.position.y=-.5;
+ b.body.rotation.set(P.wa+P.pitch+(dR-dF)/1.33+(P.crashT>0?-P.tumble:0),-P.te*.9-P.spin,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
+ TF.makeTranslation(0,.55,0).multiply(TR.makeRotationZ((P.tk[3]-P.tk[4])*1.15)).multiply(TT.makeTranslation(0,-.55,0));
+ FB.makeTranslation(0,-.5,0).multiply(TF).decompose(b.frame.position,b.frame.quaternion,b.frame.scale);
+ RO.set(0,.12*P.tk[1],.55*P.tk[1]);
  const down=P.crashT>0&&mode!=='menu';
+ if(!down)b.rider.position.set(0,-.5+RO.y,RO.z);
  if(down&&b.rider.parent!==b.pivot){b.pivot.add(b.rider);b.rider.position.set(0,-.85,-.1);b.rider.rotation.set(0,0,0)}
  if(!down&&b.rider.parent!==b.body){b.body.add(b.rider);b.rider.position.set(0,-.5,0);b.rider.rotation.set(0,0,0)}
  if(down){b.pivot.position.set(cx(P.rs)+P.rd,P.ryW,-P.rs);b.pivot.rotation.set(-P.roll,-P.rpsi,P.rtilt,'YXZ')}
@@ -436,7 +453,7 @@ function frame(dt){
  const brake=mode==='play'&&!P.air&&inp.b?1:0;
  const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
- if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tq,P.crank,shift,rise);
+ if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tk[0],P.crank,shift,rise,{tk:P.tk,F:TF,RO});
  dust.step(dt);
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
@@ -459,7 +476,8 @@ function frame(dt){
   $('kmh').textContent=Math.round(P.v*3.6);
   const cg=$('chg');cg.style.visibility=P.charge>0?'visible':'hidden';cg.firstChild.style.width=Math.round(P.charge*100)+'%';cg.firstChild.style.background=P.charge>=1?'var(--hot)':'';
   const wb=$('wb');wb.style.visibility=P.wa>0?'visible':'hidden';wb.lastChild.style.left=clamp(P.wa/1.45*100,0,100)+'%';wb.lastChild.style.background=Math.abs(P.wa-.8)<.2?'var(--ok)':'var(--hot)';
-  $('wtx').textContent=P.wt>.05?`WHEELIE ${P.wt.toFixed(1)} s`:'';
+  let tt='';if(P.air){const mk=P.tk.indexOf(P.tq);if(P.tq>.5)tt=KN[mk];if(Math.abs(P.spin)>.6)tt=(tt?tt+' + ':'')+'Spin '+Math.round(Math.abs(P.spin)*57.3)+'°'}
+  $('wtx').textContent=P.wt>.05?`WHEELIE ${P.wt.toFixed(1)} s`:tt;
   $('score').textContent=Math.round(P.score);
   $('time').textContent=clock(P.time);$('dist').textContent=`${Math.max(0,Math.round(LEN-P.s))} m do mety`;
   $('bar').firstChild.style.width=clamp(P.s/LEN*100,0,100)+'%';
