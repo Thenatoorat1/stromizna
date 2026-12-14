@@ -23,6 +23,8 @@ function makeTrack(){
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
  for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2)),r:.42+r()*.25,rock:true});
  for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34)),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
+ const rb=rng(seed*13+biome+5);
+ for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:side*(HW+1.4+Math.pow(rb(),1.5)*17),r:sz/1.15,rock:true})}
  T={p,jumps,drops,obs,bucket};
 }
 const cx=s=>{const a=smooth(10,90,s);return a*(15*Math.sin(s/58+T.p[0])+6*Math.sin(s/27+T.p[1]))};
@@ -101,7 +103,7 @@ function buildWorld(){
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
   for(let i=0;i<(biome?110:700);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
-  for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?1.3:.2),rr()*6,rr()])}
+  for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
   inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }
@@ -286,12 +288,27 @@ let mode='menu', P, camMode=0, msgT=0;
 const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
+/* twarde przeszkody: drzewa, kaktusy, kamienie i głazy; pozycje w świecie (x, s) */
+function forNear(s,fn){const k=Math.floor(s/10);for(let i=k-1;i<=k+1;i++){const l=T.bucket.get(i);if(l)for(const o of l)fn(o)}}
+const obsR=o=>o.rock?o.r*1.1+.2:o.r*o.sc+.22;
+const obsTop=o=>ground(o.s,o.d)+(o.rock?o.r*.9:4);
+function collide(q){let hit=0;q.o=null;
+ forNear(q.s,o=>{if(Math.abs(o.s-q.s)>2.4)return;
+  const dx=q.x-(cx(o.s)+o.d),ds=q.s-o.s,R=obsR(o)+(q.pad||0),dist=Math.hypot(dx,ds);
+  if(dist>=R||q.y>=obsTop(o))return;
+  const nx=dist?dx/dist:0,ns=dist?ds/dist:1,pen=R-dist+.02;q.x+=nx*pen;q.s+=ns*pen;
+  const vn=-(q.vx*nx+q.vs*ns);if(vn>0){q.vx+=(1+q.e)*vn*nx;q.vs+=(1+q.e)*vn*ns}
+  if(vn>hit)hit=vn;q.o=o});
+ return hit}
 function crash(why){
  if(P.crashT>0)return;P.fc=P.rc=0;P.fcv=P.rcv=0;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=3;Object.assign(P,{rs:P.s,rd:P.d,ryW:P.y+.9,rv:Math.max(2,P.v*.8),rvy:2+P.v*.12,rvd:(Math.random()-.5)*2,rpsi:P.psi,roll:0,rspin:P.v*.6,rtilt:(Math.random()-.5)*.6});P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
 }
 function step(dt,inp){
- if(P.crashT>0){P.crashT-=dt;P.tumble+=dt*(3+P.v*.5);P.v*=1-2.2*dt;const ns=P.s+P.v*dt*.6;P.s=ns;const g=ground(P.s,P.d);P.vy-=G*dt;P.y=Math.max(g,P.y+P.vy*dt);if(P.y===g)P.vy=0;
+ if(P.crashT>0){P.crashT-=dt;P.tumble+=dt*(3+P.v*.5);P.v*=1-2.2*dt;const ns=P.s+P.v*dt*.6;P.s=ns;
+  {const q={x:cx(P.s)+P.d,s:P.s,y:P.y,vx:0,vs:P.v*.6,e:0};collide(q);if(q.o){P.s=q.s;P.d=q.x-cx(P.s);P.v=Math.max(0,q.vs/.6)}}const g=ground(P.s,P.d);P.vy-=G*dt;P.y=Math.max(g,P.y+P.vy*dt);if(P.y===g)P.vy=0;
   P.rvy-=G*dt;P.ryW+=P.rvy*dt;P.rs+=P.rv*Math.cos(P.rpsi)*dt;P.rd+=(P.rv*Math.sin(P.rpsi)+P.rvd)*dt;
+  {const q={x:cx(P.rs)+P.rd,s:P.rs,y:P.ryW-.3,vx:P.rv*Math.sin(P.rpsi)+P.rvd,vs:P.rv*Math.cos(P.rpsi),e:.3,pad:-.05},vn=collide(q);
+   if(q.o){P.rs=q.s;P.rd=q.x-cx(P.rs);P.rv=Math.hypot(q.vx,q.vs)*.8;P.rpsi=Math.atan2(q.vx,q.vs);P.rvd=0;if(vn>2.5)thud(Math.min(.5,vn*.07),500)}}
   const rg=ground(P.rs,P.rd)+.32;
   if(P.ryW<=rg){P.ryW=rg;
    if(P.rvy<-2.5){P.rvy*=-.38;thud(Math.min(.5,-P.rvy*.1),500);dust.emit(cx(P.rs)+P.rd,rg-.3,-P.rs,8,1.2)}else P.rvy=0;
@@ -365,9 +382,11 @@ function step(dt,inp){
   const tr=gnd?clamp(.26+P.charge*.35+P.wa*.35+(noise(P.s*1.1+7,P.d*1.1+3)-.5)*.3*cr,0,1):0;
   P.fcv+=(260*(tf-P.fc)-17*P.fcv)*dt;P.fc+=P.fcv*dt;P.rcv+=(260*(tr-P.rc)-17*P.rcv)*dt;P.rc+=P.rcv*dt;
   for(const k of ['fc','rc']){if(P[k]>1){if(P[k+'v']>3)thud(.3,350);P[k]=1;P[k+'v']*=-.25}else if(P[k]<-.03){P[k]=-.03;P[k+'v']*=-.2}}}
- if(P.safe<=0&&P.crashT<=0){const k=Math.floor(P.s/10);for(let i=k-1;i<=k+1;i++)for(const o of T.bucket.get(i)||[]){
-   if(Math.abs(o.s-P.s)>1.2)continue;const dd=Math.abs(o.d-P.d),ds=Math.abs(o.s-P.s),R=o.rock?o.r+.1:o.r*o.sc+.25;
-   if(Math.hypot(dd,ds)<R){const top=ground(o.s,o.d)+(o.rock?o.r*.8:5);if(P.y<top){if(P.v>7)crash(o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!');else{P.v=2;P.safe=.6}}}}}
+ if(P.crashT<=0){
+  const q={x:cx(P.s)+P.d,s:P.s,y:P.y,vx:P.v*Math.sin(P.psi),vs:P.v*Math.cos(P.psi),e:.15},vn=collide(q);
+  if(q.o){P.s=q.s;P.d=q.x-cx(P.s);P.psi=Math.atan2(q.vx,q.vs);P.v=Math.max(1,Math.hypot(q.vx,q.vs)*.85);
+   if(vn>5.5&&P.safe<=0){P.v*=.6;crash(q.o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!')}
+   else if(vn>1){thud(Math.min(.4,vn*.06),500);dust.emit(cx(P.s)+P.d,P.y,-P.s,6,1)}}}
  if(!P.air&&P.v>6&&Math.random()<dt*(P.v+(inp.b?40:0)+Math.abs(P.steer)*30+P.skid*120))dust.emit(cx(P.s)+P.d,P.y,-P.s+.7,1);
  P.score+=P.v*dt*.5;
  if(P.s>=LEN&&P.crashT<=0)end(true);

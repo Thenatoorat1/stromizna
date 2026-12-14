@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.6.0
+- Drzewa, kaktusy i kamienie poza trasą są twarde: zderzenie przy większej prędkości kończy się wywrotką, przy mniejszej odbijasz się i tracisz prędkość
+- Dodane głazy przy trasie, na które też można wpaść
+- Kolarz i rower podczas wywrotki nie przenikają już przez przeszkody
+
 ## 0.5.0
 - Rower downhillowy full suspension: widelec, wahacz, amortyzator, koła mullet, hamulce tarczowe, łańcuch
 - Animowana amortyzacja przodu i tyłu (lądowania, hamowanie, wheelie, drgania)
