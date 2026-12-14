@@ -736,7 +736,7 @@ function frame(dt){
  if(au){const t=au.c.currentTime,n=mode==='play'?P.v/30:0;au.wind.g.gain.setTargetAtTime(n*n*.35,t,.1);au.wind.fl.frequency.setTargetAtTime(350+n*900,t,.1);au.tyre.g.gain.setTargetAtTime(P.air?0:n*(au.rollG?.08:.3),t,.05);
   const gr=mode==='play'&&!paused&&!P.air&&P.crashT<=0?1:0,gs=(RT&&RT.surf==='gravel'?1:.6)*(P.skid*.5+(inp.b?.35:0)+.5);
   au.gravel.g.gain.setTargetAtTime(gr*n*(au.gravel.real?(au.rollG?.4:.75):.16)*gs,t,.08);
-  if(au.rollG&&au.rollR&&au.free){const gv=RT&&RT.surf==='gravel',rn=Math.min(1,n*1.3),sk=1+P.skid*.4+(inp.b?.3:0),ped=mode==='play'&&inp.y>0,cs=(!ped&&P.v>3)?1:0;
+  if(au.rollG&&au.rollR&&au.free){const gv=RT&&RT.surf==='gravel',rn=Math.min(1,n*1.3),sk=1+P.skid*.4+(inp.b?.3:0),ped=mode==='play'&&inp.y>0,cs=!ped?Math.min(1,P.v/1.5):0;
    au.rollG.g.gain.setTargetAtTime(gr*rn*(gv?.9:.35)*sk,t,.1);au.rollR.g.gain.setTargetAtTime(gr*rn*(gv?.35:.9)*sk,t,.1);
    au.rollG.s.playbackRate.setTargetAtTime(.75+.6*n,t,.1);au.rollR.s.playbackRate.setTargetAtTime(.75+.6*n,t,.1);
    au.free.g.gain.setTargetAtTime(gr*cs*(.25+.75*rn)*1.1,t,.15);au.free.s.playbackRate.setTargetAtTime(.7+.9*n,t,.1)}au.gravel.real||au.gravel.fl.frequency.setTargetAtTime(2200+n*1800,t,.1);musicCtl(n);

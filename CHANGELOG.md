@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.11
+- Wolnobieg gra cały czas, gdy nie pedałujesz, i tylko zwalnia z prędkością; cichnie dopiero tuż przy zatrzymaniu (wcześniej wyłączał się poniżej 3 m/s).
+
 ## 0.20.10
 - Naprawa suwaków głośności: muzyka idzie teraz przez WebAudio (osobny regulator), więc suwak muzyki działa też na telefonach; suwak efektów już działał na głównym torze dźwięku.
 
