@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.14.1
+- Drewniane hopy przerobione na prawdziwe kickery: podniesiona drewniana rampa na słupach z ostrą krawędzią (lip), przerwa i ziemne lądowanie za nią, zamiast ziemnego garbu z deską
+- Teren pod rampą zostaje niski (widać słupy), a rider jedzie po desce, nie "przez ducha"
+
 ## 0.14.0
 - Menu: osobna sekcja "Las Chełmiec-Rdziostów" z wyborem trasy, losowe góry osobno
 - Drewniane hopy na trasach z Lasu Chełmieckiego (co ok. 100-200 m, z deską i belkami po bokach), skaczesz tak samo jak z ziemnych

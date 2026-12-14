@@ -29,7 +29,7 @@ function makeTrack(){
  LEN=RT?RT.length:1500;HW=RT?RT.hw:3.4;
  const r=rng(seed*7+biome), p=[r()*7,r()*7,r()*7,r()*7];
  const jumps=[],drops=[];
- if(RT)for(let s=90+r()*40;s<LEN-70;s+=95+r()*90)jumps.push({s,h:.55+r()*.55,L:7+r()*3,wood:true});
+ if(RT)for(let s=90+r()*40;s<LEN-70;s+=95+r()*90)jumps.push({s,h:.9+r()*.7,L:WG+12,wood:true});
  else for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
  const obs=[],bucket=new Map();
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
@@ -43,11 +43,15 @@ if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+1.3+Math.pow(r
 }
 const cx=s=>{if(RT)return RT.cx(s);const a=smooth(10,90,s);return a*(15*Math.sin(s/58+T.p[0])+6*Math.sin(s/27+T.p[1]))};
 function base(s){if(RT)return RT.base(s);let h=-.21*s+2.2*Math.sin(s/44+T.p[2])+.7*Math.sin(s/17+T.p[3]);for(const d of T.drops) if(s>d.s) h-=d.d*smooth(d.s,d.s+1.6,s);return h}
-function jumpH(s){for(const j of T.jumps){const t=s-j.s;if(t>-7&&t<=0){const u=(t+7)/7;return j.h*u*Math.sqrt(u)}if(t>0&&t<j.L) return j.h*(1-t/j.L)}return 0}
+const WG=8,WR=6;
+function woodH(s,a){let m=1-smooth(HW-.6,HW-.25,a);if(m<=0)return 0;for(const j of T.jumps)if(j.wood){const t=s-j.s;
+ if(t>-WR&&t<=0){const u=(t+WR)/WR;return m*j.h*Math.pow(u,1.35)}
+ if(t>0&&t<.5)return m*j.h*(1-smooth(0,.5,t));}return 0}
+function jumpH(s){for(const j of T.jumps){const t=s-j.s;if(j.wood){if(t>WG-3&&t<WG+12)return j.h*.6*smooth(WG-3,WG,t)*(1-smooth(WG,WG+12,t));continue}if(t>-7&&t<=0){const u=(t+7)/7;return j.h*u*Math.sqrt(u)}if(t>0&&t<j.L) return j.h*(1-t/j.L)}return 0}
 const wd=(s,d)=>RT?Math.abs(d)*RT.cosA(s):Math.abs(d), dm=s=>RT?1/RT.cosA(s):1;
-function ground(s,d){
+function ground(s,d,nd){
  const a=wd(s,d), k=(cx(s+4)-2*cx(s)+cx(s-4))/16;
- let y=base(s)+jumpH(s)*(1-smooth(HW-.6,HW+1.2,a));
+ let y=base(s)+jumpH(s)*(1-smooth(HW-.6,HW+1.2,a))+(nd?0:woodH(s,a));
  if(d*k<0) y+=Math.min(1.5,Math.abs(k)*170)*smooth(.8,HW+.6,a)*(1-smooth(HW+1,HW+7,a));
  const off=smooth(HW,HW+5,a);
  if(RT)y+=smooth(HW-.4,HW+4,a)*(RT.side(s,d)+(noise(s*.13,d*.13)-.5)*.9);else
@@ -141,7 +145,7 @@ function buildWorld(){
  chunks=[];const C=50,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
  for(let s0=-50;s0<LEN+200;s0+=C){
   const g=new THREE.Group(),P=[],U=[],Col=[],I=[],n=2*C+1;
-  for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d),a=wd(s,d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
+  for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d,1),a=wd(s,d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
     const nz=noise(s*.3,d*.3),t=smooth(HW-.7,HW+.7,a+(nz-.5)*1.6),gn=noise(s*.07+9,d*.07);
     const rut=1-.18*Math.exp(-Math.pow((a-.8)*2.2,2))+(noise(s*.5,d*2)-.5)*.16;
     let dc=B.dirt;
@@ -155,7 +159,7 @@ function buildWorld(){
   const mesh=new THREE.Mesh(geo,ground_m);mesh.receiveShadow=true;g.add(mesh);
   const inst=(geom,material,list,shadow,tint)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geom,material,list.length);const cc=new THREE.Color();list.forEach((l,i)=>{E.set(l[5]||0,l[4],0);Q.setFromEuler(E);M.compose(V(l[0],l[1],l[2]),Q,V(l[3],l[3],l[3]));m.setMatrixAt(i,M);if(tint){const k=.78+.42*hash(l[0]*3.1,l[2]*1.7);cc.setRGB(k,k*(.94+.1*hash(l[2],l[0])),k*.9);m.setColorAt(i,cc)}});m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=shadow;g.add(m)};
   const here=T.obs.filter(o=>o.s>=s0&&o.s<s0+C);
-  const xy=(o,dy)=>[cx(o.s)+o.d,ground(o.s,o.d)+dy,-o.s];
+  const xy=(o,dy)=>[cx(o.s)+o.d,ground(o.s,o.d,1)+dy,-o.s];
   if(RT){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]);
    inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
   else inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
@@ -173,13 +177,19 @@ function buildWorld(){
  gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
- for(const j of T.jumps)if(j.wood){const P=[],Co=[],I=[],ss=[];for(let s=j.s-7;s<=j.s+j.L;s+=.3)ss.push(s);
-  ss.forEach((s,i)=>{const w=(HW-.6)*dm(s),k=i&1?.42:.34,c=[.52*k/.34*.9,.36*k/.34*.9,.2*k/.34*.9];for(const dd of [-w,w]){P.push(cx(s)+dd,ground(s,dd)+.07,-s);Co.push(...c)}});
+ for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
+  const P=[],Co=[],I=[],wcol=(i)=>i%3===0?[.24,.18,.12]:i&1?[.42,.33,.23]:[.36,.28,.2];
+  ss.forEach((s,i)=>{const w=(HW-.6)*dm(s),c=wcol(Math.floor(s*3));for(const dd of [-w,w]){P.push(cx(s)+dd,ground(s,dd),-s);Co.push(...c)}});
   for(let i=0;i<ss.length-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
   const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(Co,3));gm.setIndex(I);gm.computeVertexNormals();
-  const m=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m);
-  for(const sg of [-1,1]){const bp=[],bi=[];ss.forEach((s,i)=>{const w=(HW-.6)*dm(s)*sg,x=cx(s)+w,y=ground(s,w)+.07;for(const[dx,dy]of[[0,0],[0,.22]])bp.push(x+dx,y+dy,-s)});for(let i=0;i<ss.length-1;i++){const a=i*2;bi.push(a,a+2,a+1,a+1,a+2,a+3)}
-   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setIndex(bi);bg.computeVertexNormals();scene.add(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:.9,side:THREE.DoubleSide})))}}
+  const wm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}),bm=new THREE.MeshStandardMaterial({color:0x6a4a2a,roughness:.9,side:THREE.DoubleSide});
+  const m=new THREE.Mesh(gm,wm);m.receiveShadow=true;m.castShadow=true;scene.add(m);
+  for(const sg of [-1,1]){const bp=[],bi=[];ss.forEach((s,i)=>{const w=(HW-.6)*dm(s)*sg,x=cx(s)+w,y=ground(s,w);bp.push(x,y+.2,-s,x,y-.28,-s)});for(let i=0;i<ss.length-1;i++){const a=i*2;bi.push(a,a+2,a+1,a+1,a+2,a+3)}
+   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setIndex(bi);bg.computeVertexNormals();const bmesh=new THREE.Mesh(bg,bm);bmesh.castShadow=true;scene.add(bmesh)}
+  {const s=j.s+.5,w=(HW-.6)*dm(s),y0=ground(s,0),fg=new THREE.BoxGeometry(w*2,.28,.08),f=new THREE.Mesh(fg,bm);f.position.set(cx(s),y0-.14,-s);scene.add(f)}
+  const pg=new THREE.BoxGeometry(.2,1,.2);
+  for(let s=j.s-WR+.4;s<j.s+.4;s+=1.6)for(const sg of [-1,1]){const w=(HW-.9)*dm(s)*sg,yt=ground(s,w)-.28,yb=ground(s,w,1)-.15,hh=yt-yb;if(hh<.15)continue;const q=new THREE.Mesh(pg,bm);q.scale.y=hh;q.position.set(cx(s)+w,yb+hh/2,-s);q.castShadow=true;scene.add(q)}
+  for(let s=j.s-WR+.4;s<j.s;s+=3.2){const w=(HW-.9)*dm(s),yt=ground(s,0)-.28,yb=ground(s,0,1);if(yt-yb<.5)continue;const q=new THREE.Mesh(new THREE.BoxGeometry(w*2,.12,.12),bm);q.position.set(cx(s),(yt+yb)/2+.1,-s);scene.add(q)}}
  if(RT){/* wiata + stosy kłód */
   const wood=mat(0x7a5632),dark=mat(0x3d3a38),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
   for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}
