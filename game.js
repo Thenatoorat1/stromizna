@@ -29,7 +29,8 @@ function makeTrack(){
  LEN=RT?RT.length:1500;HW=RT?RT.hw:3.4;
  const r=rng(seed*7+biome), p=[r()*7,r()*7,r()*7,r()*7];
  const jumps=[],drops=[];
- if(!RT)for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
+ if(RT)for(let s=90+r()*40;s<LEN-70;s+=95+r()*90)jumps.push({s,h:.55+r()*.55,L:7+r()*3,wood:true});
+ else for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
  const obs=[],bucket=new Map();
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
@@ -171,6 +172,24 @@ function buildWorld(){
   const b=new THREE.Mesh(new THREE.BoxGeometry(HW*2+.9,1,.15),new THREE.MeshBasicMaterial({map:t}));b.position.y=4.3;g.add(b);g.position.set(x,y,-s);scene.add(g)};
  gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
+
+ for(const j of T.jumps)if(j.wood){const P=[],Co=[],I=[],ss=[];for(let s=j.s-7;s<=j.s+j.L;s+=.3)ss.push(s);
+  ss.forEach((s,i)=>{const w=(HW-.6)*dm(s),k=i&1?.42:.34,c=[.52*k/.34*.9,.36*k/.34*.9,.2*k/.34*.9];for(const dd of [-w,w]){P.push(cx(s)+dd,ground(s,dd)+.07,-s);Co.push(...c)}});
+  for(let i=0;i<ss.length-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
+  const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(Co,3));gm.setIndex(I);gm.computeVertexNormals();
+  const m=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m);
+  for(const sg of [-1,1]){const bp=[],bi=[];ss.forEach((s,i)=>{const w=(HW-.6)*dm(s)*sg,x=cx(s)+w,y=ground(s,w)+.07;for(const[dx,dy]of[[0,0],[0,.22]])bp.push(x+dx,y+dy,-s)});for(let i=0;i<ss.length-1;i++){const a=i*2;bi.push(a,a+2,a+1,a+1,a+2,a+3)}
+   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setIndex(bi);bg.computeVertexNormals();scene.add(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:.9,side:THREE.DoubleSide})))}}
+ if(RT){/* wiata + stosy kłód */
+  const wood=mat(0x7a5632),dark=mat(0x3d3a38),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
+  for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}
+  for(const sg of[-1,1]){const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,3.2),dark);rf.position.set(sg*1.15,3.05,0);rf.rotation.z=-sg*.62;g.add(rf)}
+  const tb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.7),wood);tb.position.set(0,.8,0);g.add(tb);
+  const bn=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.35),wood);bn.position.set(0,.45,-.75);g.add(bn);
+  g.position.set(sx,sy,-4);g.rotation.y=-Math.PI/2;scene.add(g);
+  const lr=rng(seed*3+11),cyl=new THREE.CylinderGeometry(.16,.16,2.6,8),lm=mat(0x8a6a44);
+  for(let s=60;s<LEN-40;s+=130+lr()*120){const sd=lr()<.5?-1:1,d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
+   lg.position.set(cx(s)+d,ground(s,d),-s);lg.rotation.y=lr()*.5;scene.add(lg)}}
  bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);
  dust.init();buildMini();
 }

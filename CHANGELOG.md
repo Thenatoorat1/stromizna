@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.14.0
+- Menu: osobna sekcja "Las Chełmiec-Rdziostów" z wyborem trasy, losowe góry osobno
+- Drewniane hopy na trasach z Lasu Chełmieckiego (co ok. 100-200 m, z deską i belkami po bokach), skaczesz tak samo jak z ziemnych
+- Drewniana wiata przy starcie (wzorowana na wiacie Rdziostów) i stosy kłód przy trasie
+
 ## 0.13.1
 - Szutr na Paścia Góra Access dopasowany do zdjęć: szary tłuczeń z drobnym ziarnem i ciemniejszym, ubitym pasem pośrodku
 

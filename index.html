@@ -36,6 +36,7 @@ canvas{position:fixed;inset:0;display:block}
 h1{font:italic 800 clamp(58px,13vw,104px)/.9 var(--f);margin:0 0 6px;text-transform:uppercase}
 h1 em{color:var(--hot)}
 p{font-size:19px;margin:6px 0 14px;line-height:1.3}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:4px 0 6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 button{font:700 20px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.3);padding:9px 16px;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
@@ -64,7 +65,9 @@ button:focus-visible{outline:3px solid var(--ok)}
 <div id="menu" class="layer"><div class="box">
  <h1>Stro<em>mizna</em></h1>
  <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
+ <div class="lbl">Losowe góry</div>
  <div class="row" id="biomes"><button data-b="0" aria-pressed="true">Las</button><button data-b="1" aria-pressed="false">Kanion</button><button id="reroll">Góra nr <span id="seed"></span> ⟳</button></div>
+ <div class="lbl">Las Chełmiec-Rdziostów (prawdziwy teren), wybierz trasę</div>
  <div class="row" id="maps"></div>
  <div class="row"><button id="go">Zjeżdżaj</button></div>
  <div class="keys">
@@ -75,6 +78,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.13.1";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.14.0";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
