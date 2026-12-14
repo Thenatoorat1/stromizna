@@ -218,7 +218,8 @@ function buildWorld(){
   const bn=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.35),wood);bn.position.set(0,.45,-.75);g.add(bn);
   g.position.set(sx,sy,-4);g.rotation.y=-Math.PI/2;scene.add(g);
   const lr=rng(seed*3+11),cyl=new THREE.CylinderGeometry(.16,.16,2.6,8),lm=mat(0x8a6a44);
-  for(let s=60;s<LEN-40;s+=130+lr()*120){const sd=lr()<.5?-1:1,d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
+  const piles=[];for(let s=60;s<LEN-40;s+=130+lr()*120)piles.push([s,lr()<.5?-1:1]);piles.push([MENU_S+6,-1],[MENU_S+20,-1],[MENU_S-16,-1]);
+  for(const [s,sd] of piles){const d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
    lg.position.set(cx(s)+d,ground(s,d),-s);lg.rotation.y=lr()*.5;scene.add(lg)}}
  bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);
  dust.init();trk.init();buildMini();
@@ -544,7 +545,7 @@ for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id)
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
-const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,tk:[0,0,0,0,0],qkt:[0,0,0,0,0],spin:0,spinV:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
+const MENU_S=125,freshP=()=>({s:(mode==='menu'&&RT)?MENU_S:3,d:(mode==='menu'&&RT)?1.3:0,y:ground((mode==='menu'&&RT)?MENU_S:3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,tk:[0,0,0,0,0],qkt:[0,0,0,0,0],spin:0,spinV:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 /* twarde przeszkody: drzewa, kaktusy, kamienie i głazy; pozycje w świecie (x, s) */
@@ -716,13 +717,13 @@ function frame(dt){
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
  const asp=innerWidth/innerHeight,por=asp<.9;
- if(mode==='menu'){if(por){tx=x+3.7;tz=z-5.1;ty=P.y+1.7}else{tx=x+2.6;tz=z-3.6;ty=P.y+1.7}}
+ if(mode==='menu'){if(RT){if(por){tx=x-3.7;tz=z-5.1;ty=P.y+1.7}else{tx=x-2.6;tz=z-3.6;ty=P.y+1.7}}else if(por){tx=x+3.7;tz=z-5.1;ty=P.y+1.7}else{tx=x+2.6;tz=z-3.6;ty=P.y+1.7}}
  ty=Math.max(ty,ground(-tz,tx-cx(-tz))+1);
  const k=camMode===2?1:Math.min(1,dt*9);
  camera.position.set(lerp(camera.position.x,tx,k),lerp(camera.position.y,ty,Math.min(1,dt*(camMode===2?40:8))),lerp(camera.position.z,tz,k));
  if(camMode===2){camera.position.set(x,P.y+high,z-.1)}
  const hurt=3-P.lives;
- if(mode==='menu')look.set(por?x-.7:x+1.1,por?P.y+.35:P.y+.9,por?z-.5:z);else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
+ if(mode==='menu')look.set(...(RT?(por?[x-.4,P.y+.35,z-.3]:[x+1.1,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
  const sh=(P.v>18?(P.v-18)*.0035:0)+hurt*.006;
  camera.position.x+=(Math.random()-.5)*sh;camera.position.y+=(Math.random()-.5)*sh;
  camera.lookAt(look);
@@ -758,7 +759,7 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){audioInit();au&&au.c.resume();P=freshP();trk.reset();paused=false;BK=BS();mode='play';camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function start(){audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
 function menu(){mode='menu';paused=false;UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
@@ -775,6 +776,7 @@ MAPS.forEach((m,i)=>{const b=document.createElement('button');b.dataset.m=i;b.te
 $('reroll').onclick=()=>{RT=null;seed=1+Math.floor(Math.random()*9000);rebuild();markSel()};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{RT=null;biome=+b.dataset.b;rebuild();markSel()};
 rebuild();
+loadMap('pascia-gora-access').then(r=>{RT=r;biome=0;rebuild();markSel()}).catch(()=>{});
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.r);riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/frame.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.f);frameGltf=g;bike.useFrame(g)},undefined,e=>console.warn('rama nie wczytana',e));
 let last=performance.now();
