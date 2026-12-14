@@ -158,22 +158,80 @@ function tube(r,m,parent){const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1,
 const UP=V(0,1,0),_d=V(0,0,0);
 function span(t,a,b){_d.subVectors(b,a);const l=_d.length()||.001;t.position.addVectors(a,b).multiplyScalar(.5);t.scale.set(t.userData.r,l,t.userData.r);t.quaternion.setFromUnitVectors(UP,_d.divideScalar(l))}
 function ik(a,b,l1,l2,bend){const d=_d.subVectors(b,a).length(),u=_d.clone().normalize(),x=clamp((l1*l1-l2*l2+d*d)/(2*d),0,l1),h=Math.sqrt(Math.max(0,l1*l1-x*x));const n=bend.clone().addScaledVector(u,-bend.dot(u)).normalize();return a.clone().addScaledVector(u,x).addScaledVector(n,h)}
+/* ---------- rower downhillowy full suspension ---------- */
+const FT=.2, TH=.40, HA=63*Math.PI/180;
+function rotX(v,a){const c=Math.cos(a),s=Math.sin(a);return V(v.x,v.y*c-v.z*s,v.y*s+v.z*c)}
+function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
+ const w=new THREE.Group();
+ const t=new THREE.Mesh(new THREE.TorusGeometry(Rt,tr,12,40),tireM);t.rotation.y=Math.PI/2;t.castShadow=true;w.add(t);
+ const kn=new THREE.InstancedMesh(new THREE.BoxGeometry(.04,.03,.04),tireM,108),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),p3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1);
+ let n=0;for(const b of [0,.9,-.9])for(let i=0;i<36;i++){const th=(i+(b?.5:0))/36*Math.PI*2,r=Rt+(tr+.008)*Math.cos(b),x=(tr+.008)*Math.sin(b);
+  p3.set(x,r*Math.sin(th),r*Math.cos(th));E.set(Math.PI/2-th,0,-b*.6);Q.setFromEuler(E);M.compose(p3,Q,sc);kn.setMatrixAt(n++,M)}
+ kn.castShadow=true;kn.frustumCulled=false;w.add(kn);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(Rr,.016,8,40),rimM);rim.rotation.y=Math.PI/2;w.add(rim);
+ for(let i=0;i<9;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.006,Rr*2,.006),metalM);sp.rotation.x=i*Math.PI/9;w.add(sp)}
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.15,12),metalM);hub.rotation.z=Math.PI/2;w.add(hub);
+ return w;
+}
 function makeBike(){
  const root=new THREE.Group(),body=new THREE.Group(),frame=new THREE.Group(),rider=new THREE.Group();root.add(body);body.add(frame,rider);
- const paint=mat(0xff5a1f,{roughness:.3,metalness:.4}),black=mat(0x141414),metal=mat(0xb8bcc0,{metalness:.8,roughness:.3}),jersey=mat(0xf2e94e),pants=mat(0x1c2430),skin=mat(0xc58c68);
- const wheels=[-.66,.66].map(z=>{const w=new THREE.Group();w.position.set(0,.37,z);
-  const tyre=new THREE.Mesh(new THREE.TorusGeometry(.31,.065,10,30),black);tyre.rotation.y=Math.PI/2;tyre.castShadow=true;
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.265,.014,6,30),metal);rim.rotation.y=Math.PI/2;w.add(tyre,rim);
-  for(let i=0;i<9;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.008,.53,.008),metal);sp.rotation.x=i*Math.PI/9;w.add(sp)}
-  frame.add(w);return w});
- const bar=(a,b,r,m,p=frame)=>span(tube(r,m,p),V(...a),V(...b));
- const BB=[0,.36,.08],seat=[0,.78,.24],head=[0,.86,-.38],low=[0,.68,-.43];
- bar(BB,seat,.035,paint);bar(BB,low,.05,paint);bar(seat,head,.032,paint);bar(head,low,.045,paint);
- for(const x of [-.07,.07]){bar([x,.37,.66],BB,.022,paint);bar([x,.37,.66],[x*.4,.72,.22],.018,paint);bar([x,.37,-.66],[x,.82,-.41],.028,metal)}
- bar(head,[0,1.02,-.34],.025,black);bar([-.34,1.02,-.34],[.34,1.02,-.34],.022,black);
- const saddle=new THREE.Mesh(new THREE.BoxGeometry(.11,.05,.28),black);saddle.position.set(0,.84,.27);frame.add(saddle);
+ const paint=mat(0xe23a1c,{roughness:.28,metalness:.35}),black=mat(0x141414),carbon=mat(0x1b1c1f,{roughness:.4,metalness:.25}),alloy=mat(0x3a3d43,{metalness:.8,roughness:.3}),metal=mat(0xb8bcc0,{metalness:.8,roughness:.3}),tireM=mat(0x101010,{roughness:.95}),stan=mat(0x2b2c30,{metalness:.85,roughness:.22}),springM=mat(0xff6a1f,{roughness:.3,metalness:.4}),jersey=mat(0xf2e94e),pants=mat(0x1c2430),skin=mat(0xc58c68);
+ const DIR=V(0,-Math.sin(HA),-Math.cos(HA)),UPF=DIR.clone().negate(),PHI=Math.atan2(UPF.z,UPF.y);
+ const C=V(0,.804,-.458),A0=C.clone().addScaledVector(DIR,.48);
+ const PIV=V(0,.40,.22),R0=V(0,.35,.66),S0=V(0,.78,.10),S1=V(0,.52,.33),BB=V(0,.36,.08);
+ const bar=(a,b,r,m,p=frame)=>span(tube(r,m,p),a,b);
+ const cyl=(r,l,m,pos,parent=frame)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,14),m);o.rotation.z=Math.PI/2;o.position.copy(pos);o.castShadow=true;parent.add(o);return o};
+ const box=(w,h,d,m,pos,rx=0,parent=frame)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.copy(pos);o.rotation.x=rx;o.castShadow=true;parent.add(o);return o};
+ /* rama */
+ const H0=V(0,.84,-.44),H1=H0.clone().addScaledVector(UPF,.19);
+ bar(H0,H1,.05,paint);bar(V(0,.84,-.43),V(0,.38,.10),.065,paint);
+ bar(H0.clone().addScaledVector(UPF,.1),V(0,.765,.23),.042,paint);bar(BB,V(0,.78,.24),.038,paint);
+ bar(V(0,.70,-.28),V(0,.88,-.21),.036,paint);bar(V(0,.58,-.16),V(0,.82,-.02),.032,paint);bar(BB,PIV,.04,paint);
+ cyl(.04,.13,alloy,BB);cyl(.03,.15,alloy,PIV);cyl(.03,.12,alloy,S0);
+ bar(V(0,.78,.24),V(0,.84,.27),.016,metal);
+ box(.11,.05,.28,black,V(0,.86,.27));
+ /* widelec */
+ box(.21,.045,.07,stan,C,PHI);
+ for(const sx of [-1,1]){const a=V(sx*.09,C.y,C.z).addScaledVector(UPF,.02);bar(a,V(sx*.09,C.y,C.z).addScaledVector(DIR,.30),.017,stan)}
+ const fork=new THREE.Group();fork.position.copy(A0);frame.add(fork);
+ const fw=makeWheel(.315,.06,.245,tireM,carbon,metal);fork.add(fw);
+ cyl(.1,.004,metal,V(-.085,0,0),fw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ for(const sx of [-1,1])bar(V(sx*.095,0,0),V(sx*.095,0,0).addScaledVector(UPF,.25),.025,alloy,fork);
+ box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);box(.035,.07,.05,black,V(-.12,.05,.085),0,fork);
+ /* kierownica */
+ bar(H1,V(0,1.03,-.34),.03,black);bar(V(-.34,1.03,-.34),V(.34,1.03,-.34),.02,black);
+ for(const sx of [-1,1]){bar(V(sx*.26,1.03,-.34),V(sx*.37,1.03,-.34),.024,black);bar(V(sx*.30,1.04,-.36),V(sx*.27,1.035,-.46),.008,metal)}
+ /* wahacz */
+ const swing=new THREE.Group();swing.position.copy(PIV);frame.add(swing);
+ const R=R0.clone().sub(PIV),S1l=S1.clone().sub(PIV);
+ const rw=makeWheel(.295,.055,.225,tireM,carbon,metal);rw.position.copy(R);swing.add(rw);
+ cyl(.1,.004,metal,V(-.095,0,0),rw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ cyl(.055,.05,metal,V(.075,0,0),rw);
+ for(const sx of [-1,1]){
+  bar(V(sx*.055,0,0),V(sx*.075,R.y,R.z),.02,carbon,swing);
+  bar(V(sx*.095,R.y,R.z),V(sx*.05,S1l.y,S1l.z),.017,paint,swing);
+  bar(V(sx*.045,0,0),V(sx*.05,S1l.y,S1l.z),.02,alloy,swing)}
+ cyl(.03,.15,alloy,V(0,0,0),swing);cyl(.018,.13,alloy,S1l,swing);
+ box(.03,.12,.05,alloy,V(.09,R.y-.08,R.z+.03),0,swing);box(.04,.06,.045,black,V(-.11,-.03,.36),0,swing);
+ /* amortyzator */
+ const shBody=tube(.03,alloy,frame),shShaft=tube(.012,metal,frame),shRes=tube(.02,paint,frame);
+ const rings=[...Array(9)].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.036,.008,6,16),springM);frame.add(m);return m});
+ /* napęd */
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),metal);ring.rotation.y=Math.PI/2;ring.position.set(.05,.36,.08);frame.add(ring);
- const cranks=[0,1].map(()=>tube(.016,metal,frame));
+ const cranks=[0,1].map(()=>tube(.02,alloy,frame)),pedals=[0,1].map(()=>box(.1,.02,.1,black,V(0,0,0)));
+ const chT=tube(.007,black,frame),chB=tube(.007,black,frame);
+ function suspend(fc,rc){
+  fc=clamp(fc,-.05,1.05);rc=clamp(rc,-.05,1.05);
+  fork.position.copy(A0).addScaledVector(UPF,fc*FT);
+  const a=-rc*TH;swing.rotation.x=a;
+  const s1=rotX(S1l,a).add(PIV),u=s1.clone().sub(S0),L=u.length();u.divideScalar(L);
+  const e1=S0.clone().addScaledVector(u,.12);span(shBody,S0,e1);span(shShaft,e1,s1);
+  const rs=V(.045,0,0).add(S0).addScaledVector(u,.04);span(shRes,rs,V(.045,0,0).add(S0).addScaledVector(u,.17));
+  const q=new THREE.Quaternion().setFromUnitVectors(V(0,0,1),u);
+  rings.forEach((m,i)=>{m.position.copy(S0).addScaledVector(u,.12+(L-.15)*(i+.5)/9);m.quaternion.copy(q)});
+  const Rw=rotX(R,a).add(PIV);
+  span(chT,V(.05,.455,.08),V(.05,Rw.y+.05,Rw.z));span(chB,V(.05,.265,.08),V(.05,Rw.y-.115,Rw.z+.02));
+ }
  const limbs={};for(const k of ['tl','tr','sl','sr','ul','ur','fl','fr'])limbs[k]=tube({t:.085,s:.062,u:.062,f:.048}[k[0]],k[0]==='t'||k[0]==='s'?pants:k[0]==='u'?jersey:skin,rider);
  const torso=tube(.155,jersey,rider),hips=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),pants),chest=new THREE.Mesh(new THREE.SphereGeometry(.18,14,12),jersey),hd=new THREE.Group();
  const helmet=makeHelmet();hd.add(helmet);
@@ -183,12 +241,13 @@ function makeBike(){
   const hip=V(0,1.08-crouch*.2+rise,.27+crouch*.04+shift), sh=V(0,1.45-crouch*.24+trick*.12+rise*.6,-.06+trick*.12+shift*.6);
   span(torso,hip,sh);hips.position.copy(hip);chest.position.copy(sh);hd.position.set(0,sh.y+.24,sh.z-.1);
   [-1,1].forEach((x,i)=>{const k=i?'r':'l',a=crank+i*Math.PI;
-   const ped=V(x*.13,.36+Math.sin(a)*.17,.08+Math.cos(a)*.17);span(cranks[i],V(x*.07,.36,.08),ped);
+   const ped=V(x*.13,.36+Math.sin(a)*.17,.08+Math.cos(a)*.17);span(cranks[i],V(x*.07,.36,.08),ped);pedals[i].position.copy(ped);
    const foot=ped.clone().add(V(0,.045,0));shoes[i].position.copy(foot);
    const h=V(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,V(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
    const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
    span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand)})}
- frame.position.y=rider.position.y=-.5;pose(0,0,0);const pivot=new THREE.Group();return{root,body,frame,rider,wheels,pose,pivot};
+ frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
+ return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend};
 }
 
 /* ---------- kurz i dźwięk ---------- */
@@ -223,11 +282,11 @@ for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id)
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
-const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,sus:0,susV:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
+const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 function crash(why){
- if(P.crashT>0)return;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=3;Object.assign(P,{rs:P.s,rd:P.d,ryW:P.y+.9,rv:Math.max(2,P.v*.8),rvy:2+P.v*.12,rvd:(Math.random()-.5)*2,rpsi:P.psi,roll:0,rspin:P.v*.6,rtilt:(Math.random()-.5)*.6});P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
+ if(P.crashT>0)return;P.fc=P.rc=0;P.fcv=P.rcv=0;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=3;Object.assign(P,{rs:P.s,rd:P.d,ryW:P.y+.9,rv:Math.max(2,P.v*.8),rvy:2+P.v*.12,rvd:(Math.random()-.5)*2,rpsi:P.psi,roll:0,rspin:P.v*.6,rtilt:(Math.random()-.5)*.6});P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
 }
 function step(dt,inp){
  if(P.crashT>0){P.crashT-=dt;P.tumble+=dt*(3+P.v*.5);P.v*=1-2.2*dt;const ns=P.s+P.v*dt*.6;P.s=ns;const g=ground(P.s,P.d);P.vy-=G*dt;P.y=Math.max(g,P.y+P.vy*dt);if(P.y===g)P.vy=0;
@@ -238,7 +297,7 @@ function step(dt,inp){
    const rsl=Math.atan(ground(P.rs+.5,P.rd)-ground(P.rs-.5,P.rd));P.rv=Math.max(0,P.rv-(G*Math.sin(rsl)*.6+3.5)*dt);P.rvd*=1-dt*3;
    P.rspin=lerp(P.rspin,P.rv/.32,Math.min(1,dt*6));if(P.rv>2&&Math.random()<dt*8)dust.emit(cx(P.rs)+P.rd,rg-.3,-P.rs,1)}
   P.roll+=P.rspin*dt;
-  if(P.crashT<=0){if(P.lives<=0)return end(false);let s=Math.max(3,P.s-14);Object.assign(P,{s,d:0,y:ground(s,0),v:8,vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,sus:0,susV:0,lean:0,skid:0,rz:0,ry:0,wa:0,ww:0,wt:0})}return}
+  if(P.crashT<=0){if(P.lives<=0)return end(false);let s=Math.max(3,P.s-14);Object.assign(P,{s,d:0,y:ground(s,0),v:8,vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,skid:0,rz:0,ry:0,wa:0,ww:0,wt:0})}return}
  P.time+=dt;P.safe-=dt;
  const hurt=3-P.lives, grip=1-hurt*.14;
  P.steer=lerp(P.steer,inp.x,Math.min(1,dt*9));
@@ -278,13 +337,15 @@ function step(dt,inp){
  if(inp.j&&!P.air)P.charge=Math.min(1,P.charge+dt/.75);
  const hop=!inp.j&&P.jHeld&&!P.air&&P.charge>.02;P.jHeld=inp.j;
  if(!inp.j&&!hop)P.charge=0;
- if(hop){const c=P.charge;P.vy+=2.2+5*Math.pow(c,.8);P.pw=.5*c;P.charge=0;P.y+=.05;P.air=true;P.airT=0;P.rot=0;P.y+=P.vy*dt;P.susV+=2*c;thud(.15+.2*c,900)}
+ if(hop){const c=P.charge;P.vy+=2.2+5*Math.pow(c,.8);P.pw=.5*c;P.charge=0;P.y+=.05;P.air=true;P.airT=0;P.rot=0;P.y+=P.vy*dt;P.fcv-=1.5*c;P.rcv-=1.5*c;thud(.15+.2*c,900)}
  else{
   const by=P.y+P.vy*dt-.5*G*dt*dt;
   if(by>g+(P.air?0:.025)){if(!P.air){P.air=true;P.airT=0;P.rot=0}P.y=by;P.vy-=G*dt}
   else{
+   if(P.air){const rise=(ground(P.s+.8,P.d)-ground(P.s-.8,P.d))/1.6,u=Math.max(0,vs*rise-P.vy),sl0=Math.atan(rise),ff=clamp(.5-Math.atan2(Math.sin(P.pitch-sl0),Math.cos(P.pitch-sl0))*.9,.12,.88);P.fcv+=u*4.8*ff;P.rcv+=u*4.8*(1-ff)}
+   else{const dv=clamp((g-P.y)/dt,-16,12)-P.vy;P.fcv+=dv*1.2;P.rcv+=dv*1.2}
    if(P.air)land((g-P.y)/dt);
-   const nv=clamp((g-P.y)/dt,-16,12);P.susV=clamp(P.susV-(nv-P.vy)*.03,-3,3);if(P.wa>0)P.ww-=(nv-P.vy)*.04;P.vy=nv;P.y=g;P.air=false;
+   const nv=clamp((g-P.y)/dt,-16,12);if(P.wa>0)P.ww-=(nv-P.vy)*.04;P.vy=nv;P.y=g;P.air=false;
   }
  }
  if(P.air){
@@ -298,7 +359,11 @@ function step(dt,inp){
   P.tq=clamp(P.tq+(inp.q?3:-4)*dt,0,1);P.te=clamp(P.te+(inp.e?3:-4)*dt,0,1);
   if(P.tq>.9)P.qs+=dt;if(P.te>.9)P.es+=dt;
  }else if(P.crashT<=0){P.pitch=lerp(P.pitch,slopeA,Math.min(1,dt*14));P.tq=P.te=0}
- P.susV+=(-160*P.sus-14*P.susV)*dt;P.sus=clamp(P.sus+P.susV*dt,-.18,.08);
+ {const gnd=!P.air,brk=inp.b&&gnd?1:0,cr=clamp(P.v/18,0,1);
+  const tf=gnd?clamp(.24+brk*.3+P.charge*.35-P.wa*.3+(noise(P.s*1.1,P.d*1.1)-.5)*.3*cr,0,1):0;
+  const tr=gnd?clamp(.26+P.charge*.35+P.wa*.35+(noise(P.s*1.1+7,P.d*1.1+3)-.5)*.3*cr,0,1):0;
+  P.fcv+=(260*(tf-P.fc)-17*P.fcv)*dt;P.fc+=P.fcv*dt;P.rcv+=(260*(tr-P.rc)-17*P.rcv)*dt;P.rc+=P.rcv*dt;
+  for(const k of ['fc','rc']){if(P[k]>1){if(P[k+'v']>3)thud(.3,350);P[k]=1;P[k+'v']*=-.25}else if(P[k]<-.03){P[k]=-.03;P[k+'v']*=-.2}}}
  if(P.safe<=0&&P.crashT<=0){const k=Math.floor(P.s/10);for(let i=k-1;i<=k+1;i++)for(const o of T.bucket.get(i)||[]){
    if(Math.abs(o.s-P.s)>1.2)continue;const dd=Math.abs(o.d-P.d),ds=Math.abs(o.s-P.s),R=o.rock?o.r+.1:o.r*o.sc+.25;
    if(Math.hypot(dd,ds)<R){const top=ground(o.s,o.d)+(o.rock?o.r*.8:5);if(P.y<top){if(P.v>7)crash(o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!');else{P.v=2;P.safe=.6}}}}}
@@ -339,19 +404,19 @@ function frame(dt){
  if(P.air)P.lean=lerp(P.lean,0,Math.min(1,dt*4));
  const sway=P.air?0:Math.sin(P.crank)*.07*P.pedal*clamp(1-P.v/14,0,1);
  const lean=clamp(P.lean,-.75,.75)+sway;
- const Ry=-.13,Rz=.66,cw=Math.cos(P.wa),sw=Math.sin(P.wa);
- b.body.position.y=.5+P.sus-P.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
- b.body.rotation.set(P.wa+P.pitch+(P.crashT>0?-P.tumble:0),-P.te*.9,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
+ const dF=clamp(P.fc,0,1)*FT*Math.sin(HA),dR=clamp(P.rc,0,1)*.173,Ry=-.13,Rz=.66,cw=Math.cos(P.wa),sw=Math.sin(P.wa);
+ b.body.position.y=.5-(dF+dR)/2-P.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
+ b.body.rotation.set(P.wa+P.pitch+(dR-dF)/1.33+(P.crashT>0?-P.tumble:0),-P.te*.9,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
  b.frame.position.y=-.5;
  const down=P.crashT>0&&mode!=='menu';
  if(down&&b.rider.parent!==b.pivot){b.pivot.add(b.rider);b.rider.position.set(0,-.85,-.1);b.rider.rotation.set(0,0,0)}
  if(!down&&b.rider.parent!==b.body){b.body.add(b.rider);b.rider.position.set(0,-.5,0);b.rider.rotation.set(0,0,0)}
  if(down){b.pivot.position.set(cx(P.rs)+P.rd,P.ryW,-P.rs);b.pivot.rotation.set(-P.roll,-P.rpsi,P.rtilt,'YXZ')}
- b.wheels.forEach(w=>w.rotation.x-=P.v*dt/.37);
+ b.wheels.forEach((w,i)=>w.rotation.x-=P.v*dt/b.wr[i]);b.suspend(P.fc,P.rc);
  const brake=mode==='play'&&!P.air&&inp.b?1:0;
  const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
- if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9-P.sus*2+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tq,P.crank,shift,rise);
+ if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tq,P.crank,shift,rise);
  dust.step(dt);
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
