@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.2
+- Ekran tytułowy i kreator: na telefonie w pionie kamera jest dalej i niżej, więc cały rowerzysta z rowerem mieści się w kadrze pod przyciskami; w poziomie na niskim ekranie menu jest bardziej zwarte i mieści wszystkie 4 przyciski
+
 ## 0.20.1
 - Nowe dźwięki jazdy z nagrań od Puppet Master (freesound_community): dwie pętle toczenia kół (szutr i droga) płynnie przechodzące w zależności od podłoża trasy, z wysokością tonu zależną od prędkości, oraz wolnobieg roweru, który słychać, gdy nie pedałujesz (W). Pętle zrobione z równych fragmentów nagrań z płynnym łączeniem. Dźwięki z Magnific zostają jako warstwa (chrzęst szutru, kamyczki, las, strumyk). Dopisane w Credits
 
