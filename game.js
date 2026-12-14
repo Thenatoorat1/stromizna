@@ -222,7 +222,7 @@ function buildWorld(){
 const mini=$('mini'),mg=mini.getContext('2d');let mm=null,mmT=0;
 function buildMini(){
  let a=1e9,b=-1e9;const pts=[];for(let s=0;s<=LEN;s+=4){const x=cx(s);pts.push([x,s]);a=Math.min(a,x);b=Math.max(b,x)}
- const H=190,pad=14,sc=Math.min(1.2,(H-2*pad)/LEN,(170-2*pad)/Math.max(b-a,60)),W=Math.round(clamp((b-a)*sc+2*pad+6,70,170));
+ const H=250,pad=14,sc=Math.min(1.2,(H-2*pad)/LEN,(220-2*pad)/Math.max(b-a,60)),W=Math.round(clamp((b-a)*sc+2*pad+6,80,220));
  const dpr=Math.min(devicePixelRatio||1,2);mini.width=W*dpr;mini.height=H*dpr;mini.style.width=W+'px';mini.style.height=H+'px';
  const mx=x=>pad+3+(x-a)*sc,my=s=>H-pad-s*sc,off=document.createElement('canvas');off.width=W*dpr;off.height=H*dpr;
  const o=off.getContext('2d');o.scale(dpr,dpr);o.lineJoin=o.lineCap='round';
