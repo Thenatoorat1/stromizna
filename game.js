@@ -134,7 +134,7 @@ function buildWorld(){
  scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,RT?18:35,B.far);world=scene;
  scene.add(new THREE.HemisphereLight(RT?0xe4f0ea:0xcfe0ff,biome?0x8a4a28:RT?0x38472a:0x4a5530,B.hemi||1.05));
  sun=new THREE.DirectionalLight(B.sun,B.sunI||1.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
- Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);menuSun=new THREE.SpotLight(0xffe2b0,0,16,.34,.85,1.2);menuAmb=new THREE.AmbientLight(0xdfe8d8,0);scene.add(menuSun,menuSun.target,menuAmb);
+ Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);menuSun=new THREE.DirectionalLight(0xffdfae,0);menuAmb=new THREE.AmbientLight(0xdfe8d8,0);scene.add(menuSun,menuSun.target,menuAmb);
  const sky=canvasTex(256,(g,n)=>{const gr=g.createLinearGradient(0,0,0,n);gr.addColorStop(0,B.sky[0]);gr.addColorStop(.46,B.sky[1]);gr.addColorStop(1,B.sky[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);if(!biome){const r=rng(9);for(let i=0;i<260;i++){g.fillStyle='rgba(255,250,235,.06)';g.beginPath();g.ellipse(r()*n,50+r()*60,8+r()*16,3+r()*5,0,0,7);g.fill()}}});
  skyMesh=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,fog:false}));scene.add(skyMesh);
  mounts=new THREE.Group();const r=rng(seed);
@@ -730,7 +730,7 @@ function frame(dt){
  const fov=62+clamp(P.v-8,0,20)*1.1;if(Math.abs(camera.fov-fov)>.1){camera.fov=lerp(camera.fov,fov,Math.min(1,dt*4));camera.updateProjectionMatrix()}
  skyMesh.position.copy(camera.position);mounts.position.copy(camera.position);
  sun.position.set(x+22,P.y+34,z+8);sun.target.position.set(x,P.y,z-9);
- {const m=mode==='menu'&&RT;document.body.classList.toggle('flip',!!m);if(menuSun){menuSun.intensity=m?(innerWidth/innerHeight<.9?9:7):0;menuAmb.intensity=m?.4:0;menuSun.position.set(x-2,P.y+5,z-5.5);menuSun.target.position.set(x,P.y+.8,z)}}
+ {const m=mode==='menu'&&RT;document.body.classList.toggle('flip',!!m);if(menuSun){menuSun.intensity=m?1.5:0;menuAmb.intensity=m?.4:0;menuSun.position.set(x-3,P.y+6,z-7);menuSun.target.position.set(x,P.y+.8,z)}}
  for(const c of chunks)c.g.visible=c.s0<P.s+B.far+10&&c.s0+50>P.s-45;
  if(au){const t=au.c.currentTime,n=mode==='play'?P.v/30:0;au.wind.g.gain.setTargetAtTime(n*n*.35,t,.1);au.wind.fl.frequency.setTargetAtTime(350+n*900,t,.1);au.tyre.g.gain.setTargetAtTime(P.air?0:n*(au.rollG?.08:.3),t,.05);
   const gr=mode==='play'&&!paused&&!P.air&&P.crashT<=0?1:0,gs=(RT&&RT.surf==='gravel'?1:.6)*(P.skid*.5+(inp.b?.35:0)+.5);
