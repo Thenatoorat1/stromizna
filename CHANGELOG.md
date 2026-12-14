@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.8.1
+- Dłonie kolarza dobrze obejmują kierownicę: palce są zgięte wokół gripów, nadgarstek ustawiony pod kierownicę
+
 ## 0.8.0
 - Nowy, ładniejszy kolarz: model 3D ze szkieletem (wygenerowany w Magnific) z teksturą: kask full face, żółta koszulka, ochraniacze, rękawice
 - Model jest sterowany tą samą animacją co wcześniej: pedałowanie, wheelie, tricki, wywrotka i turlanie się; do czasu wczytania modelu (ok. 2 MB) widać stary kolarz
