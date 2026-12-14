@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.6
+- Menu: słoneczny snop światła na rowerzyście (reflektor w scenie tytułowej), jak jasne plamy słońca w lesie.
+
 ## 0.20.5
 - Tło menu odbite lustrzanie w poziomie (rów ze strumykiem po prawej).
 - Jaśniejsza scena menu, ciepłe słońce świeci na rowerzystę.
