@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.3
+- Ekran tytułowy na telefonie w pionie: blok z logo przesunięty niżej, przyciski na dole, a rowerzysta z rowerem w całości pod nazwą gry, z lewej strony, nad przyciskami. Poziom i komputer bez zmian
+
 ## 0.20.2
 - Ekran tytułowy i kreator: na telefonie w pionie kamera jest dalej i niżej, więc cały rowerzysta z rowerem mieści się w kadrze pod przyciskami; w poziomie na niskim ekranie menu jest bardziej zwarte i mieści wszystkie 4 przyciski
 

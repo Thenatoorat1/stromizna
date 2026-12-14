@@ -44,6 +44,8 @@ input[type=range]{width:100%;accent-color:var(--ok);touch-action:auto}
 .st{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;font-size:16px;margin-bottom:4px}.st i{display:block;height:8px;background:rgba(255,255,255,.2)}.st i b{display:block;height:100%;background:var(--ok)}
 #hs table{width:100%;border-collapse:collapse;font-size:18px}#hs td,#hs th{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}#hs th{opacity:.6;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 @media (max-height:480px){h1{font-size:52px}h2{font-size:30px;margin-bottom:6px}.list{gap:6px}.list button{font-size:20px;padding:6px 14px}p{margin:2px 0 8px;font-size:16px}}
+#title .gap{display:none}
+@media (max-aspect-ratio:9/10){#title{align-items:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}#title .box{margin-block:0}#title .gap{display:block;height:34vh;min-height:230px}}
 #topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:30}
 #topbar button{width:44px;height:44px;padding:0;font-size:24px;border-radius:12px;line-height:1;touch-action:manipulation}
 .box{max-width:430px;width:100%;margin-block:auto}
@@ -83,6 +85,7 @@ button:focus-visible{outline:3px solid var(--ok)}
 <div id="title" class="layer scr"><div class="box">
  <h1>Stro<em>mizna</em></h1>
  <p>Zjazdy rowerowe po Lesie Chełmieckim i losowych górach</p>
+ <div class="gap"></div>
  <div class="list"><button id="mStart" class="big1">Start</button><button id="mHi">Hiscore</button><button id="mSet">Ustawienia</button><button id="mCred">Credits</button></div>
 </div></div>
 <div id="char" class="layer scr" hidden><div class="box wide">
@@ -130,6 +133,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.20.2";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.20.3";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

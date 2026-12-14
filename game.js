@@ -716,13 +716,13 @@ function frame(dt){
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
  const asp=innerWidth/innerHeight,por=asp<.9;
- if(mode==='menu'){if(por){tx=x+3.7;tz=z-5.1;ty=P.y+2.3}else{tx=x+2.6;tz=z-3.6;ty=P.y+1.7}}
+ if(mode==='menu'){if(por){tx=x+3.7;tz=z-5.1;ty=P.y+1.7}else{tx=x+2.6;tz=z-3.6;ty=P.y+1.7}}
  ty=Math.max(ty,ground(-tz,tx-cx(-tz))+1);
  const k=camMode===2?1:Math.min(1,dt*9);
  camera.position.set(lerp(camera.position.x,tx,k),lerp(camera.position.y,ty,Math.min(1,dt*(camMode===2?40:8))),lerp(camera.position.z,tz,k));
  if(camMode===2){camera.position.set(x,P.y+high,z-.1)}
  const hurt=3-P.lives;
- if(mode==='menu')look.set(por?x+.1:x+1.1,por?P.y+3.1:P.y+.9,z);else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
+ if(mode==='menu')look.set(por?x-.7:x+1.1,por?P.y+.35:P.y+.9,por?z-.5:z);else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
  const sh=(P.v>18?(P.v-18)*.0035:0)+hurt*.006;
  camera.position.x+=(Math.random()-.5)*sh;camera.position.y+=(Math.random()-.5)*sh;
  camera.lookAt(look);
