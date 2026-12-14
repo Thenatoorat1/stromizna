@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.19.4
+- Minimapa ok. 2x większa: na komputerze 380 px wysokości, na telefonie w pionie prawie 2x większa po lewej stronie; w poziomie ograniczona wysokością ekranu
+
 ## 0.19.3
 - Mobilnie: Trik Q nad Trik E (w jednej kolumnie na lewo od Skok), Hamuj nad Skokiem
 
