@@ -12,7 +12,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;margin:0;padding:0}
 body{background:var(--ink);color:var(--paper);font-family:var(--f);user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{position:fixed;inset:0;display:block}
+canvas{position:fixed;inset:0;display:block}body.flip>canvas:first-child{transform:scaleX(-1)}
 .layer{position:fixed;inset:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 #ver{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:15px;letter-spacing:.1em;opacity:.7;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
 #mini{position:fixed;left:auto;top:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));background:rgba(15,20,12,.45);border:1px solid rgba(255,255,255,.25);border-radius:10px;pointer-events:none}
@@ -133,6 +133,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.20.4";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.20.5";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
