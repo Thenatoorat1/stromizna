@@ -134,9 +134,27 @@ function buildWorld(){
  gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
  bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);
- dust.init();
+ dust.init();buildMini();
 }
 
+
+/* ---------- minimapa ---------- */
+const mini=$('mini'),mg=mini.getContext('2d');let mm=null,mmT=0;
+function buildMini(){
+ let a=1e9,b=-1e9;const pts=[];for(let s=0;s<=LEN;s+=4){const x=cx(s);pts.push([x,s]);a=Math.min(a,x);b=Math.max(b,x)}
+ const H=190,pad=14,sc=Math.min(1.2,(H-2*pad)/LEN,(170-2*pad)/Math.max(b-a,60)),W=Math.round(clamp((b-a)*sc+2*pad+6,70,170));
+ const dpr=Math.min(devicePixelRatio||1,2);mini.width=W*dpr;mini.height=H*dpr;mini.style.width=W+'px';mini.style.height=H+'px';
+ const mx=x=>pad+3+(x-a)*sc,my=s=>H-pad-s*sc,off=document.createElement('canvas');off.width=W*dpr;off.height=H*dpr;
+ const o=off.getContext('2d');o.scale(dpr,dpr);o.lineJoin=o.lineCap='round';
+ o.beginPath();pts.forEach(([x,s],i)=>i?o.lineTo(mx(x),my(s)):o.moveTo(mx(x),my(s)));
+ o.strokeStyle='rgba(0,0,0,.6)';o.lineWidth=5;o.stroke();o.strokeStyle='#f1ead8';o.lineWidth=2.5;o.stroke();
+ o.fillStyle='#7ddc4a';o.beginPath();o.arc(mx(cx(0)),my(0),4,0,7);o.fill();
+ o.fillStyle='#fff';o.fillRect(mx(cx(LEN))-4,my(LEN)-4,8,8);o.fillStyle='#111';o.fillRect(mx(cx(LEN))-4,my(LEN)-4,4,4);o.fillRect(mx(cx(LEN)),my(LEN),4,4);
+ mm={off,W,H,dpr,mx,my}}
+function drawMini(){
+ if(!mm||!P)return;const{off,W,H,dpr,mx,my}=mm;mg.setTransform(1,0,0,1,0,0);mg.clearRect(0,0,mini.width,mini.height);mg.drawImage(off,0,0);mg.scale(dpr,dpr);
+ const s=clamp(P.s,0,LEN),x=mx(cx(s)+P.d),y=my(s),h=P.psi;
+ mg.save();mg.translate(x,y);mg.rotate(h);mg.fillStyle='#ff5a1f';mg.strokeStyle='#fff';mg.lineWidth=1.5;mg.beginPath();mg.moveTo(0,-7);mg.lineTo(5,5);mg.lineTo(0,2);mg.lineTo(-5,5);mg.closePath();mg.fill();mg.stroke();mg.restore()}
 
 /* ---------- kask full-face ---------- */
 function helmetTex(){return canvasTex(1024,(g,n)=>{
@@ -578,6 +596,7 @@ function frame(dt){
   $('score').textContent=Math.round(P.score);
   $('time').textContent=clock(P.time);$('dist').textContent=`${Math.max(0,Math.round(LEN-P.s))} m do mety`;
   $('bar').firstChild.style.width=clamp(P.s/LEN*100,0,100)+'%';
+  if((mmT+=dt)>.07){mmT=0;drawMini()}
   $('lives').innerHTML=[0,1,2].map(i=>`<span class="${i<P.lives?'':'off'}"></span>`).join('');
   $('hurt').textContent=['','OBITY: słabszy skręt','POŁAMANY: ostatnia szansa',''][hurt];
   if((msgT-=dt)<=0)$('msg').textContent='';

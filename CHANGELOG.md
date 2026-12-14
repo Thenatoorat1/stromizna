@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.11.1
+- Minimapa w prawym dolnym rogu: cała trasa z startem i metą oraz pozycja i kierunek jazdy kolarza (działa też na losowych górach)
+
 ## 0.11.0
 - Prawdziwe lokacje: w menu pojawił się wybór mapy. Pierwsza trasa: Las Chełmiecki koło Nowego Sącza, Stary Singiel (ok. 1,1 km, spadek ok. 170 m)
 - Trasa jedzie dokładnie po śladzie GPX (z Trailforks), a teren wokół jest zbudowany z prawdziwych danych wysokościowych (kafelki Terrarium: AWS Open Data, m.in. SRTM/NASADEM i inne źródła)
