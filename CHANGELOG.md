@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.1
+- Nowe dźwięki jazdy z nagrań od Puppet Master (freesound_community): dwie pętle toczenia kół (szutr i droga) płynnie przechodzące w zależności od podłoża trasy, z wysokością tonu zależną od prędkości, oraz wolnobieg roweru, który słychać, gdy nie pedałujesz (W). Pętle zrobione z równych fragmentów nagrań z płynnym łączeniem. Dźwięki z Magnific zostają jako warstwa (chrzęst szutru, kamyczki, las, strumyk). Dopisane w Credits
+
 ## 0.20.0
 - Ekran tytułowy: Start, Hiscore, Ustawienia, Credits; ikona głośniczka w prawym górnym rogu (szybkie wyciszenie, pamiętane)
 - Start prowadzi do kreatora postaci: nazwa gracza, kolor stroju rowerzysty i kolor ramy (zmiana na żywo na modelu), parametry części roweru (opony, hamulce, widelec, amortyzator, rama, przełożenie) z paskami statystyk. Parametry wpływają na jazdę: przyspieszenie, prędkość maks., przyczepność, hamowanie, tolerancję lądowań i toczenie. Na razie jedna rama i jeden rowerzysta, więcej części i strojów dojdzie później

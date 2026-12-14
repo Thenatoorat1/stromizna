@@ -495,8 +495,9 @@ function audioInit(){if(au)return;try{const c=new (window.AudioContext||window.w
  setInterval(()=>musicTick(),25);loadAudio()}catch(e){}}
 function loadAudio(){
  const dec=u=>fetch(u+'?v='+VERSION).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>au.c.decodeAudioData(a,ok,no)));
- const lp=(buf,vol)=>{const s=au.c.createBufferSource(),fl=au.c.createBiquadFilter(),g=au.c.createGain();s.buffer=buf;s.loop=true;fl.type='lowpass';fl.frequency.value=22000;g.gain.value=0;s.connect(fl).connect(g).connect(au.out);s.start();return{g,fl,real:1}};
+ const lp=(buf,vol)=>{const s=au.c.createBufferSource(),fl=au.c.createBiquadFilter(),g=au.c.createGain();s.buffer=buf;s.loop=true;fl.type='lowpass';fl.frequency.value=22000;g.gain.value=0;s.connect(fl).connect(g).connect(au.out);s.start();return{g,fl,s,real:1}};
  for(const[k,f]of[['gravel','gravel'],['forest','forest'],['stream','stream']])dec('assets/audio/'+f+'.mp3').then(b=>{au[k].g.gain.value=0;au[k]=lp(b)}).catch(()=>{});
+ for(const[k,f]of[['rollG','roll_gravel'],['rollR','roll_road'],['free','freewheel']])dec('assets/audio/'+f+'.mp3').then(b=>{au[k]=lp(b)}).catch(()=>{});
  au.peb=[];for(const i of[1,2,3])dec('assets/audio/peb'+i+'.mp3').then(b=>au.peb.push(b)).catch(()=>{});
  au.mel={race:new Audio('assets/audio/music_race.mp3?v='+VERSION),menu:new Audio('assets/audio/music_menu.mp3?v='+VERSION)};
  for(const k in au.mel){const e=au.mel[k];e.loop=true;e.volume=0;e.addEventListener('error',()=>{au.mel=null})}}
@@ -728,9 +729,13 @@ function frame(dt){
  skyMesh.position.copy(camera.position);mounts.position.copy(camera.position);
  sun.position.set(x+22,P.y+34,z+8);sun.target.position.set(x,P.y,z-9);
  for(const c of chunks)c.g.visible=c.s0<P.s+B.far+10&&c.s0+50>P.s-45;
- if(au){const t=au.c.currentTime,n=mode==='play'?P.v/30:0;au.wind.g.gain.setTargetAtTime(n*n*.35,t,.1);au.wind.fl.frequency.setTargetAtTime(350+n*900,t,.1);au.tyre.g.gain.setTargetAtTime(P.air?0:n*.3,t,.05);
+ if(au){const t=au.c.currentTime,n=mode==='play'?P.v/30:0;au.wind.g.gain.setTargetAtTime(n*n*.35,t,.1);au.wind.fl.frequency.setTargetAtTime(350+n*900,t,.1);au.tyre.g.gain.setTargetAtTime(P.air?0:n*(au.rollG?.08:.3),t,.05);
   const gr=mode==='play'&&!paused&&!P.air&&P.crashT<=0?1:0,gs=(RT&&RT.surf==='gravel'?1:.6)*(P.skid*.5+(inp.b?.35:0)+.5);
-  au.gravel.g.gain.setTargetAtTime(gr*n*(au.gravel.real?.75:.16)*gs,t,.08);au.gravel.real||au.gravel.fl.frequency.setTargetAtTime(2200+n*1800,t,.1);musicCtl(n);
+  au.gravel.g.gain.setTargetAtTime(gr*n*(au.gravel.real?(au.rollG?.4:.75):.16)*gs,t,.08);
+  if(au.rollG&&au.rollR&&au.free){const gv=RT&&RT.surf==='gravel',rn=Math.min(1,n*1.3),sk=1+P.skid*.4+(inp.b?.3:0),ped=mode==='play'&&inp.y>0,cs=(!ped&&P.v>3)?1:0;
+   au.rollG.g.gain.setTargetAtTime(gr*rn*(gv?.9:.35)*sk,t,.1);au.rollR.g.gain.setTargetAtTime(gr*rn*(gv?.35:.9)*sk,t,.1);
+   au.rollG.s.playbackRate.setTargetAtTime(.75+.6*n,t,.1);au.rollR.s.playbackRate.setTargetAtTime(.75+.6*n,t,.1);
+   au.free.g.gain.setTargetAtTime(gr*cs*(.25+.75*rn)*1.1,t,.15);au.free.s.playbackRate.setTargetAtTime(.7+.9*n,t,.1)}au.gravel.real||au.gravel.fl.frequency.setTargetAtTime(2200+n*1800,t,.1);musicCtl(n);
   au.forest.g.gain.setTargetAtTime(au.forest.real?(mode==='play'?.55:.45):(mode==='play'?.05+.02*Math.sin(performance.now()/3000):.04),t,.5);au.forest.real||au.forest.fl.frequency.setTargetAtTime(900+300*Math.sin(performance.now()/4100),t,.3);
   let sw=0;if(RT&&RT.ditch&&mode==='play'&&!paused){const sd=smooth(35,70,P.s)*(1-smooth(LEN-45,LEN-10,P.s));sw=sd*Math.max(0,1-Math.abs(P.d-(HW+1.2))/9)}au.stream.g.gain.setTargetAtTime(sw*(au.stream.real?.9:.13),t,.3);au.stream.real||au.stream.fl.frequency.setTargetAtTime(1700+300*Math.sin(performance.now()/700),t,.1);
   au.birdT-=dt;if(au.birdT<=0&&!au.forest.real){au.birdT=3+Math.random()*7;if(mode!=='over'){const b=au.c.currentTime,f=2400+Math.random()*1500,k=2+(Math.random()*3|0);for(let q=0;q<k;q++){const o=au.c.createOscillator(),g=au.c.createGain(),tt=b+q*.13;o.type='sine';o.frequency.setValueAtTime(f,tt);o.frequency.exponentialRampToValueAtTime(f*1.35,tt+.07);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.018,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.09);o.connect(g).connect(au.out);o.start(tt);o.stop(tt+.1)}}}}
