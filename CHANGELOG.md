@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.8
+- Naprawa: głośniczek i opcja Dźwięk wył. teraz zatrzymują muzykę (na telefonach głośność elementu audio jest ignorowana, więc muzykę pauzujemy).
+
 ## 0.20.7
 - Menu: powrót do jaśniejszego oświetlenia z 0.20.5 (bez reflektora z 0.20.6).
 
