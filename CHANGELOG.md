@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.15.0
+- Ślad opony zostaje na trasie przez cały zjazd (grubszy przy hamowaniu i poślizgu, przerywany w locie)
+- Spod tylnego koła czasem sypią się kamyczki do tyłu, odbijają się od ziemi, częściej przy hamowaniu i poślizgu
+
 ## 0.14.1
 - Drewniane hopy przerobione na prawdziwe kickery: podniesiona drewniana rampa na słupach z ostrą krawędzią (lip), przerwa i ziemne lądowanie za nią, zamiast ziemnego garbu z deską
 - Teren pod rampą zostaje niski (widać słupy), a rider jedzie po desce, nie "przez ducha"
