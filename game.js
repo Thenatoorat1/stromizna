@@ -7,34 +7,48 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
 function noise(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)}
 
-const LEN=1500, HW=3.4, G=12;
+let LEN=1500, HW=3.4;const G=12;
 const BIOMES=[
  {sky:['#5f8fb8','#f0e4bd'],fog:0xc9cfa8,far:230,sun:0xffe2a8,dirt:[.47,.34,.21],ground:[.20,.31,.10],alt:[.33,.40,.12],side:.16,mount:0x6d8272},
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
-let biome=0, seed=1+Math.floor(Math.random()*9000), T, B;
+let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
+/* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel'}],mapCache={};
+function prepMap(d){
+ const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
+ const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
+ return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:2.3,
+  cx:s=>at(d.cx,s),cosA:s=>{const k=(at(d.cx,s+3)-at(d.cx,s-3))/6;return 1/Math.sqrt(1+k*k)},
+  base:s=>s<0?d.ele[0]-s*.1:s>L?d.ele[d.ele.length-1]-(s-L)*.1:at(d.ele,s),
+  side:(s,dd)=>{const fx=clamp((s-g.s0)/g.ds,0,g.nS-1.001),fy=clamp((dd-g.d0)/g.dd,0,g.nD-1.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=i*g.nD+j;
+   return lerp(lerp(h[k],h[k+1],v),lerp(h[k+g.nD],h[k+g.nD+1],v),u)}}}
+const loadMap=id=>mapCache[id]||(mapCache[id]=fetch('assets/maps/'+id+'.json?v='+VERSION).then(r=>r.json()).then(prepMap));
 
 /* ---------- generator trasy ---------- */
 function makeTrack(){
+ LEN=RT?RT.length:1500;HW=RT?RT.hw:3.4;
  const r=rng(seed*7+biome), p=[r()*7,r()*7,r()*7,r()*7];
  const jumps=[],drops=[];
- for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
+ if(!RT)for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
  const obs=[],bucket=new Map();
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
- for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2)),r:.42+r()*.25,rock:true});
- for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34)),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
+ for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)&&(!RT||r()<.45)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2))*dm(s),r:.42+r()*.25,rock:true});
+ for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
  const rb=rng(seed*13+biome+5);
- for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:side*(HW+1.4+Math.pow(rb(),1.5)*17),r:sz/1.15,rock:true})}
+ for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:clamp(side*(HW+1.4+Math.pow(rb(),1.5)*17)*dm(s),-46,46),r:sz/1.15,rock:true})}
  T={p,jumps,drops,obs,bucket};
 }
-const cx=s=>{const a=smooth(10,90,s);return a*(15*Math.sin(s/58+T.p[0])+6*Math.sin(s/27+T.p[1]))};
-function base(s){let h=-.21*s+2.2*Math.sin(s/44+T.p[2])+.7*Math.sin(s/17+T.p[3]);for(const d of T.drops) if(s>d.s) h-=d.d*smooth(d.s,d.s+1.6,s);return h}
+const cx=s=>{if(RT)return RT.cx(s);const a=smooth(10,90,s);return a*(15*Math.sin(s/58+T.p[0])+6*Math.sin(s/27+T.p[1]))};
+function base(s){if(RT)return RT.base(s);let h=-.21*s+2.2*Math.sin(s/44+T.p[2])+.7*Math.sin(s/17+T.p[3]);for(const d of T.drops) if(s>d.s) h-=d.d*smooth(d.s,d.s+1.6,s);return h}
 function jumpH(s){for(const j of T.jumps){const t=s-j.s;if(t>-7&&t<=0){const u=(t+7)/7;return j.h*u*Math.sqrt(u)}if(t>0&&t<j.L) return j.h*(1-t/j.L)}return 0}
+const wd=(s,d)=>RT?Math.abs(d)*RT.cosA(s):Math.abs(d), dm=s=>RT?1/RT.cosA(s):1;
 function ground(s,d){
- const a=Math.abs(d), k=(cx(s+4)-2*cx(s)+cx(s-4))/16;
+ const a=wd(s,d), k=(cx(s+4)-2*cx(s)+cx(s-4))/16;
  let y=base(s)+jumpH(s)*(1-smooth(HW-.6,HW+1.2,a));
  if(d*k<0) y+=Math.min(1.5,Math.abs(k)*170)*smooth(.8,HW+.6,a)*(1-smooth(HW+1,HW+7,a));
  const off=smooth(HW,HW+5,a);
+ if(RT)y+=smooth(HW-.4,HW+4,a)*(RT.side(s,d)+(noise(s*.13,d*.13)-.5)*.9);else
  y+=off*((a-HW)*B.side+(noise(s*.11,d*.11)-.4)*3.2);
  if(biome) y+=smooth(12,20,a)*(7+noise(s*.05,d*.2)*5);
  return y+(noise(s*.9,d*.9)-.5)*.07;
@@ -93,7 +107,7 @@ function buildWorld(){
  chunks=[];const C=50,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
  for(let s0=-50;s0<LEN+200;s0+=C){
   const g=new THREE.Group(),P=[],U=[],Col=[],I=[],n=2*C+1;
-  for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d),a=Math.abs(d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
+  for(let i=0;i<n;i++){const s=s0+i*.5,x0=cx(s);for(const d of ds){const y=ground(s,d),a=wd(s,d);P.push(x0+d,y,-s);U.push((x0+d)/2.5,s/2.5);
     const nz=noise(s*.3,d*.3),t=smooth(HW-.7,HW+.7,a+(nz-.5)*1.6),gn=noise(s*.07+9,d*.07);
     const rut=1-.18*Math.exp(-Math.pow((a-.8)*2.2,2))+(noise(s*.5,d*2)-.5)*.16;
     let c=[0,1,2].map(k=>lerp(B.dirt[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
@@ -109,8 +123,8 @@ function buildWorld(){
   inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
-  for(let i=0;i<(biome?160:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
-  for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
+  for(let i=0;i<(biome?160:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
+  for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14)*dm(s);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
   inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }
@@ -407,7 +421,7 @@ function step(dt,inp){
  P.time+=dt;P.safe-=dt;
  const hurt=3-P.lives, grip=1-hurt*.14;
  P.steer=lerp(P.steer,inp.x,Math.min(1,dt*9));
- const offT=Math.abs(P.d)>HW+.4;
+ const offT=wd(P.s,P.d)>HW+.4;
  const along=k=>{const s=P.s+Math.cos(P.psi)*k,d=P.d+Math.sin(P.psi)*k+cx(P.s)-cx(s);return ground(s,d)};
  const slopeA=Math.atan((along(.6)-along(-.6))/1.2);
  if(!P.air){
@@ -580,10 +594,13 @@ function end(won){
  menu();mode='over';$('go').textContent='Jeszcze raz';
  $('intro').textContent=(won?`Meta! Czas ${clock(P.time)}, zostało żyć: ${P.lives}.`:`Koniec wyprawy po ${Math.round(P.s)} m.`)+` Wynik: ${score}${score>best?' (nowy rekord)':`, rekord: ${best}`}.`;
 }
-function rebuild(){$('seed').textContent=seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}
+function rebuild(){$('seed').textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}
 $('go').onclick=start;
-$('reroll').onclick=()=>{seed=1+Math.floor(Math.random()*9000);rebuild()};
-for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{biome=+b.dataset.b;document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',o===b));rebuild()};
+const markSel=()=>{document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',!RT&&+o.dataset.b===biome));document.querySelectorAll('[data-m]').forEach(o=>o.setAttribute('aria-pressed',!!RT&&MAPS[+o.dataset.m].name===RT.short));
+ $('intro').textContent=RT?`Prawdziwy teren: Las Chełmiecki koło Nowego Sącza, trasa ${RT.short} (${Math.round(RT.length)} m, spadek ${Math.round(RT.base(0)-RT.base(RT.length))} m). Masz trzy życia.`:'Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.'};
+MAPS.forEach((m,i)=>{const b=document.createElement('button');b.dataset.m=i;b.textContent=m.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{b.textContent=m.name+' …';loadMap(m.id).then(r=>{RT=r;biome=0;b.textContent=m.name;rebuild();markSel()}).catch(()=>{b.textContent=m.name+' (błąd wczytania)'})};$('maps').appendChild(b)});
+$('reroll').onclick=()=>{RT=null;seed=1+Math.floor(Math.random()*9000);rebuild();markSel()};
+for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{RT=null;biome=+b.dataset.b;rebuild();markSel()};
 rebuild();
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/frame.glb?v='+VERSION,g=>{frameGltf=g;bike.useFrame(g)},undefined,e=>console.warn('rama nie wczytana',e));

@@ -62,6 +62,7 @@ button:focus-visible{outline:3px solid var(--ok)}
  <h1>Stro<em>mizna</em></h1>
  <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
  <div class="row" id="biomes"><button data-b="0" aria-pressed="true">Las</button><button data-b="1" aria-pressed="false">Kanion</button><button id="reroll">Góra nr <span id="seed"></span> ⟳</button></div>
+ <div class="row" id="maps"></div>
  <div class="row"><button id="go">Zjeżdżaj</button></div>
  <div class="keys">
   <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span>
@@ -71,6 +72,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.10.0";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.11.0";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
