@@ -26,6 +26,7 @@ canvas{position:fixed;inset:0;display:block}
 #bar{width:min(240px,40vw);height:6px;background:rgba(255,255,255,.25);margin:6px 0 0 auto}#bar i{display:block;height:100%;width:0;background:var(--ok)}
 #msg{left:0;right:0;top:22%;text-align:center;font:italic 800 clamp(28px,6vw,54px)/1 var(--f);color:var(--ok)}
 #msg.bad{color:var(--hot)}
+#wb{position:relative;width:220px;height:12px;margin:0 auto 6px;background:rgba(255,255,255,.2);visibility:hidden}#wb s{position:absolute;left:41.4%;width:27.6%;top:0;bottom:0;background:rgba(200,240,74,.5)}#wb i{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;left:0;background:#fff}
 #chg{width:140px;height:7px;margin:6px auto 0;background:rgba(255,255,255,.25);visibility:hidden}#chg i{display:block;height:100%;width:0;background:var(--ok)}
 #menu{display:flex;align-items:center;background:linear-gradient(90deg,rgba(10,15,10,.88),rgba(10,15,10,.5) 55%,transparent);overflow:auto}
 .box{max-width:430px;width:100%;margin-block:auto}
@@ -43,6 +44,7 @@ button:focus-visible{outline:3px solid var(--ok)}
 #stick{left:max(20px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border:2px solid rgba(255,255,255,.6)}
 #stick i{position:absolute;left:41px;top:41px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.45)}
 #touch button{width:66px;height:66px;padding:0;font-size:16px;right:calc(env(safe-area-inset-right,0px) + 20px)}
+#touch #bB{right:auto;left:calc(env(safe-area-inset-left,0px) + 170px);bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #bJ{bottom:calc(24px + env(safe-area-inset-bottom,0px))}#bQ{bottom:calc(100px + env(safe-area-inset-bottom,0px))}#bE{bottom:calc(24px + env(safe-area-inset-bottom,0px));margin-right:78px}
 </style>
 </head>
@@ -50,17 +52,17 @@ button:focus-visible{outline:3px solid var(--ok)}
 <div id="hud" hidden>
  <div class="c" id="tl"><div id="lives"></div><div class="sm" id="hurt"></div><div class="big" id="score">0</div></div>
  <div class="c" id="tr"><div class="big" id="time">0:00</div><div class="sm" id="dist"></div><div id="bar"><i></i></div></div>
- <div class="c" id="spd"><b id="kmh">0</b> <span class="sm">km/h</span><div id="chg"><i></i></div></div>
+ <div class="c" id="spd"><div class="sm" id="wtx"></div><div id="wb"><s></s><i></i></div><b id="kmh">0</b> <span class="sm">km/h</span><div id="chg"><i></i></div></div>
  <div class="c" id="msg"></div>
 </div>
-<div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Bez rąk</button><button id="bE">Whip</button><button id="bJ">Skok</button></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Bez rąk</button><button id="bE">Whip</button><button id="bJ">Skok</button><button id="bB">Hamuj</button></div>
 <div id="menu" class="layer"><div class="box">
  <h1>Stro<em>mizna</em></h1>
  <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
  <div class="row" id="biomes"><button data-b="0" aria-pressed="true">Las</button><button data-b="1" aria-pressed="false">Kanion</button><button id="reroll">Góra nr <span id="seed"></span> ⟳</button></div>
  <div class="row"><button id="go">Zjeżdżaj</button></div>
  <div class="keys">
-  <b>A / D</b><span>skręt</span><b>W / S</b><span>pedałuj / hamuj, w locie przechył w przód / w tył</span>
+  <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span>
   <b>Spacja</b><span>przytrzymaj i puść: im dłużej, tym wyższy skok</span><b>Q / E</b><span>bez rąk / whip (puść przed lądowaniem)</span>
   <b>S w locie</b><span>przytrzymaj długo: salto</span><b>C · R · M</b><span>kamera · od nowa · menu</span>
  </div>

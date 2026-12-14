@@ -165,36 +165,36 @@ function audioInit(){if(au)return;try{const c=new (window.AudioContext||window.w
 function thud(v,f){if(!au)return;const s=au.c.createBufferSource(),fl=au.c.createBiquadFilter(),g=au.c.createGain(),t=au.c.currentTime;s.buffer=au.b;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(fl).connect(g).connect(au.c.destination);s.start(t);s.stop(t+.5)}
 
 /* ---------- sterowanie ---------- */
-const keys={},touch={x:0,y:0,j:false,q:false,e:false};
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu')start();if((e.code==='KeyM'||e.code==='Escape')&&mode!=='menu')menu()});
+const keys={},touch={x:0,y:0,j:false,q:false,e:false,b:false};
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu')start();if((e.code==='KeyM'||e.code==='Escape')&&mode!=='menu')menu()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function input(){
  const k=(...a)=>a.some(c=>keys[c])?1:0;
- let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+touch.x, y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+touch.y, j=!!keys.Space||touch.j, q=!!keys.KeyQ||touch.q, e=!!keys.KeyE||touch.e;
+ let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+touch.x, y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+touch.y, j=!!keys.Space||touch.j, q=!!keys.KeyQ||touch.q, e=!!keys.KeyE||touch.e, b=!!(keys.ControlLeft||keys.ControlRight)||touch.b;
  const pad=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p);
- if(pad){const dz=v=>Math.abs(v)<.15?0:v;x+=dz(pad.axes[0]);y+=-dz(pad.axes[1])+(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0);j=j||pad.buttons[0]?.pressed;q=q||pad.buttons[2]?.pressed;e=e||pad.buttons[1]?.pressed}
- return{x:clamp(x,-1,1),y:clamp(y,-1,1),j,q,e};
+ if(pad){const dz=v=>Math.abs(v)<.15?0:v;x+=dz(pad.axes[0]);y+=-dz(pad.axes[1])+(pad.buttons[7]?.value||0);b=b||(pad.buttons[6]?.value||0)>.3;j=j||pad.buttons[0]?.pressed;q=q||pad.buttons[2]?.pressed;e=e||pad.buttons[1]?.pressed}
+ return{x:clamp(x,-1,1),y:clamp(y,-1,1),j,q,e,b};
 }
 const stick=$('stick'),knob=stick.firstChild;let sid=null;
 function stickMove(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-66)/50,y=(e.clientY-r.top-66)/50;const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;touch.x=x;touch.y=-y;knob.style.transform=`translate(${x*40}px,${y*40}px)`}
 stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e)};
 stick.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};
 stick.onpointerup=stick.onpointercancel=()=>{sid=null;touch.x=touch.y=0;knob.style.transform=''};
-for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false}
+for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false}
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
-const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,sus:0,susV:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0});
+const freshP=()=>({s:3,d:0,y:ground(3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,sus:0,susV:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 function crash(why){
- if(P.crashT>0)return;P.lives--;P.crashT=2.3;P.rvz=P.v*.55;P.rvy=2.5+P.v*.08;P.rz=P.ry=0;P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
+ if(P.crashT>0)return;P.wa=P.ww=P.wt=0;P.lives--;P.crashT=2.3;P.rvz=P.v*.55;P.rvy=2.5+P.v*.08;P.rz=P.ry=0;P.charge=0;P.pedal=0;say(why,true);thud(.9,700);dust.emit(cx(P.s)+P.d,P.y,-P.s,60,2.5);
 }
 function step(dt,inp){
  if(P.crashT>0){P.crashT-=dt;P.tumble+=dt*(3+P.v*.5);P.v*=1-2.2*dt;const ns=P.s+P.v*dt*.6;P.s=ns;const g=ground(P.s,P.d);P.vy-=G*dt;P.y=Math.max(g,P.y+P.vy*dt);if(P.y===g)P.vy=0;
   P.rvy-=G*dt;P.ry+=P.rvy*dt;if(P.ry<0){P.ry=0;P.rvy*=-.3;P.rvz*=.55}P.rz+=P.rvz*dt;
-  if(P.crashT<=0){if(P.lives<=0)return end(false);let s=Math.max(3,P.s-14);Object.assign(P,{s,d:0,y:ground(s,0),v:8,vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,sus:0,susV:0,lean:0,skid:0,rz:0,ry:0})}return}
+  if(P.crashT<=0){if(P.lives<=0)return end(false);let s=Math.max(3,P.s-14);Object.assign(P,{s,d:0,y:ground(s,0),v:8,vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,sus:0,susV:0,lean:0,skid:0,rz:0,ry:0,wa:0,ww:0,wt:0})}return}
  P.time+=dt;P.safe-=dt;
  const hurt=3-P.lives, grip=1-hurt*.14;
  P.steer=lerp(P.steer,inp.x,Math.min(1,dt*9));
@@ -206,15 +206,24 @@ function step(dt,inp){
   const maxLat=(offT?7:11.5)*grip*(1-P.charge*.3), lat=Math.abs(rate)*P.v;
   P.skid=lat>maxLat?Math.min(1,(lat-maxLat)/5):Math.max(0,P.skid-dt*4);
   if(lat>maxLat)rate*=lerp(maxLat/lat,1,.35);
+  rate*=1-P.wa*.4;
   P.psi+=rate*dt;
   if(Math.abs(inp.x)<.1)P.psi+=(trailAng(P.s+4)-P.psi)*Math.min(1,dt*1.3);
   P.lean=lerp(P.lean,-Math.atan(rate*P.v/G)*.9,Math.min(1,dt*8));
   const sl=Math.atan((along(1.4)-along(-1.4))/2.8);
   let a=-G*Math.sin(sl)-.35-.0042*P.v*P.v-(offT?1.6+P.v*.09:0)-Math.abs(P.steer)*P.v*.05-P.skid*P.v*.35;
   const ped=inp.y>0?inp.y:0;
-  if(ped&&P.v<13)a+=3.4*ped*grip*(1-P.charge*.5); if(inp.y<0)a+=9*inp.y;
+  if(ped&&P.v<13)a+=3.4*ped*grip*(1-P.charge*.5); if(inp.b)a-=9;
   P.v=clamp(P.v+a*dt,2,30);
   P.pedal=lerp(P.pedal,ped,Math.min(1,dt*6));
+  const wantW=inp.y<-.1&&P.v>3;
+  if(P.wa>0||wantW){
+   const acc=(wantW?3.8:-2.2)+1.5*(P.wa-.8)-P.ww*1.2;
+   P.ww+=acc*dt;P.wa+=P.ww*dt;
+   if(P.wa<=0){P.wa=P.ww=0;endWheelie()}
+   else if(P.wa>1.45){P.wa=P.ww=0;P.wt=0;crash('Przewrotka do tyłu!')}
+   else if(Math.abs(P.wa-.8)<.2){P.wt+=dt;P.score+=dt*60}
+  }
   if(P.pedal>.05)P.crank+=P.pedal*dt*(7+P.v*.25);else{const t=Math.round(P.crank/Math.PI)*Math.PI;P.crank+=(t-P.crank)*Math.min(1,dt*3)}
  }
  P.psi=clamp(P.psi,-1.25,1.25);
@@ -231,10 +240,11 @@ function step(dt,inp){
   if(by>g+(P.air?0:.025)){if(!P.air){P.air=true;P.airT=0;P.rot=0}P.y=by;P.vy-=G*dt}
   else{
    if(P.air)land((g-P.y)/dt);
-   const nv=clamp((g-P.y)/dt,-16,12);P.susV=clamp(P.susV-(nv-P.vy)*.03,-3,3);P.vy=nv;P.y=g;P.air=false;
+   const nv=clamp((g-P.y)/dt,-16,12);P.susV=clamp(P.susV-(nv-P.vy)*.03,-3,3);if(P.wa>0)P.ww-=(nv-P.vy)*.04;P.vy=nv;P.y=g;P.air=false;
   }
  }
  if(P.air){
+  if(P.wa>0){P.pitch+=P.wa;P.pw=P.ww*.5;P.wa=P.ww=0;endWheelie()}
   P.airT+=dt;
   const tw=P.airT>.18?-inp.y*(inp.y<0?4.2:2.4):P.pw*.9;
   P.pw=lerp(P.pw,tw,Math.min(1,dt*(Math.abs(inp.y)>.1?5:2)));
@@ -248,10 +258,11 @@ function step(dt,inp){
  if(P.safe<=0&&P.crashT<=0){const k=Math.floor(P.s/10);for(let i=k-1;i<=k+1;i++)for(const o of T.bucket.get(i)||[]){
    if(Math.abs(o.s-P.s)>1.2)continue;const dd=Math.abs(o.d-P.d),ds=Math.abs(o.s-P.s),R=o.rock?o.r+.1:o.r*o.sc+.25;
    if(Math.hypot(dd,ds)<R){const top=ground(o.s,o.d)+(o.rock?o.r*.8:5);if(P.y<top){if(P.v>7)crash(o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!');else{P.v=2;P.safe=.6}}}}}
- if(!P.air&&P.v>6&&Math.random()<dt*(P.v+(inp.y<0?40:0)+Math.abs(P.steer)*30+P.skid*120))dust.emit(cx(P.s)+P.d,P.y,-P.s+.7,1);
+ if(!P.air&&P.v>6&&Math.random()<dt*(P.v+(inp.b?40:0)+Math.abs(P.steer)*30+P.skid*120))dust.emit(cx(P.s)+P.d,P.y,-P.s+.7,1);
  P.score+=P.v*dt*.5;
  if(P.s>=LEN&&P.crashT<=0)end(true);
 }
+function endWheelie(){if(P.wt>.6){const pts=Math.round(P.wt*200);P.score+=pts;say(`Wheelie ${P.wt.toFixed(1)} s +${pts}`)}P.wt=0}
 function land(gv){
  const t=P.airT, impact=gv-P.vy;
  const sl=Math.atan((ground(P.s+.8,P.d)-ground(P.s-.8,P.d))/1.6);
@@ -284,12 +295,14 @@ function frame(dt){
  if(P.air)P.lean=lerp(P.lean,0,Math.min(1,dt*4));
  const sway=P.air?0:Math.sin(P.crank)*.07*P.pedal*clamp(1-P.v/14,0,1);
  const lean=clamp(P.lean,-.75,.75)+sway;
- b.body.position.y=.5+P.sus-P.charge*.06;b.body.rotation.set(P.pitch+(P.crashT>0?-P.tumble:0),-P.te*.9,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
+ const Ry=-.13,Rz=.66,cw=Math.cos(P.wa),sw=Math.sin(P.wa);
+ b.body.position.y=.5+P.sus-P.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
+ b.body.rotation.set(P.wa+P.pitch+(P.crashT>0?-P.tumble:0),-P.te*.9,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
  b.frame.position.y=-.5;b.rider.position.y=-.5+(P.crashT>0?P.ry:0);
  b.rider.position.z=P.crashT>0?-P.rz:0;b.rider.rotation.x=P.crashT>0?-P.tumble*.8:0;
  b.wheels.forEach(w=>w.rotation.x-=P.v*dt/.37);
- const brake=mode==='play'&&!P.air&&inp.y<0?-inp.y:0;
- const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08,-.12,.28);
+ const brake=mode==='play'&&!P.air&&inp.b?1:0;
+ const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
  b.pose(clamp(P.crouch+P.charge*.9-P.sus*2+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tq,P.crank,shift,rise);
  dust.step(dt);
@@ -313,6 +326,8 @@ function frame(dt){
  if(mode==='play'){
   $('kmh').textContent=Math.round(P.v*3.6);
   const cg=$('chg');cg.style.visibility=P.charge>0?'visible':'hidden';cg.firstChild.style.width=Math.round(P.charge*100)+'%';cg.firstChild.style.background=P.charge>=1?'var(--hot)':'';
+  const wb=$('wb');wb.style.visibility=P.wa>0?'visible':'hidden';wb.lastChild.style.left=clamp(P.wa/1.45*100,0,100)+'%';wb.lastChild.style.background=Math.abs(P.wa-.8)<.2?'var(--ok)':'var(--hot)';
+  $('wtx').textContent=P.wt>.05?`WHEELIE ${P.wt.toFixed(1)} s`:'';
   $('score').textContent=Math.round(P.score);
   $('time').textContent=clock(P.time);$('dist').textContent=`${Math.max(0,Math.round(LEN-P.s))} m do mety`;
   $('bar').firstChild.style.width=clamp(P.s/LEN*100,0,100)+'%';
