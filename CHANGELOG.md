@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.12.0
+- Druga trasa z Lasu Chełmieckiego: Paścia Góra Access (ok. 3,1 km, spadek ok. 190 m). To był dojazd pod górę, więc w grze jedzie się nim w dół (od szczytu do dołu)
+- Lepsze prostowanie śladów: zakręty i nawrotki są miękko ograniczane do ok. 50 stopni względem uśrednionego kierunku trasy, a teren wokół jest próbkowany wzdłuż obróconej osi, więc ślady z ostrymi nawrotami też się mieszczą
+- Wysokość trasy jest wygładzona (usunięte skoki GPS), a podjazdy ograniczone do 10%, żeby zjazd dało się jechać
+- Stary Singiel przeliczony nową metodą (łagodniejsze kąty)
+
 ## 0.11.1
 - Minimapa w prawym dolnym rogu: cała trasa z startem i metą oraz pozycja i kierunek jazdy kolarza (działa też na losowych górach)
 

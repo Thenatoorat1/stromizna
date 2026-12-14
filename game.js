@@ -13,7 +13,7 @@ const BIOMES=[
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
 let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
-const MAPS=[{id:'stary-singiel',name:'Stary Singiel'}],mapCache={};
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel'},{id:'pascia-gora-access',name:'Paścia Góra Access'}],mapCache={};
 function prepMap(d){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};

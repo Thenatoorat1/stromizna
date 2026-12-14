@@ -11,6 +11,6 @@ Sterowanie: A/D skręt, W pedałowanie, S wheelie (w locie przechył w tył), Ct
 ## Prawdziwe mapy
 Mapy z prawdziwych lokacji leżą w `assets/maps/*.json`, a nazwy trzeba dopisać do tablicy `MAPS` w `game.js`. Nowy plik GPX zamienia się w mapę poleceniem:
 
-`python3 tools/bake_map.py slad.gpx assets/maps/nazwa.json "Las Chełmiecki: Nazwa trasy"`
+`python3 tools/bake_map.py slad.gpx assets/maps/nazwa.json "Las Chełmiecki: Nazwa trasy" [--reverse]` (`--reverse` odwraca kierunek, np. dla dojazdu pod górę)
 
 Wysokości terenu pochodzą z kafelków Terrarium (AWS Open Data). Skrypt wymaga Pythona z `numpy` i `pillow` oraz dostępu do `elevation-tiles-prod.s3.amazonaws.com`.
