@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.9.2
+- Koła roweru są przezroczyste między szprychami (widać przez nie ramę i teren)
+
 ## 0.9.1
 - Naprawione palce kolarza, które kręciły się w kółko (zginanie palców nakładało się co klatkę)
 

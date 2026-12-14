@@ -164,7 +164,7 @@ function ik(a,b,l1,l2,bend){const d=_d.subVectors(b,a).length(),u=_d.clone().nor
 /* ---------- rower downhillowy full suspension ---------- */
 const FT=.2, TH=.40, HA=63*Math.PI/180;
 function rotX(v,a){const c=Math.cos(a),s=Math.sin(a);return V(v.x,v.y*c-v.z*s,v.y*s+v.z*c)}
-let wheelTex=new THREE.TextureLoader().load('assets/wheel.jpg?v='+VERSION);wheelTex.encoding=THREE.sRGBEncoding;wheelTex.anisotropy=8;
+let wheelTex=new THREE.TextureLoader().load('assets/wheel.png?v='+VERSION);wheelTex.encoding=THREE.sRGBEncoding;wheelTex.anisotropy=8;
 function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
  const w=new THREE.Group();
  const t=new THREE.Mesh(new THREE.TorusGeometry(Rt,tr,12,40),tireM);t.rotation.y=Math.PI/2;t.castShadow=true;w.add(t);
@@ -175,7 +175,7 @@ function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
  const rim=new THREE.Mesh(new THREE.TorusGeometry(Rr,.016,8,40),rimM);rim.rotation.y=Math.PI/2;w.add(rim);
  const DR=(Rt+tr)*.97,dg=new THREE.CircleGeometry(DR,56),du=dg.attributes.uv,dp=dg.attributes.position;
  for(let i=0;i<du.count;i++)du.setXY(i,.5+.485*dp.getX(i)/DR,.5+.485*dp.getY(i)/DR);
- const disc=new THREE.Mesh(dg,new THREE.MeshLambertMaterial({map:wheelTex,side:THREE.DoubleSide}));disc.rotation.y=Math.PI/2;w.add(disc);
+ const disc=new THREE.Mesh(dg,new THREE.MeshLambertMaterial({map:wheelTex,side:THREE.DoubleSide,transparent:true,alphaTest:.35,depthWrite:true}));disc.rotation.y=Math.PI/2;w.add(disc);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.15,12),metalM);hub.rotation.z=Math.PI/2;w.add(hub);
  return w;
 }
