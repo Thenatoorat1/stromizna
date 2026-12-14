@@ -326,8 +326,8 @@ function riderRig(gltf){
    aimB(root,mid,kw.clone().sub(P).normalize());
    mid.getWorldPosition(P);aimB(mid,end,target.clone().sub(P).normalize());if(after)after()};
   for(let i=0;i<2;i++){const x=i?1:-1;
-   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.05,-.035))),V(x,-.3,.3),len.arm[0],len.arm[1],
-    ()=>{aimB(N.wr[i],N.fg[i],dirW(V(x*-.12,-.74,-.66).normalize()));curl(i,dirW(V(1,0,0)))});
+   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.055,.055))),V(x,-.3,.3),len.arm[0],len.arm[1],
+    ()=>{aimB(N.wr[i],N.fg[i],dirW(V(x*-.1,-.4,-.91).normalize()));curl(i,dirW(V(1,0,0)))});
    limb(N.hp[i],N.kn[i],N.an[i],toW(T.feet[i].clone().add(V(0,.065,.05))),V(x*.15,0,-1),len.leg[0],len.leg[1],
     ()=>aimB(N.an[i],N.to[i],dirW(V(0,-.3,-1).normalize())))}
  }
