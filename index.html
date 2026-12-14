@@ -21,7 +21,7 @@ canvas{position:fixed;inset:0;display:block}
 #hud{pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 .c{position:absolute}
 #tl{left:max(16px,env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
-#tr{right:max(16px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));text-align:right}
+#tr{right:max(16px,env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));text-align:right}
 #spd{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
 #spd b{font:italic 800 64px/1 var(--f)}
 .big{font-size:30px;font-weight:700;line-height:1.1}.sm{font-size:16px;letter-spacing:.08em;opacity:.85}
@@ -32,7 +32,19 @@ canvas{position:fixed;inset:0;display:block}
 #msg.bad{color:var(--hot)}
 #wb{position:relative;width:220px;height:12px;margin:0 auto 6px;background:rgba(255,255,255,.2);visibility:hidden}#wb s{position:absolute;left:41.4%;width:27.6%;top:0;bottom:0;background:rgba(200,240,74,.5)}#wb i{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;left:0;background:#fff}
 #chg{width:140px;height:7px;margin:6px auto 0;background:rgba(255,255,255,.25);visibility:hidden}#chg i{display:block;height:100%;width:0;background:var(--ok)}
-#menu{display:flex;align-items:center;background:linear-gradient(90deg,rgba(10,15,10,.88),rgba(10,15,10,.5) 55%,transparent);overflow:auto}
+#menu,.scr{display:flex;align-items:center;background:linear-gradient(90deg,rgba(10,15,10,.88),rgba(10,15,10,.5) 55%,transparent);overflow:auto;z-index:10}
+.box.wide{max-width:520px}
+h2{font:italic 800 clamp(34px,8vw,52px)/1 var(--f);margin:0 0 12px;text-transform:uppercase}
+.list{display:flex;flex-direction:column;gap:10px;max-width:300px}.list button{font-size:24px;padding:12px 18px;text-align:left}
+.big1{background:var(--hot)!important;border-color:var(--hot)!important;color:#160800!important}
+input[type=text],#pname{font:700 22px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:9px 12px;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text;touch-action:auto}
+input[type=range]{width:100%;accent-color:var(--ok);touch-action:auto}
+.sw button{width:38px;height:38px;padding:0;border-radius:50%;border-width:2px}
+.prow{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;margin-bottom:6px;font-size:18px}.prow small{display:block;opacity:.6;font-size:12px;letter-spacing:.04em}
+.st{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;font-size:16px;margin-bottom:4px}.st i{display:block;height:8px;background:rgba(255,255,255,.2)}.st i b{display:block;height:100%;background:var(--ok)}
+#hs table{width:100%;border-collapse:collapse;font-size:18px}#hs td,#hs th{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}#hs th{opacity:.6;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:30}
+#topbar button{width:44px;height:44px;padding:0;font-size:24px;border-radius:12px;line-height:1;touch-action:manipulation}
 .box{max-width:430px;width:100%;margin-block:auto}
 h1{font:italic 800 clamp(58px,13vw,104px)/.9 var(--f);margin:0 0 6px;text-transform:uppercase}
 h1 em{color:var(--hot)}
@@ -67,22 +79,56 @@ button:focus-visible{outline:3px solid var(--ok)}
 <button id="back" hidden>Wróć na trasę (T)</button>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Trik Q</button><button id="bE">Trik E</button><button id="bJ">Skok</button><button id="bB">Hamuj</button></div>
 <div id="ver"></div>
-<div id="menu" class="layer"><div class="box">
+<div id="title" class="layer scr"><div class="box">
  <h1>Stro<em>mizna</em></h1>
+ <p>Zjazdy rowerowe po Lesie Chełmieckim i losowych górach</p>
+ <div class="list"><button id="mStart" class="big1">Start</button><button id="mHi">Hiscore</button><button id="mSet">Ustawienia</button><button id="mCred">Credits</button></div>
+</div></div>
+<div id="char" class="layer scr" hidden><div class="box wide">
+ <h2>Twoja postać i rower</h2>
+ <div class="lbl">Nazwa gracza</div><div class="row"><input id="pname" maxlength="14" placeholder="Kolarz" autocomplete="off"></div>
+ <div class="lbl">Kolor stroju rowerzysty</div><div class="row sw" id="swR"></div>
+ <div class="lbl">Kolor ramy</div><div class="row sw" id="swF"></div>
+ <div class="lbl">Części roweru (jedna rama, więcej części dodamy później)</div>
+ <div id="parts"></div>
+ <div class="lbl">Parametry roweru</div><div id="stats"></div>
+ <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej: wybierz trasę</button></div>
+</div></div>
+<div id="scores" class="layer scr" hidden><div class="box wide"><h2>Hiscore</h2><div id="hs"></div><div class="row"><button id="hBack">Wstecz</button></div></div></div>
+<div id="settings" class="layer scr" hidden><div class="box wide"><h2>Ustawienia</h2>
+ <div class="lbl">Muzyka</div><div class="row"><input type="range" id="sMus" min="0" max="100"></div>
+ <div class="lbl">Efekty dźwiękowe</div><div class="row"><input type="range" id="sSfx" min="0" max="100"></div>
+ <div class="row"><button id="sMute">Dźwięk: wł.</button><button id="sQ">Grafika: wysoka</button></div>
+ <div class="lbl">Sterowanie</div>
+ <div class="keys">
+  <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span><b>N</b><span>muzyka wł./wył.</span><b>T</b><span>wróć na trasę (po zjechaniu)</span>
+  <b>Spacja</b><span>przytrzymaj i puść: im dłużej, tym wyższy skok</span><b>E</b><span>whip; <b style="color:var(--paper)">E + A / D</b> obrót roweru w lewo / prawo (dokończ pełny obrót przed lądowaniem)</span><b>Q</b><span>bez rąk; <b style="color:var(--paper)">Q + W</b> superman, <b style="color:var(--paper)">Q + S</b> can-can, <b style="color:var(--paper)">Q + A / D</b> tabletop (puść przed lądowaniem)</span>
+  <b>S w locie</b><span>przytrzymaj długo: salto</span><b>C · R · M</b><span>kamera · od nowa · menu</span>
+ </div>
+
+ <div class="row"><button id="sBack">Wstecz</button></div>
+</div></div>
+<div id="credits" class="layer scr" hidden><div class="box wide"><h2>Credits</h2>
+ <p>Pomysł i projekt: Puppet Master<br>Kod i grafika: Claude (Anthropic)<br>Muzyka, dźwięki i tekstury lasu: Magnific AI<br>Silnik 3D: Three.js<br>Wysokości terenu: Terrarium (Mapzen, AWS)<br>Trasy: ślady GPX (Trailforks), Las Chełmiecki koło Nowego Sącza</p>
+ <p class="sm" id="credVer"></p><div class="row"><button id="crBack">Wstecz</button></div>
+</div></div>
+<div id="pause" class="layer scr" hidden><div class="box">
+ <h2>Pauza</h2>
+ <div class="list"><button id="pResume" class="big1">Wznów</button><button id="pSet">Ustawienia</button><button id="pRestart">Od nowa</button><button id="pMain">Menu główne</button></div>
+</div></div>
+<div id="topbar"><button id="bMenu" aria-label="Menu" hidden>☰</button><button id="bMute" aria-label="Dźwięk">🔊</button></div>
+<div id="menu" class="layer scr" hidden><div class="box">
+ <h2>Wybierz trasę</h2>
  <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
  <div class="lbl">Losowe góry</div>
  <div class="row" id="biomes"><button data-b="0" aria-pressed="true">Las</button><button data-b="1" aria-pressed="false">Kanion</button><button id="reroll">Góra nr <span id="seed"></span> ⟳</button></div>
  <div class="lbl">Las Chełmiec-Rdziostów (prawdziwy teren), wybierz trasę</div>
  <div class="row" id="maps"></div>
  <div class="row"><button id="go">Zjeżdżaj</button></div>
- <div class="keys">
-  <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span><b>N</b><span>muzyka wł./wył.</span><b>T</b><span>wróć na trasę (po zjechaniu)</span>
-  <b>Spacja</b><span>przytrzymaj i puść: im dłużej, tym wyższy skok</span><b>E</b><span>whip; <b style="color:var(--paper)">E + A / D</b> obrót roweru w lewo / prawo (dokończ pełny obrót przed lądowaniem)</span><b>Q</b><span>bez rąk; <b style="color:var(--paper)">Q + W</b> superman, <b style="color:var(--paper)">Q + S</b> can-can, <b style="color:var(--paper)">Q + A / D</b> tabletop (puść przed lądowaniem)</span>
-  <b>S w locie</b><span>przytrzymaj długo: salto</span><b>C · R · M</b><span>kamera · od nowa · menu</span>
- </div>
+ <div class="row"><button id="rBack">Wstecz</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.19.4";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.20.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

@@ -2,6 +2,16 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.20.0
+- Ekran tytułowy: Start, Hiscore, Ustawienia, Credits; ikona głośniczka w prawym górnym rogu (szybkie wyciszenie, pamiętane)
+- Start prowadzi do kreatora postaci: nazwa gracza, kolor stroju rowerzysty i kolor ramy (zmiana na żywo na modelu), parametry części roweru (opony, hamulce, widelec, amortyzator, rama, przełożenie) z paskami statystyk. Parametry wpływają na jazdę: przyspieszenie, prędkość maks., przyczepność, hamowanie, tolerancję lądowań i toczenie. Na razie jedna rama i jeden rowerzysta, więcej części i strojów dojdzie później
+- Dalej wybierasz trasę, a przed ekranem trasy jest teraz kreator; z trasy jest przycisk Wstecz
+- Hiscore: najlepsze 10 wyników z nazwą gracza, trasą i czasem (zapis w przeglądarce)
+- Ustawienia: głośność muzyki i efektów, wyciszenie, jakość grafiki (niska = szybsza na słabszych telefonach), lista sterowania
+- Credits
+- W grze menu pod ikoną trzech kresek (także klawisz Esc lub M): Wznów, Ustawienia, Od nowa, Menu główne. Gra się zatrzymuje na pauzie
+- Zapis ustawień i postaci w localStorage (klucz stromizna.v1). Nowy plik ui.js
+
 ## 0.19.4
 - Minimapa ok. 2x większa: na komputerze 380 px wysokości, na telefonie w pionie prawie 2x większa po lewej stronie; w poziomie ograniczona wysokością ekranu
 
