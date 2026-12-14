@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.19.1
+- Mobilnie: większy przycisk Skok (104 px), przyciski trików (Q, E) na lewo od niego, Hamuj nad Skokiem; minimapa mniejsza i wyżej, żeby nie zasłaniała Hamuj
+
 ## 0.19.0
 - Przycisk "Wróć na trasę" (klawisz T): pojawia się, gdy rider jest poza trasą ponad 2,5 s albo utknął na ponad 3 s. Stawia go na środku trasy w tym samym miejscu, kosztuje 3 s do czasu
 - Klawisz muzyki to teraz N (M zostaje menu), R nadal restartuje zjazd
