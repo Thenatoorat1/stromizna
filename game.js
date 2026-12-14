@@ -13,11 +13,11 @@ const BIOMES=[
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
 let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
-const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel'}],mapCache={};
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1}],mapCache={};
 function prepMap(d,mp){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
- return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,
+ return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,ditch:mp.ditch,
   cx:s=>at(d.cx,s),cosA:s=>{const k=(at(d.cx,s+3)-at(d.cx,s-3))/6;return 1/Math.sqrt(1+k*k)},
   base:s=>s<0?d.ele[0]-s*.1:s>L?d.ele[d.ele.length-1]-(s-L)*.1:at(d.ele,s),
   side:(s,dd)=>{const fx=clamp((s-g.s0)/g.ds,0,g.nS-1.001),fy=clamp((dd-g.d0)/g.dd,0,g.nD-1.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=i*g.nD+j;
@@ -35,7 +35,7 @@ function makeTrack(){
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
  for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)&&(!RT||r()<.45)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2))*dm(s),r:.42+r()*.25,rock:true});
-if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+1.3+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<.3})}
+if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+(RT.ditch&&side>0?2.6:1.3)+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<.3})}
  else for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
  const rb=rng(seed*13+biome+5);
  for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:clamp(side*(HW+1.4+Math.pow(rb(),1.5)*17)*dm(s),-46,46),r:sz/1.15,rock:true})}
@@ -53,6 +53,7 @@ function ground(s,d,nd){
  const a=wd(s,d), k=(cx(s+4)-2*cx(s)+cx(s-4))/16;
  let y=base(s)+jumpH(s)*(1-smooth(HW-.6,HW+1.2,a))+(nd?0:woodH(s,a));
  if(d*k<0) y+=Math.min(1.5,Math.abs(k)*170)*smooth(.8,HW+.6,a)*(1-smooth(HW+1,HW+7,a));
+ if(RT&&RT.ditch&&d>0){const dz=Math.exp(-Math.pow((a-HW-1.2)/.9,2))*smooth(35,70,s)*(1-smooth(LEN-45,LEN-10,s));y-=.8*dz}
  const off=smooth(HW,HW+5,a);
  if(RT)y+=smooth(HW-.4,HW+4,a)*(RT.side(s,d)+(noise(s*.13,d*.13)-.5)*.9);else
  y+=off*((a-HW)*B.side+(noise(s*.11,d*.11)-.4)*3.2);
@@ -151,6 +152,7 @@ function buildWorld(){
     let dc=B.dirt;
     if(RT&&RT.surf==='gravel'){const sp=.8+.4*noise(s*5.3,d*5.3)+.15*(hash(Math.floor(s*6),Math.floor(d*6))-.5),mid=Math.exp(-Math.pow(d/.9,2));dc=[0,1,2].map(k=>lerp(B.dirt[k]*sp,[.34,.29,.23][k]*(.9+.2*noise(s*1.3,d*3)),mid*.8))}
     let c=[0,1,2].map(k=>lerp(dc[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
+    if(RT&&RT.ditch&&d>0){const dz=Math.exp(-Math.pow((a-HW-1.1)/.9,2))*smooth(35,70,s)*(1-smooth(LEN-45,LEN-10,s));c=c.map((v,k)=>lerp(v,[.17,.13,.08][k],dz*.9))}
     if(biome&&a>5){const band=.78+.34*hash(Math.floor(y*1.3+noise(s*.04,d)*2),2);c=c.map(v=>v*band)}
     if(s>LEN-.6&&s<LEN+.9&&a<HW){const k=(Math.floor(d*1.5)+Math.floor(s*1.5))&1;c=[k,k,k]}
     Col.push(...c)}}
@@ -167,7 +169,7 @@ function buildWorld(){
   const rr=rng(seed+s0*13),stones=[],tufts=[];
   for(let i=0;i<(biome?160:RT?450:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
   for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14)*dm(s);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
-  if(RT){const FA=forestA||forestAssets(),pl=[];for(let i=0;i<190;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.4+rr()*rr()*16)*dm(s);pl.push([cx(s)+d,ground(s,d)-.02,-s,.55+rr()*.9,rr()*6])}inst(FA.plant,FA.plantM,pl,false,1)}
+  if(RT){const FA=forestA||forestAssets(),pl=[];for(let i=0;i<190;i++){const s=s0+rr()*C;let d=(rr()<.5?-1:1)*(HW+.4+rr()*rr()*16)*dm(s);if(RT.ditch&&d>0&&d<(HW+2.6)*dm(s))d+=2.2*dm(s);pl.push([cx(s)+d,ground(s,d)-.02,-s,.55+rr()*.9,rr()*6])}inst(FA.plant,FA.plantM,pl,false,1)}
   inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }
@@ -190,6 +192,10 @@ function buildWorld(){
   const pg=new THREE.BoxGeometry(.2,1,.2);
   for(let s=j.s-WR+.4;s<j.s+.4;s+=1.6)for(const sg of [-1,1]){const w=(HW-.9)*dm(s)*sg,yt=ground(s,w)-.28,yb=ground(s,w,1)-.15,hh=yt-yb;if(hh<.15)continue;const q=new THREE.Mesh(pg,bm);q.scale.y=hh;q.position.set(cx(s)+w,yb+hh/2,-s);q.castShadow=true;scene.add(q)}
   for(let s=j.s-WR+.4;s<j.s;s+=3.2){const w=(HW-.9)*dm(s),yt=ground(s,0)-.28,yb=ground(s,0,1);if(yt-yb<.5)continue;const q=new THREE.Mesh(new THREE.BoxGeometry(w*2,.12,.12),bm);q.position.set(cx(s),(yt+yb)/2+.1,-s);scene.add(q)}}
+ {const s=LEN+22,w=(HW+1.6)*dm(s),y=ground(s,0),g=new THREE.Group(),red=mat(0xd8201a),wh=mat(0xf2f2ee);
+  for(const sg of[-1,1]){const q=new THREE.Mesh(new THREE.BoxGeometry(.22,1.5,.22),mat(0x555a5e));q.position.set(sg*w,.75,0);g.add(q)}
+  const n=8,L=2*w/n;for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(L,.16,.12),i&1?wh:red);b.position.set(-w+L*(i+.5),1.0,0);g.add(b)}
+  g.position.set(cx(s),y,-s);g.rotation.y=-Math.atan(0);scene.add(g)}
  if(RT){/* wiata + stosy kłód */
   const wood=mat(0x7a5632),dark=mat(0x3d3a38),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
   for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}

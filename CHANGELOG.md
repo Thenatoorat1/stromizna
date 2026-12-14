@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.16.0
+- Paścia Góra Access: rów wzdłuż prawej strony drogi, prawie na całej długości (od ok. 70 m do końca), ciemniejszy, bez podszytu w środku
+- Za metą rogatka w biało-czerwone pasy, zamykająca drogę
+
 ## 0.15.0
 - Ślad opony zostaje na trasie przez cały zjazd (grubszy przy hamowaniu i poślizgu, przerywany w locie)
 - Spod tylnego koła czasem sypią się kamyczki do tyłu, odbijają się od ziemi, częściej przy hamowaniu i poślizgu
