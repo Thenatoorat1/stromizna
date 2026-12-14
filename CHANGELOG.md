@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.19.0
+- Przycisk "Wróć na trasę" (klawisz T): pojawia się, gdy rider jest poza trasą ponad 2,5 s albo utknął na ponad 3 s. Stawia go na środku trasy w tym samym miejscu, kosztuje 3 s do czasu
+- Klawisz muzyki to teraz N (M zostaje menu), R nadal restartuje zjazd
+
 ## 0.18.2
 - Naprawiony ślad opony, który rysował się obok roweru na trasach z mapy (zakosy): położenie tylnego koła liczone teraz ze światowej pozycji i kierunku roweru, a nie z osi trasy, więc ślad (i kamyczki) startuje dokładnie spod tylnego koła
 
@@ -11,12 +15,12 @@ Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każde
 
 ## 0.18.0
 - Prawdziwe nagrania z Magnific zamiast syntezatora: muzyka drum and bass do jazdy (ok. 2,7 min) i spokojniejszy utwór w menu, pętle szutru, lasu i strumyka oraz trzy wersje kamyczków
-- Muzyka przełącza się sama (menu / jazda), głośniejsza przy większej prędkości, M ją wyłącza. Syntezator zostaje jako zapas, gdyby pliki się nie wczytały
+- Muzyka przełącza się sama (menu / jazda), głośniejsza przy większej prędkości, N ją wyłącza. Syntezator zostaje jako zapas, gdyby pliki się nie wczytały
 
 ## 0.17.0
 - Strumyk w rowie na Paścia Góra Access (płynąca woda, szum słychać blisko rowu)
 - Dźwięki generowane w przeglądarce: chrzęst szutru zależny od prędkości, hamowania i poślizgu, stuknięcia kamyczków spod koła, szum lasu, śpiew ptaków, szum strumyka
-- Muzyka drum and bass (172 BPM, bas reese, perkusja, melodia), która robi się gęstsza wraz z prędkością. Klawisz M wyłącza i włącza muzykę
+- Muzyka drum and bass (172 BPM, bas reese, perkusja, melodia), która robi się gęstsza wraz z prędkością. Klawisz N wyłącza i włącza muzykę
 
 ## 0.16.0
 - Paścia Góra Access: rów wzdłuż prawej strony drogi, prawie na całej długości (od ok. 70 m do końca), ciemniejszy, bez podszytu w środku

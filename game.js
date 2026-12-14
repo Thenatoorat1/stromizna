@@ -516,7 +516,7 @@ function thud(v,f){if(!au)return;const s=au.c.createBufferSource(),fl=au.c.creat
 
 /* ---------- sterowanie ---------- */
 const keys={},touch={x:0,y:0,j:false,q:false,e:false,b:false};
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyM'){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu')start();if((e.code==='KeyM'||e.code==='Escape')&&mode!=='menu')menu()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyT')backOnTrack();if(e.code==='KeyN'){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu')start();if((e.code==='KeyM'||e.code==='Escape')&&mode!=='menu')menu()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function input(){
@@ -531,6 +531,7 @@ function stickMove(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.l
 stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e)};
 stick.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};
 stick.onpointerup=stick.onpointercancel=()=>{sid=null;touch.x=touch.y=0;knob.style.transform=''};
+$('back').onpointerdown=e=>{e.preventDefault();backOnTrack()};
 for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false}
 
 /* ---------- fizyka i zasady ---------- */
@@ -569,7 +570,7 @@ function step(dt,inp){
  P.time+=dt;P.safe-=dt;
  const hurt=3-P.lives, grip=1-hurt*.14;
  P.steer=lerp(P.steer,inp.x,Math.min(1,dt*9));
- const offT=wd(P.s,P.d)>HW+.4;
+ const offT=wd(P.s,P.d)>HW+.4;P.offTime=offT&&!P.air&&P.crashT<=0?(P.offTime||0)+dt:0;P.stuck=P.v<2.6&&!P.air&&P.crashT<=0?(P.stuck||0)+dt:0;
  const along=k=>{const s=P.s+Math.cos(P.psi)*k,d=P.d+Math.sin(P.psi)*k+cx(P.s)-cx(s);return ground(s,d)};
  const slopeA=Math.atan((along(.6)-along(-.6))/1.2);
  if(!P.air){
@@ -649,6 +650,7 @@ function step(dt,inp){
 }
 function endWheelie(){if(P.wt>.6){const pts=Math.round(P.wt*200);P.score+=pts;say(`Wheelie ${P.wt.toFixed(1)} s +${pts}`)}P.wt=0}
 const TAU=Math.PI*2,KN=['Bez rąk','Superman','Can-can','Tabletop','Tabletop'],KB=[150,260,210,320,320],KR=[400,520,450,560,560];
+function backOnTrack(){if(mode!=='play'||P.crashT>0)return;const s=Math.max(3,P.s-2);Object.assign(P,{s,d:0,y:ground(s,0),v:Math.max(6,Math.min(P.v,12)),vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,skid:0,rz:0,ry:0,wa:0,ww:0,wt:0,offTime:0,stuck:0,spin:0,spinV:0});P.time+=3;trk.brk=true;say('Z powrotem na trasie, +3 s')}
 function land(gv){
  const t=P.airT, impact=gv-P.vy;
  const sl=Math.atan((ground(P.s+.8,P.d)-ground(P.s-.8,P.d))/1.6);
@@ -702,7 +704,7 @@ function frame(dt){
  const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
  if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tk[0],P.crank,shift,rise,{tk:P.tk,F:TF,RO});
- dust.step(dt);trk.step(dt,inp);
+ dust.step(dt);trk.step(dt,inp);$('back').hidden=!(mode==='play'&&(P.offTime>2.5||P.stuck>3));
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
  if(mode==='menu'){tx=x+2.6;tz=z-3.6;ty=P.y+1.7}
