@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.9.0
+- Nowa rama roweru: model 3D downhillowej ramy z amortyzatorem (Magnific), dopasowana do widelca, suportu i kierownicy
+- Nowe koła: tekstura z szprychami, tarczą hamulcową i oponą z klockami, cieńsze opony; koła nadal kręcą się i pracują z zawieszeniem
+- Widelec i wahacz nadal są z poprzedniej wersji (animowana amortyzacja)
+
 ## 0.8.1
 - Dłonie kolarza dobrze obejmują kierownicę: palce są zgięte wokół gripów, nadgarstek ustawiony pod kierownicę
 

@@ -48,7 +48,7 @@ document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(65,1,.1,900);
 const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
 addEventListener('resize',resize);resize();
-let scene, sun, chunks=[], world, skyMesh, mounts, bike, riderModel=null;
+let scene, sun, chunks=[], world, skyMesh, mounts, bike, riderModel=null, frameGltf=null;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
 
@@ -112,7 +112,7 @@ function buildWorld(){
   const b=new THREE.Mesh(new THREE.BoxGeometry(HW*2+.9,1,.15),new THREE.MeshBasicMaterial({map:t}));b.position.y=4.3;g.add(b);g.position.set(x,y,-s);scene.add(g)};
  gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
- bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);
+ bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);
  dust.init();
 }
 
@@ -164,6 +164,7 @@ function ik(a,b,l1,l2,bend){const d=_d.subVectors(b,a).length(),u=_d.clone().nor
 /* ---------- rower downhillowy full suspension ---------- */
 const FT=.2, TH=.40, HA=63*Math.PI/180;
 function rotX(v,a){const c=Math.cos(a),s=Math.sin(a);return V(v.x,v.y*c-v.z*s,v.y*s+v.z*c)}
+let wheelTex=new THREE.TextureLoader().load('assets/wheel.jpg?v='+VERSION);wheelTex.encoding=THREE.sRGBEncoding;wheelTex.anisotropy=8;
 function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
  const w=new THREE.Group();
  const t=new THREE.Mesh(new THREE.TorusGeometry(Rt,tr,12,40),tireM);t.rotation.y=Math.PI/2;t.castShadow=true;w.add(t);
@@ -172,7 +173,9 @@ function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
   p3.set(x,r*Math.sin(th),r*Math.cos(th));E.set(Math.PI/2-th,0,-b*.6);Q.setFromEuler(E);M.compose(p3,Q,sc);kn.setMatrixAt(n++,M)}
  kn.castShadow=true;kn.frustumCulled=false;w.add(kn);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(Rr,.016,8,40),rimM);rim.rotation.y=Math.PI/2;w.add(rim);
- for(let i=0;i<9;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.006,Rr*2,.006),metalM);sp.rotation.x=i*Math.PI/9;w.add(sp)}
+ const DR=(Rt+tr)*.97,dg=new THREE.CircleGeometry(DR,56),du=dg.attributes.uv,dp=dg.attributes.position;
+ for(let i=0;i<du.count;i++)du.setXY(i,.5+.485*dp.getX(i)/DR,.5+.485*dp.getY(i)/DR);
+ const disc=new THREE.Mesh(dg,new THREE.MeshLambertMaterial({map:wheelTex,side:THREE.DoubleSide}));disc.rotation.y=Math.PI/2;w.add(disc);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.15,12),metalM);hub.rotation.z=Math.PI/2;w.add(hub);
  return w;
 }
@@ -186,6 +189,7 @@ function makeBike(){
  const cyl=(r,l,m,pos,parent=frame)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,14),m);o.rotation.z=Math.PI/2;o.position.copy(pos);o.castShadow=true;parent.add(o);return o};
  const box=(w,h,d,m,pos,rx=0,parent=frame)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.copy(pos);o.rotation.x=rx;o.castShadow=true;parent.add(o);return o};
  /* rama */
+ const fr0=frame.children.length;
  const H0=V(0,.84,-.44),H1=H0.clone().addScaledVector(UPF,.19);
  bar(H0,H1,.05,paint);bar(V(0,.84,-.43),V(0,.38,.10),.065,paint);
  bar(H0.clone().addScaledVector(UPF,.1),V(0,.765,.23),.042,paint);bar(BB,V(0,.78,.24),.038,paint);
@@ -193,11 +197,12 @@ function makeBike(){
  cyl(.04,.13,alloy,BB);cyl(.03,.15,alloy,PIV);cyl(.03,.12,alloy,S0);
  bar(V(0,.78,.24),V(0,.84,.27),.016,metal);
  box(.11,.05,.28,black,V(0,.86,.27));
+ const fr1=frame.children.length;
  /* widelec */
  box(.21,.045,.07,stan,C,PHI);
  for(const sx of [-1,1]){const a=V(sx*.09,C.y,C.z).addScaledVector(UPF,.02);bar(a,V(sx*.09,C.y,C.z).addScaledVector(DIR,.30),.017,stan)}
  const fork=new THREE.Group();fork.position.copy(A0);frame.add(fork);
- const fw=makeWheel(.315,.06,.245,tireM,carbon,metal);fork.add(fw);
+ const fw=makeWheel(.335,.04,.245,tireM,carbon,metal);fork.add(fw);
  cyl(.1,.004,metal,V(-.085,0,0),fw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  for(const sx of [-1,1])bar(V(sx*.095,0,0),V(sx*.095,0,0).addScaledVector(UPF,.25),.025,alloy,fork);
  box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);box(.035,.07,.05,black,V(-.12,.05,.085),0,fork);
@@ -207,7 +212,7 @@ function makeBike(){
  /* wahacz */
  const swing=new THREE.Group();swing.position.copy(PIV);frame.add(swing);
  const R=R0.clone().sub(PIV),S1l=S1.clone().sub(PIV);
- const rw=makeWheel(.295,.055,.225,tireM,carbon,metal);rw.position.copy(R);swing.add(rw);
+ const rw=makeWheel(.31,.04,.225,tireM,carbon,metal);rw.position.copy(R);swing.add(rw);
  cyl(.1,.004,metal,V(-.095,0,0),rw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  cyl(.055,.05,metal,V(.075,0,0),rw);
  for(const sx of [-1,1]){
@@ -218,6 +223,7 @@ function makeBike(){
  box(.03,.12,.05,alloy,V(.09,R.y-.08,R.z+.03),0,swing);box(.04,.06,.045,black,V(-.11,-.03,.36),0,swing);
  /* amortyzator */
  const shBody=tube(.03,alloy,frame),shShaft=tube(.012,metal,frame),shRes=tube(.02,paint,frame);
+ const shock=[shBody,shShaft,shRes];
  const rings=[...Array(9)].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.036,.008,6,16),springM);frame.add(m);return m});
  /* napęd */
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),metal);ring.rotation.y=Math.PI/2;ring.position.set(.05,.36,.08);frame.add(ring);
@@ -234,6 +240,19 @@ function makeBike(){
   rings.forEach((m,i)=>{m.position.copy(S0).addScaledVector(u,.12+(L-.15)*(i+.5)/9);m.quaternion.copy(q)});
   const Rw=rotX(R,a).add(PIV);
   span(chT,V(.05,.455,.08),V(.05,Rw.y+.05,Rw.z));span(chB,V(.05,.265,.08),V(.05,Rw.y-.115,Rw.z+.02));
+ }
+function useFrame(gl){
+  const s=gl.scene.clone(),MB=[.171,-.242],MH=[-.183,.171];/* [z,y] w modelu: suport i główka */
+  const GB=[.08,.36],GH=[-.40,.925];
+  const mv=[MH[1]-MB[1],MH[0]-MB[0]],gv=[GH[1]-GB[1],GH[0]-GB[0]];
+  const sc=Math.hypot(...gv)/Math.hypot(...mv),th=Math.atan2(gv[1],gv[0])-Math.atan2(mv[1],mv[0]);
+  const g=new THREE.Group();g.add(s);g.scale.set(sc*.5,sc,sc);g.rotation.x=th;
+  const c=Math.cos(th),sn=Math.sin(th),by=MB[1]*sc,bz=MB[0]*sc;
+  g.position.set(0,GB[1]-(by*c-bz*sn),GB[0]-(by*sn+bz*c));
+  s.traverse(o=>{if(o.isMesh){o.castShadow=true;const m=o.material;m.metalness=.1;m.roughness=.45;if(m.map)m.map.encoding=THREE.sRGBEncoding}});
+  frame.add(g);
+  for(let i=fr0;i<fr1-2;i++)frame.children[i].visible=false;
+  shock.forEach(m=>m.visible=false);rings.forEach(m=>m.visible=false);
  }
  const limbs={};for(const k of ['tl','tr','sl','sr','ul','ur','fl','fr'])limbs[k]=tube({t:.085,s:.062,u:.062,f:.048}[k[0]],k[0]==='t'||k[0]==='s'?pants:k[0]==='u'?jersey:skin,rider);
  const torso=tube(.155,jersey,rider),hips=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),pants),chest=new THREE.Mesh(new THREE.SphereGeometry(.18,14,12),jersey),hd=new THREE.Group();
@@ -259,7 +278,7 @@ function makeBike(){
   if(model)model.drive(rider,{hip:V(0,hip.y,hip.z),sh,feet,hands})}
  function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel};
+ return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame};
 }
 
 /* ---------- model rowerzysty (GLB ze szkieletem) sterowany kośćmi ---------- */
@@ -559,6 +578,7 @@ $('reroll').onclick=()=>{seed=1+Math.floor(Math.random()*9000);rebuild()};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{biome=+b.dataset.b;document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',o===b));rebuild()};
 rebuild();
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/frame.glb?v='+VERSION,g=>{frameGltf=g;bike.useFrame(g)},undefined,e=>console.warn('rama nie wczytana',e));
 let last=performance.now();
 renderer.setAnimationLoop(now=>{const dt=clamp((now-last)/1000,0,.05);last=now;frame(dt)});
 window.__g={get P(){return P},get T(){return T},get mode(){return mode},step,start,trailAng,end};
