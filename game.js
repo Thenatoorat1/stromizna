@@ -326,7 +326,7 @@ function riderRig(gltf){
    aimB(root,mid,kw.clone().sub(P).normalize());
    mid.getWorldPosition(P);aimB(mid,end,target.clone().sub(P).normalize());if(after)after()};
   for(let i=0;i<2;i++){const x=i?1:-1;
-   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.065,.05))),V(x,-.3,.3),len.arm[0],len.arm[1],
+   limb(N.sh[i],N.el[i],N.wr[i],toW(T.hands[i].clone().add(V(0,.05,-.035))),V(x,-.3,.3),len.arm[0],len.arm[1],
     ()=>{aimB(N.wr[i],N.fg[i],dirW(V(x*-.12,-.74,-.66).normalize()));curl(i,dirW(V(1,0,0)))});
    limb(N.hp[i],N.kn[i],N.an[i],toW(T.feet[i].clone().add(V(0,.065,.05))),V(x*.15,0,-1),len.leg[0],len.leg[1],
     ()=>aimB(N.an[i],N.to[i],dirW(V(0,-.3,-1).normalize())))}
@@ -525,7 +525,7 @@ function frame(dt){
  if(down&&b.rider.parent!==b.pivot){b.pivot.add(b.rider);b.rider.position.set(0,-.85,-.1);b.rider.rotation.set(0,0,0)}
  if(!down&&b.rider.parent!==b.body){b.body.add(b.rider);b.rider.position.set(0,-.5,0);b.rider.rotation.set(0,0,0)}
  if(down){b.pivot.position.set(cx(P.rs)+P.rd,P.ryW,-P.rs);b.pivot.rotation.set(-P.roll,-P.rpsi,P.rtilt,'YXZ')}
- b.wheels.forEach((w,i)=>w.rotation.x-=P.v*dt/b.wr[i]);b.suspend(P.fc,P.rc);
+ const wv=mode==='menu'?0:P.v;b.wheels.forEach((w,i)=>w.rotation.x-=wv*dt/b.wr[i]);b.suspend(P.fc,P.rc);
  const brake=mode==='play'&&!P.air&&inp.b?1:0;
  const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);

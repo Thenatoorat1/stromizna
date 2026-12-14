@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.9.3
+- W menu rower stoi w miejscu: koła już się nie kręcą
+- Dłonie leżą dokładnie na gripach kierownicy (wcześniej były za nimi)
+
 ## 0.9.2
 - Koła roweru są przezroczyste między szprychami (widać przez nie ramę i teren)
 
