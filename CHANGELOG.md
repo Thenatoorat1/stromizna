@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.18.1
+- Mobilnie: prędkość (z paskiem wheelie) przeniesiona na górę ekranu, żeby nie była pod przyciskami; mniejsza minimapa i komunikaty niżej
+- Po udanym triku (salto, spin, trik Q/E, whip) rider dostaje chwilowe przyspieszenie (Turbo): kopniak prędkości plus ok. 1,3-2,5 s mocniejszego przyspieszania i wyższy limit prędkości, im lepszy trik, tym mocniej
+
 ## 0.18.0
 - Prawdziwe nagrania z Magnific zamiast syntezatora: muzyka drum and bass do jazdy (ok. 2,7 min) i spokojniejszy utwór w menu, pętle szutru, lasu i strumyka oraz trzy wersje kamyczków
 - Muzyka przełącza się sama (menu / jazda), głośniejsza przy większej prędkości, M ją wyłącza. Syntezator zostaje jako zapas, gdyby pliki się nie wczytały

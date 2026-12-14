@@ -16,7 +16,7 @@ canvas{position:fixed;inset:0;display:block}
 .layer{position:fixed;inset:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 #ver{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:15px;letter-spacing:.1em;opacity:.7;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
 #mini{position:fixed;left:auto;top:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));background:rgba(15,20,12,.45);border:1px solid rgba(255,255,255,.25);border-radius:10px;pointer-events:none}
-@media (pointer:coarse){#mini{bottom:auto;top:96px;transform:scale(.8);transform-origin:top right}}
+@media (pointer:coarse){#msg{top:38%}#spd{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}#spd b{font-size:40px}#spd .sm{font-size:13px}#mini{bottom:auto;top:96px;transform:scale(.62);transform-origin:top right}}
 #hud{pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 .c{position:absolute}
 #tl{left:max(16px,env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
@@ -78,6 +78,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.18.0";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.18.1";document.write('<script src="game.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

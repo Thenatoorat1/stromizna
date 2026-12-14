@@ -585,7 +585,8 @@ function step(dt,inp){
   let a=-G*Math.sin(sl)-.35-.0042*P.v*P.v-(offT?1.6+P.v*.09:0)-Math.abs(P.steer)*P.v*.05-P.skid*P.v*.35;
   const ped=inp.y>0?inp.y:0;
   if(ped&&P.v<13)a+=3.4*ped*grip*(1-P.charge*.5); if(inp.b)a-=9;
-  P.v=clamp(P.v+a*dt,2,30);
+  if(P.bt>0){a+=7;P.bt-=dt}
+  P.v=clamp(P.v+a*dt,2,P.bt>0?36:30);
   P.pedal=lerp(P.pedal,ped,Math.min(1,dt*6));
   const wantW=inp.y<-.1&&P.v>3;
   if(P.wa>0||wantW){
@@ -666,7 +667,9 @@ function land(gv){
   if(turns){pts+=600*turns;name.push(`Spin ${turns*360}`)}
   if(P.es>.05){pts+=Math.round(120+P.es*350);name.push('Whip')}
   if(Math.abs(diff)<.14&&t>.55){pts+=100;name.push('Czysto')}
-  P.score+=pts;if(t>.55)say(`${name.join(' + ')||'Lot'} +${pts}`);
+  const trick=flips||turns||P.es>.05||P.qkt.some(x=>x>.05);
+  if(trick){P.v+=1+Math.min(2.5,pts/700);P.bt=1.3+Math.min(1.2,pts/1500);name.push('Turbo')}
+  P.score+=pts;if(t>.55||trick)say(`${name.join(' + ')||'Lot'} +${pts}`);
   P.crouch=1;thud(Math.min(.6,impact*.06),400);dust.emit(cx(P.s)+P.d,P.y,-P.s,16,1.4);
  }
  P.pitch=sl;P.qs=P.es=P.rot=0;P.pw=0;P.qkt.fill(0);P.spin=se;P.spinV=0;
