@@ -25,8 +25,10 @@ canvas{position:fixed;inset:0;display:block}body.flip>canvas:first-child{transfo
 #spd{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
 #spd b{font:italic 800 64px/1 var(--f)}
 .big{font-size:30px;font-weight:700;line-height:1.1}.sm{font-size:16px;letter-spacing:.08em;opacity:.85}
-#lives span{display:inline-block;width:26px;height:10px;margin-right:4px;background:var(--hot);transform:skewX(-20deg)}
+#lives span{display:inline-block;width:46px;height:17px;margin-right:6px;background:var(--hot);transform:skewX(-20deg)}
 #lives span.off{background:rgba(255,255,255,.22)}
+#score{font:italic 800 58px/1.05 var(--f);margin-top:4px}#hurt{font-size:19px;margin-top:2px}
+@media (pointer:coarse){#lives span{width:34px;height:13px;margin-right:5px}#score{font-size:40px}#hurt{font-size:14px}}
 #bar{width:min(240px,40vw);height:6px;background:rgba(255,255,255,.25);margin:6px 0 0 auto}#bar i{display:block;height:100%;width:0;background:var(--ok)}
 #msg{left:0;right:0;top:22%;text-align:center;font:italic 800 clamp(28px,6vw,54px)/1 var(--f);color:var(--ok)}
 #msg.bad{color:var(--hot)}
@@ -45,13 +47,25 @@ input[type=range]{width:100%;accent-color:var(--ok);touch-action:auto}
 #hs table{width:100%;border-collapse:collapse;font-size:18px}#hs td,#hs th{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}#hs th{opacity:.6;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 @media (max-height:480px){h1{font-size:52px}h2{font-size:30px;margin-bottom:6px}.list{gap:6px}.list button{font-size:20px;padding:6px 14px}p{margin:2px 0 8px;font-size:16px}}
 #title .gap{display:none}
-@media (max-aspect-ratio:9/10){#title{align-items:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}#title .box{margin-block:0}#title .gap{display:block;height:34vh;min-height:230px}}
+@media (max-aspect-ratio:9/10){#menu{background:linear-gradient(0deg,rgba(10,15,10,.94),rgba(10,15,10,.78) 62%,rgba(10,15,10,.25))}#title{align-items:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}#title .box{margin-block:0}#title .gap{display:block;height:34vh;min-height:230px}}
 #topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:30}
 #topbar button{width:44px;height:44px;padding:0;font-size:24px;border-radius:12px;line-height:1;touch-action:manipulation}
 .box{max-width:430px;width:100%;margin-block:auto}
 h1{font:italic 800 clamp(58px,13vw,104px)/.9 var(--f);margin:0 0 6px;text-transform:uppercase}
 h1 em{color:var(--hot)}
 p{font-size:19px;margin:6px 0 14px;line-height:1.3}
+.mtn,.trow{display:flex;width:100%;text-align:left;margin-bottom:8px;align-items:center;justify-content:space-between;gap:10px}
+.mtn{padding:14px 16px}.mtn b{font-size:19px;display:block}.mtn small{opacity:.7;font-size:12.5px}.mtn .n{font-size:13px;opacity:.8;white-space:nowrap}
+.trow{padding:11px 14px}.trow b{font-size:17px;display:block}.trow small{opacity:.75;font-size:12.5px}
+.dif{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#10140c;white-space:nowrap}.dif.d1{background:#7ddf64}.dif.d2{background:#f2b807}.dif.d3{background:#ff5a1f}
+#tut{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(560px,94vw);z-index:12;pointer-events:none}
+#tut .tbox{background:rgba(10,15,10,.88);border:1px solid rgba(255,255,255,.3);border-left:5px solid var(--hot);padding:12px 16px;pointer-events:auto}
+#tut .tn{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}#tut h3{margin:2px 0 4px;font:italic 800 26px/1.1 var(--f)}#tut p{margin:0 0 8px;font-size:16px;line-height:1.35}
+#tut .tbar{height:5px;background:rgba(255,255,255,.2);margin-bottom:10px}#tut .tbar i{display:block;height:100%;width:0;background:var(--ok)}
+#tut .trow2{display:flex;gap:8px}#tut button{padding:9px 16px;font-size:15px;touch-action:manipulation}#tut button#tutSkip{opacity:.85}
+@media (pointer:fine){#tut{top:auto;bottom:112px}}
+@media (pointer:coarse) and (orientation:portrait){#tut{top:calc(122px + env(safe-area-inset-top,0px))}}
+@media (pointer:coarse) and (orientation:landscape){#tut{top:6px;width:min(520px,60vw)}#tut p{font-size:14px;margin-bottom:5px}#tut h3{font-size:20px}#tut .tbox{padding:7px 12px}}
 .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:4px 0 6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 button{font:700 20px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.3);padding:9px 16px;cursor:pointer}
@@ -102,7 +116,7 @@ button:focus-visible{outline:3px solid var(--ok)}
 <div id="settings" class="layer scr" hidden><div class="box wide"><h2>Ustawienia</h2>
  <div class="lbl">Muzyka</div><div class="row"><input type="range" id="sMus" min="0" max="100"></div>
  <div class="lbl">Efekty dźwiękowe</div><div class="row"><input type="range" id="sSfx" min="0" max="100"></div>
- <div class="row"><button id="sMute">Dźwięk: wł.</button><button id="sQ">Grafika: wysoka</button></div>
+ <div class="row"><button id="sMute">Dźwięk: wł.</button><button id="sQ">Grafika: wysoka</button><button id="sTut">Tutorial: pokaż przy starcie</button></div>
  <div class="lbl">Sterowanie</div>
  <div class="keys">
   <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span><b>N</b><span>muzyka wł./wył.</span><b>T</b><span>wróć na trasę (po zjechaniu)</span>
@@ -120,21 +134,18 @@ button:focus-visible{outline:3px solid var(--ok)}
  <h2>Pauza</h2>
  <div class="list"><button id="pResume" class="big1">Wznów</button><button id="pSet">Ustawienia</button><button id="pRestart">Od nowa</button><button id="pMain">Menu główne</button></div>
 </div></div>
+<div id="tut" hidden><div class="tbox"><div class="tn" id="tutN"></div><h3 id="tutT"></h3><p id="tutD"></p><div class="tbar"><i id="tutB"></i></div><div class="trow2"><button id="tutNext">Dalej</button><button id="tutSkip">Pomiń tutorial</button></div></div></div>
 <div id="topbar"><button id="bMenu" aria-label="Menu" hidden>☰</button><button id="bMute" aria-label="Dźwięk">🔊</button></div>
 <div id="menu" class="layer scr" hidden><div class="box">
- <h2>Wybierz trasę</h2>
- <p id="intro">Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.</p>
- <div class="lbl">Losowe góry</div>
- <div class="row" id="biomes"><button data-b="0" aria-pressed="true">Las</button><button data-b="1" aria-pressed="false">Kanion</button><button id="reroll">Góra nr <span id="seed"></span> ⟳</button></div>
- <div class="lbl">Las Chełmiec-Rdziostów (prawdziwy teren), wybierz trasę</div>
- <div class="row" id="maps"></div>
- <div class="lbl">Rabka-Zdrój, Krzywoń (Rabka Trails), wybierz trasę</div>
- <div class="row" id="maps2"></div>
- <div class="row"><button id="go">Zjeżdżaj</button></div>
+ <h2 id="mTitle">Wybierz górę</h2>
+ <p id="intro">Wybierz górę, a potem trasę. Masz trzy życia, a każda wywrotka zostawia kontuzję.</p>
+ <div id="mtns"></div>
+ <div id="tlist" hidden></div>
+ <div class="row" id="goRow" hidden><button id="go">Zjeżdżaj</button></div>
  <div class="row"><button id="rBack">Wstecz</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.21.3";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.22.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

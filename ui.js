@@ -15,7 +15,7 @@ const UI=(()=>{
  $('pResume').onclick=resume;
  $('pSet').onclick=()=>{ret='pause';go('settings')};
  $('pRestart').onclick=()=>{start()};
- $('pMain').onclick=()=>{paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();go('title')};
+ $('pMain').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();go('title')};
  /* tytuł */
  $('mStart').onclick=()=>{audioInit();au&&au.c.resume();go('char')};
  $('mHi').onclick=()=>go('scores');
@@ -23,9 +23,9 @@ const UI=(()=>{
  $('mCred').onclick=()=>go('credits');
  $('hBack').onclick=$('crBack').onclick=()=>go('title');
  $('sBack').onclick=()=>go(ret);
- $('rBack').onclick=()=>go('char');
+ $('rBack').onclick=()=>menuBack();
  $('cBack').onclick=()=>go('title');
- $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();BK=BS();go('menu')};
+ $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();BK=BS();menuArea(null);go('menu')};
  /* hiscore */
  const clk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -51,4 +51,32 @@ const UI=(()=>{
  applyAudio();quality();
  return{show,go,pause,resume};
 })();
+
+/* Tutorial sterowania: kroki na żywo w grze, zapamiętany w SV.tut */
+const TUT=(()=>{
+ const K=!coarse,steps=[
+  {t:'Jazda i skręcanie',d:K?'Trzymaj W (lub ↑), żeby pedałować, i skręcaj klawiszami A / D (lub ←/→). Przejedź kawałek trasy.':'Joystick po lewej: pchnij do przodu, żeby pedałować, i na boki, żeby skręcać. Przejedź kawałek trasy.',ok:(i,P,c)=>P.s>c.s0+30},
+  {t:'Hamowanie',d:K?'Przytrzymaj Ctrl, żeby zahamować przed zakrętem.':'Przytrzymaj przycisk „Hamuj”, żeby zahamować przed zakrętem.',ok:(i,P,c)=>i.b?(c.h=(c.h||0)+c.dt)>.5:false},
+  {t:'Skok',d:K?'Przytrzymaj Spację, żeby naładować skok (pasek pod rowerzystą), i puść, żeby wybić się w górę.':'Przytrzymaj „Skok”, żeby naładować, i puść, żeby wybić się w górę.',ok:(i,P)=>P.air&&P.airT>.15},
+  {t:'Jazda na tylnym kole',d:K?'Przytrzymaj S (lub ↓) na prostej, żeby podnieść przednie koło. Pilnuj paska równowagi.':'Pociągnij joystick do tyłu na prostej, żeby podnieść przednie koło. Pilnuj paska równowagi.',ok:(i,P)=>P.wa>.3},
+  {t:'Triki w powietrzu',d:K?'W locie naciśnij E (obrót) lub trzymaj Q i kierunek (figury). Udany trik daje chwilowe przyspieszenie. Ląduj prosto!':'W locie dotknij „Trik E” (obrót) lub „Trik Q” z kierunkiem (figury). Udany trik daje przyspieszenie. Ląduj prosto!',ok:(i,P)=>P.air&&(i.e||i.q)}
+ ];
+ let on=false,st=0,c={};
+ const el=$('tut');
+ const draw=()=>{const f=st>=steps.length;$('tutN').textContent=f?'Gotowe':'Tutorial '+(st+1)+' / '+steps.length;
+  $('tutT').textContent=f?'Wszystko jasne!':steps[st].t;
+  $('tutD').textContent=f?(K?'Wskazówki: T wraca na trasę, N włącza lub wyłącza muzykę, Esc robi pauzę. Teraz zaczynamy prawdziwy zjazd.':'Wskazówki: przycisk „Wróć na trasę” pojawia się, gdy zjedziesz z trasy, a ☰ otwiera pauzę. Teraz zaczynamy prawdziwy zjazd.'):steps[st].d;
+  $('tutB').style.width=Math.round(100*Math.min(st,steps.length)/steps.length)+'%';$('tutNext').textContent=f?'Jedziemy!':'Dalej';$('tutSkip').hidden=f};
+ const next=()=>{st++;c={s0:P.s,dt:0};draw()};
+ const finish=()=>{on=false;el.hidden=true;SV.tut=1;save();start()};
+ return{
+  begin(){on=true;st=0;c={s0:P.s,dt:0};el.hidden=false;draw()},
+  get on(){return on},
+  tick(inp,dt){if(!on||paused||mode!=='play')return;P.lives=3;P.time=0;c.dt=dt;if(st<steps.length&&!c.adv&&steps[st].ok(inp,P,c)){c.adv=1;$('tutB').style.width='100%';setTimeout(()=>{if(on)next()},450)}},
+  next(){if(st>=steps.length)finish();else next()},finish,stop(){on=false;el.hidden=true}
+ };
+})();
+$('tutNext').onclick=()=>TUT.next();$('tutSkip').onclick=()=>TUT.finish();
+{const go0=$('go');go0.onclick=()=>{start();if(!SV.tut)TUT.begin()}}
+$('sTut').onclick=()=>{SV.tut=0;save();$('sTut').textContent='Tutorial: pokaże się przy następnym starcie'};
 UI.go('title');

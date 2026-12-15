@@ -20,12 +20,12 @@ const BIOMES=[
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
 let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
-const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1},
- {id:'macicielka',name:'Mącicielka',hw:1.9,surf:'dirt',rabka:1,area:'rabka'},{id:'zazdrosnica',name:'Zazdrośnica',hw:1.9,surf:'dirt',rabka:1,area:'rabka'},{id:'wloczykij',name:'Włóczykij',hw:1.9,surf:'dirt',rabka:1,area:'rabka'}],mapCache={};
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt',area:'chel',len:1182,drop:170,dif:3},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1,area:'chel',len:3117,drop:192,dif:1},
+ {id:'macicielka',name:'Mącicielka',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1442,drop:136,dif:2},{id:'zazdrosnica',name:'Zazdrośnica',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1129,drop:128,dif:3},{id:'wloczykij',name:'Włóczykij',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:2052,drop:134,dif:2}],mapCache={};
 function prepMap(d,mp){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
- return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,ditch:mp.ditch,rabka:mp.rabka,
+ return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,ditch:mp.ditch,rabka:mp.rabka,area:mp.area,
   cx:s=>at(d.cx,s),cosA:s=>{const k=(at(d.cx,s+3)-at(d.cx,s-3))/6;return 1/Math.sqrt(1+k*k)},
   base:s=>s<0?d.ele[0]-s*.1:s>L?d.ele[d.ele.length-1]-(s-L)*.1:at(d.ele,s),
   side:(s,dd)=>{const fx=clamp((s-g.s0)/g.ds,0,g.nS-1.001),fy=clamp((dd-g.d0)/g.dd,0,g.nD-1.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=i*g.nD+j;
@@ -718,6 +718,7 @@ function land(gv){
 const look=V(0,0,0),TF=new THREE.Matrix4(),TR=new THREE.Matrix4(),TT=new THREE.Matrix4(),FB=new THREE.Matrix4(),RO=V(0,0,0);
 function frame(dt){
  const inp=mode==='play'&&!paused?input():{x:0,y:0};
+ typeof TUT!=='undefined'&&TUT.tick(inp,dt);
  if(mode==='play'&&!paused)for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
  const x=cx(P.s)+P.d,z=-P.s,b=bike;
  b.root.position.set(x,P.y,z);b.root.rotation.set(0,-P.psi,0,'YXZ');
@@ -751,7 +752,7 @@ function frame(dt){
  camera.position.set(lerp(camera.position.x,tx,k),lerp(camera.position.y,ty,Math.min(1,dt*(camMode===2?40:8))),lerp(camera.position.z,tz,k));
  if(camMode===2){camera.position.set(x,P.y+high,z-.1)}
  const hurt=3-P.lives;
- if(mode==='menu')look.set(...(RT?(por?[x+.4,P.y+.35,z+.3]:[x-1.1,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
+ if(mode==='menu')look.set(...(RT?(por?[x+.4,P.y+.35,z+.3]:[x-1.8,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
  const sh=(P.v>18?(P.v-18)*.0035:0)+hurt*.006;
  camera.position.x+=(Math.random()-.5)*sh;camera.position.y+=(Math.random()-.5)*sh;
  camera.lookAt(look);
@@ -788,8 +789,8 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
-function menu(){mode='menu';paused=false;UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
+function start(){typeof TUT!=='undefined'&&TUT.stop();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
  try{best=+localStorage.getItem('stromizna.best')||0;if(score>best)localStorage.setItem('stromizna.best',score)}catch(e){}
@@ -797,13 +798,24 @@ function end(won){
  menu();mode='over';$('go').textContent='Jeszcze raz';
  $('intro').textContent=(won?`Meta! Czas ${clock(P.time)}, zostało żyć: ${P.lives}.`:`Koniec wyprawy po ${Math.round(P.s)} m.`)+` Wynik: ${score}${score>best?' (nowy rekord)':`, rekord: ${best}`}.`;
 }
-function rebuild(){$('seed').textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}
+function rebuild(){seedEl.textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}
 $('go').onclick=start;
 const markSel=()=>{document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',!RT&&+o.dataset.b===biome));document.querySelectorAll('[data-m]').forEach(o=>o.setAttribute('aria-pressed',!!RT&&MAPS[+o.dataset.m].name===RT.short));
- $('intro').textContent=RT?`Prawdziwy teren: ${RT.rabka?'góra Krzywoń, Rabka Trails w Rabce-Zdroju':'Las Chełmiecki koło Nowego Sącza'}, trasa ${RT.short} (${Math.round(RT.length)} m, spadek ${Math.round(RT.base(0)-RT.base(RT.length))} m). Masz trzy życia.`:'Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.'};
-MAPS.forEach((m,i)=>{const b=document.createElement('button');b.dataset.m=i;b.textContent=m.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{b.textContent=m.name+' …';loadMap(m.id).then(r=>{RT=r;biome=0;b.textContent=m.name;rebuild();markSel()}).catch(()=>{b.textContent=m.name+' (błąd wczytania)'})};$(m.rabka?'maps2':'maps').appendChild(b)});
-$('reroll').onclick=()=>{RT=null;seed=1+Math.floor(Math.random()*9000);rebuild();markSel()};
-for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{RT=null;biome=+b.dataset.b;rebuild();markSel()};
+ if(curArea)$('intro').textContent=RT?`Prawdziwy teren: ${RT.rabka?'góra Krzywoń, Rabka Trails w Rabce-Zdroju':'Las Chełmiecki koło Nowego Sącza'}, trasa ${RT.short} (${Math.round(RT.length)} m, spadek ${Math.round(RT.base(0)-RT.base(RT.length))} m). Masz trzy życia.`:'Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.'};
+const AREAS=[{id:'rand',name:'Losowe góry',sub:'Nowa góra za każdym razem, 1,5 km w dół'},{id:'chel',name:'Las Chełmiec-Rdziostów',sub:'Prawdziwy teren koło Nowego Sącza'},{id:'rabka',name:'Rabka-Zdrój, Krzywoń',sub:'Rabka Trails, enduro MTB'}];
+const DIF=['','łatwa','średnia','trudna'],km=m=>(m/1000).toFixed(1).replace('.',',')+' km';
+const mk=(cls,html)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.setAttribute('aria-pressed','false');return b};
+const seedEl=document.createElement('span'),routeBtns={rand:[],chel:[],rabka:[]};
+{const row=(name,meta,dif)=>mk('trow',`<span><b>${name}</b><small>${meta}</small></span><span class="dif d${dif}">${DIF[dif]}</span>`);
+ [['Las',0,2],['Kanion',1,3]].forEach(([n,bi,df])=>{const b=row(n,'1,5 km · losowa góra, zjazd w dół',df);b.dataset.b=bi;b.onclick=()=>{RT=null;biome=bi;rebuild();markSel()};routeBtns.rand.push(b)});
+ const rr=row('Góra nr ','1,5 km · losuj nową górę ⟳',2);rr.querySelector('b').appendChild(seedEl);rr.onclick=()=>{RT=null;seed=1+Math.floor(Math.random()*9000);rebuild();markSel()};routeBtns.rand.push(rr);
+ MAPS.forEach((m,i)=>{const b=row(m.name,`${km(m.len)} · spadek ${m.drop} m`,m.dif);b.dataset.m=i;b.onclick=()=>{const t=b.querySelector('b');t.textContent=m.name+' …';loadMap(m.id).then(r=>{RT=r;biome=0;t.textContent=m.name;rebuild();markSel()}).catch(()=>{t.textContent=m.name+' (błąd wczytania)'})};routeBtns[m.area].push(b)})}
+let curArea=null;
+function menuArea(a){curArea=a;const t=$('tlist'),ms=$('mtns');ms.hidden=!!a;t.hidden=!a;$('goRow').hidden=!a;t.innerHTML='';
+ if(!a){$('mTitle').textContent='Wybierz górę';$('intro').textContent='Wybierz górę, a potem trasę. Masz trzy życia, a każda wywrotka zostawia kontuzję.';return}
+ const A=AREAS.find(x=>x.id===a);$('mTitle').textContent=A.name;routeBtns[a].forEach(b=>t.appendChild(b));markSel()}
+function menuBack(){if(curArea)menuArea(null);else UI.go('char')}
+{const ms=$('mtns');AREAS.forEach(A=>{const n=routeBtns[A.id].length,b=mk('mtn',`<span><b>${A.name}</b><small>${A.sub}</small></span><span class="n">${A.id==='rand'?'3 opcje':n===1?'1 trasa':n+' trasy'} ›</span>`);b.onclick=()=>{menuArea(A.id);if((RT?RT.area:'rand')!==A.id)routeBtns[A.id][0].click()};ms.appendChild(b)})}
 rebuild();
 loadMap('pascia-gora-access').then(r=>{RT=r;biome=0;rebuild();markSel()}).catch(()=>{});
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.r);riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));

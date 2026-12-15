@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.22.0
+- Menu tras przebudowane: najpierw wybór góry (Losowe góry, Las Chełmiec-Rdziostów, Rabka-Zdrój Krzywoń), potem lista tras z długością, spadkiem i poziomem trudności (łatwa, średnia, trudna, oceniona ze spadku i liczby zakrętów).
+- HUD: większe życia i punkty (osobno mniejsze wersje na telefonie).
+- Tutorial sterowania na żywo w grze przed pierwszą jazdą (jazda, hamowanie, skok, koło, triki), tekst osobno na komputer i telefon, przycisk „Pomiń tutorial”, zapamiętywany w zapisie. W Ustawieniach można włączyć go ponownie.
+- Tło menu: rowerzysta lepiej widoczny przy szerszym panelu.
+
 ## 0.21.3
 - Minimapa na komputerze powiększona do 2x (na niższych oknach mniej, żeby nie zasłaniała czasu i dystansu).
 
