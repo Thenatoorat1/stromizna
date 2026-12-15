@@ -32,6 +32,7 @@ canvas{position:fixed;inset:0;display:block}body.flip>canvas:first-child{transfo
 #bar{width:min(240px,40vw);height:6px;background:rgba(255,255,255,.25);margin:6px 0 0 auto}#bar i{display:block;height:100%;width:0;background:var(--ok)}
 #msg{left:0;right:0;top:22%;text-align:center;font:italic 800 clamp(28px,6vw,54px)/1 var(--f);color:var(--ok)}
 #msg.bad{color:var(--hot)}
+#warn{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));width:68px;height:61px;margin-left:-34px;display:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));z-index:6}#warn.on{display:block;animation:wblink .45s steps(1) infinite}@keyframes wblink{50%{opacity:.12}}@media (pointer:coarse){#warn{width:52px;height:47px;margin-left:-26px;top:calc(92px + env(safe-area-inset-top,0px))}}
 #wb{position:relative;width:220px;height:12px;margin:0 auto 6px;background:rgba(255,255,255,.2);visibility:hidden}#wb s{position:absolute;left:41.4%;width:27.6%;top:0;bottom:0;background:rgba(200,240,74,.5)}#wb i{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;left:0;background:#fff}
 #chg{width:140px;height:7px;margin:6px auto 0;background:rgba(255,255,255,.25);visibility:hidden}#chg i{display:block;height:100%;width:0;background:var(--ok)}
 #menu,.scr{display:flex;align-items:center;background:linear-gradient(90deg,rgba(10,15,10,.88),rgba(10,15,10,.5) 55%,transparent);overflow:auto;z-index:10}
@@ -128,7 +129,7 @@ button:focus-visible{outline:3px solid var(--ok)}
  <div class="c" id="tl"><div id="lives"></div><div class="sm" id="hurt"></div><div class="big" id="score">0</div></div>
  <div class="c" id="tr"><div class="big" id="time">0:00</div><div class="sm" id="dist"></div><div id="bar"><i></i></div></div>
  <div class="c" id="spd"><div class="sm" id="wtx"></div><div id="wb"><s></s><i></i></div><b id="kmh">0</b> <span class="sm">km/h</span><div id="chg"><i></i></div></div>
- <div class="c" id="msg"></div>
+ <div class="c" id="msg"></div><svg id="warn" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L94 82 L6 82 Z" fill="#f6a800" stroke="#111" stroke-width="7" stroke-linejoin="round"/><path d="M43 30h14l-3 30h-8z" fill="#111"/><circle cx="50" cy="69" r="5" fill="#111"/></svg>
  <canvas id="mini"></canvas>
 </div>
 <button id="back" hidden>Wróć na trasę (T)</button>
@@ -186,6 +187,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.25.1";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.25.2";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

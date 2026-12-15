@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.25.2
+- Znaki przy trasie uproszczone: żółty trójkąt z czarną obwódką i wykrzyknikiem oraz tabliczka „UWAGA! Zwierzyna” na słupku (stare sylwetki usunięte).
+- Na górze ekranu pośrodku mruga taki sam trójkąt chwilę przed zwierzęciem, które przebiegnie przez trasę (na telefonie pod prędkością). Przy ptakach nic.
+
 ## 0.25.1
 - Kreator, krok 3 (Ustaw rower): na dużym ekranie blok „Wynik” leży na górze na całą szerokość (6 kolumn), a karty części na dole w jednym rzędzie, więc rowerzysta zostaje widoczny pośrodku. Na telefonie „Wynik” jest przyklejony na górze i odświeża się na żywo, a części są w zakładkach: Koła i hamulce, Zawieszenie, Rama i napęd.
 

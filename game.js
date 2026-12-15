@@ -207,15 +207,13 @@ function buildWorld(){
   bd.position.set(x0,y-.62,-s+.02);scene.add(bd)};
  gateSpan(10,trName,mtName+' · START');gateSpan(LEN-4,'META',trName+' · '+mtName);
  /* znaki ostrzegawcze A-18b: zwierzę może wbiec na trasę */
- const animSign=type=>cv(256,232,(g,W,H)=>{const tri=(x,y,w,h)=>{g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.closePath()};
-  g.lineJoin='round';g.fillStyle='#d3201f';g.strokeStyle='#d3201f';g.lineWidth=22;tri(14,14,W-28,H-26);g.fill();g.stroke();g.fillStyle='#f6d21a';tri(34,48,W-68,H-76);g.fill();
-  g.fillStyle=g.strokeStyle='#111';g.lineCap='round';const L=(a,b,c,d,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},E=(x,y,rx,ry,r)=>{g.beginPath();g.ellipse(x,y,rx,ry,r||0,0,7);g.fill()};
-  if(type==='deer'){E(128,158,36,15,-.2);L(158,150,172,118,12);E(176,112,10,7,-.4);L(176,106,176,84,3);L(176,92,166,80,3);L(176,92,188,80,3);L(174,98,164,92,3);L(98,160,86,196,7);L(112,166,106,196,6);L(150,168,160,196,6);L(138,170,134,196,6)}
-  else if(type==='hare'){E(120,160,34,17,-.15);E(96,168,18,18);E(160,138,13,10,-.5);L(160,134,150,98,7);L(164,134,172,96,7);E(168,142,8,6,0);L(100,184,92,200,8);L(150,176,160,198,6);E(86,150,6,6)}
-  else{E(128,156,40,24,0);E(100,140,20,22,0);E(172,150,18,14,0);L(184,146,198,152,14);E(196,142,8,8);L(104,172,102,200,12);L(124,176,122,200,12);L(150,176,150,200,12);L(168,172,170,200,12)}});
+ const animSign=()=>cv(256,300,(g,W,H)=>{g.lineJoin='round';g.lineCap='round';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.beginPath();g.moveTo(128,16);g.lineTo(242,212);g.lineTo(14,212);g.closePath();g.fillStyle='#f6a800';g.fill();g.lineWidth=14;g.strokeStyle='#111';g.stroke();
+  g.fillStyle='#111';g.beginPath();g.moveTo(112,70);g.quadraticCurveTo(128,60,144,70);g.lineTo(138,150);g.quadraticCurveTo(128,158,118,150);g.closePath();g.fill();g.beginPath();g.arc(128,178,11,0,7);g.fill();
+  g.fillStyle='#ffc20e';g.fillRect(14,230,W-28,58);g.strokeStyle='#111';g.lineWidth=5;g.strokeRect(14,230,W-28,58);g.fillStyle='#111';g.textAlign='center';g.font='bold 26px sans-serif';g.fillText('UWAGA!',W/2,258);g.font='bold 20px sans-serif';g.fillText('Zwierzyna',W/2,282)});
  const fr0=rng(seed*7+5);T.fsigns=[];
  for(let s=130+fr0()*60;s<LEN-110;s+=230+fr0()*130){const type=fr0()<.15?'bear':fr0()<.55?'deer':'hare',sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
-  gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.09),animSign(type));sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.1,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
+  gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.29),animSign());sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.05,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
  for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
