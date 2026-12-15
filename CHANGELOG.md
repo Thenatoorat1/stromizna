@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.25.0
+- Znaki ostrzegawcze A-18b (trójkąt żółto-czerwony z sylwetką sarny, zająca lub niedźwiedzia) na drewnianych słupkach przy trasie, rysowane w canvas. Zwierzę pojawia się dopiero za znakiem, więc jest ostrzeżenie z wyprzedzeniem; ptaki bez znaku.
+- Wszystkie trasy (Stary Singiel, Paścia, Rabka Trails, mapy losowe Las/Kanion) mają drewnianą bramę startu i mety z tablicą: nazwa trasy oraz nazwa góry. Stare pomarańczowe banery usunięte.
+
 ## 0.24.0
 - Zwierzęta leśne (`fauna.js`, grafiki w `assets/fauna/`, dźwięki Magnific w `assets/audio/`): sarny, zające, ptaki i rzadko niedźwiedź. Stoją przy trasie albo przebiegają przez nią, ostrzegają dźwiękiem i komunikatem.
 - Zasada zagrożenia: sarna lub niedźwiedź na trasie = wywrotka (tracisz życie), zając = mocne wyhamowanie bez utraty życia, ptaki są nieszkodliwe. Nie pojawiają się w tutorialu ani w menu.

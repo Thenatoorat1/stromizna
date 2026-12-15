@@ -196,10 +196,26 @@ function buildWorld(){
   inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }
- const gate=(s,text,col)=>{const y=ground(s,0),x=cx(s),g=new THREE.Group();for(const d of [-HW-.3,HW+.3]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,4.4),mat(0x222222));p.position.set(d,2.2,0);p.castShadow=true;g.add(p)}
-  const t=canvasTex(512,(c,n)=>{c.fillStyle=col;c.fillRect(0,0,n,n);c.fillStyle='#120a05';c.font='italic 800 250px sans-serif';c.textAlign='center';c.textBaseline='middle';c.save();c.translate(n/2,n/2);c.scale(.55,1.5);c.fillText(text,0,0);c.restore()});
-  const b=new THREE.Mesh(new THREE.BoxGeometry(HW*2+.9,1,.15),new THREE.MeshBasicMaterial({map:t}));b.position.y=4.3;g.add(b);g.position.set(x,y,-s);scene.add(g)};
- if(!(RT&&RT.rabka)){gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a')}
+ const cv=(w,h,f,o)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=maxAn;t.encoding=THREE.sRGBEncoding;return new THREE.MeshLambertMaterial(Object.assign({map:t},o||{}))};
+ const lgM=texMat(logTex,0xb59a74),gPost=(s,d,h,r)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,8),lgM);m.position.set(cx(s)+d,ground(s,d)+h/2-.1,-s);m.castShadow=true;scene.add(m);return m};
+ const mtName=RT?(RT.area==='rabka'?'KRZYWOŃ · RABKA TRAILS':'LAS CHEŁMIECKI'):(biome?'KANION · GÓRA NR '+seed:'LAS · GÓRA NR '+seed);
+ const trName=RT?RT.short.toUpperCase():'GÓRA NR '+seed;
+ const gateSpan=(s,txt,sub)=>{const w=HW+.9,x0=cx(s),y=Math.max(ground(s,-w),ground(s,w))+3.1;
+  gPost(s,-w,y-ground(s,-w)+.1,.14);gPost(s,w,y-ground(s,w)+.1,.14);
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2*w+.6,8),lgM);bm.rotation.z=Math.PI/2;bm.position.set(x0,y,-s);scene.add(bm);
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(2*w-.4,.9),cv(512,150,(g,W,H)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,W,H);g.fillStyle='#c8201e';g.fillRect(0,H-34,W,34);g.fillStyle='#1c1c1c';g.textAlign='center';let f=74;do{g.font='bold '+f+'px sans-serif';f-=2}while(g.measureText(txt).width>W-24&&f>20);g.fillText(txt,W/2,84);g.fillStyle='#fff';f=26;do{g.font='bold '+f+'px sans-serif';f-=1}while(g.measureText(sub).width>W-20&&f>10);g.fillText(sub,W/2,H-9)}));
+  bd.position.set(x0,y-.62,-s+.02);scene.add(bd)};
+ gateSpan(10,trName,mtName+' · START');gateSpan(LEN-4,'META',trName+' · '+mtName);
+ /* znaki ostrzegawcze A-18b: zwierzę może wbiec na trasę */
+ const animSign=type=>cv(256,232,(g,W,H)=>{const tri=(x,y,w,h)=>{g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.closePath()};
+  g.lineJoin='round';g.fillStyle='#d3201f';g.strokeStyle='#d3201f';g.lineWidth=22;tri(14,14,W-28,H-26);g.fill();g.stroke();g.fillStyle='#f6d21a';tri(34,48,W-68,H-76);g.fill();
+  g.fillStyle=g.strokeStyle='#111';g.lineCap='round';const L=(a,b,c,d,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},E=(x,y,rx,ry,r)=>{g.beginPath();g.ellipse(x,y,rx,ry,r||0,0,7);g.fill()};
+  if(type==='deer'){E(128,158,36,15,-.2);L(158,150,172,118,12);E(176,112,10,7,-.4);L(176,106,176,84,3);L(176,92,166,80,3);L(176,92,188,80,3);L(174,98,164,92,3);L(98,160,86,196,7);L(112,166,106,196,6);L(150,168,160,196,6);L(138,170,134,196,6)}
+  else if(type==='hare'){E(120,160,34,17,-.15);E(96,168,18,18);E(160,138,13,10,-.5);L(160,134,150,98,7);L(164,134,172,96,7);E(168,142,8,6,0);L(100,184,92,200,8);L(150,176,160,198,6);E(86,150,6,6)}
+  else{E(128,156,40,24,0);E(100,140,20,22,0);E(172,150,18,14,0);L(184,146,198,152,14);E(196,142,8,8);L(104,172,102,200,12);L(124,176,122,200,12);L(150,176,150,200,12);L(168,172,170,200,12)}});
+ const fr0=rng(seed*7+5);T.fsigns=[];
+ for(let s=130+fr0()*60;s<LEN-110;s+=230+fr0()*130){const type=fr0()<.15?'bear':fr0()<.55?'deer':'hare',sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
+  gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.09),animSign(type));sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.1,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
  for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
@@ -235,7 +251,6 @@ function buildWorld(){
     const bm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2*w+.6,8),pm);bm.rotation.z=Math.PI/2;bm.position.set(x0,y,-s);scene.add(bm);
     const bd=new THREE.Mesh(new THREE.PlaneGeometry(2*w-.4,.9),sc((g,W,H)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,W,H);g.fillStyle='#c8201e';g.fillRect(0,H-34,W,34);g.fillStyle='#1c1c1c';g.font='bold 74px sans-serif';g.textAlign='center';g.fillText(txt,W/2,84);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.fillText(sub,W/2,H-9)},512,150));
     bd.position.set(x0,y-.62,-s+.02);scene.add(bd)};
-   gateSpan(10,RT.short.toUpperCase(),'RABKA TRAILS · START');gateSpan(LEN-4,'META',RT.short.toUpperCase());
    const warn=sc((g,W,H)=>{g.fillStyle='#f2b807';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('Uwaga!',W/2,28);g.fillStyle='#d3201f';g.beginPath();g.arc(W/2,H*.62,W*.3,0,7);g.fill();g.fillStyle='#fff';g.fillRect(W*.28,H*.57,W*.44,H*.1)},128,160);
    const trailCol=RT.short==='Mącicielka'?'#2a6fd6':RT.short==='Zazdrośnica'?'#d3201f':'#2f9e44';
    for(let k=1;k<=3;k++){const s=Math.round(LEN*k/4),d=-(HW+1.1)*dm(s),x=cx(s)+d,h=1.5;post(x,s,d,h);

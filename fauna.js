@@ -22,13 +22,15 @@ const FAUNA=(()=>{
   m.scale.set(w*(a.face||1),h*(a.type==='bird'?.8+.2*Math.sin(clock*20):1),1)}
  function make(type,spr,s,d){ensure();const a={type,spr,s,d,vd:0,face:Math.random()<.5?1:-1,hop:0,alt:0,t:0,mode:'idle',cross:false,asleep:false,mesh:new THREE.Mesh(geo,mat(spr))};a.mesh.castShadow=false;grp.add(a.mesh);list.push(a);place(a);return a}
  function setSpr(a,spr){a.spr=spr;a.mesh.material=mat(spr)}
- function spawn(){
-  const r=Math.random(),sA=P.s+Math.max(75,P.v*5.5);if(sA>LEN-35)return;const sd=Math.random()<.5?-1:1,off=(HW+3.2+Math.random()*2.5);
-  let type=r<.3?'deer':r<.6?'hare':r<.86?'bird':'bear';if(type==='bear'&&clock-lastBear<100)type='deer';
-  if(type==='bird'){const a=make('bird','bird',sA,-sd*16);a.mode='fly';a.vd=sd*(6+Math.random()*3);a.alt=6+Math.random()*7;a.cross=true;a.cawed=false;return}
-  if(type==='deer'){const a=make('deer','deerS',sA,sd*off);a.cross=Math.random()<.55;return}
-  if(type==='hare'){const a=make('hare','hareS',sA,sd*off);a.cross=Math.random()<.6;return}
-  lastBear=clock;const a=make('bear','bear',sA,sd*(off+1));a.cross=Math.random()<.45;a.vd=0;a.face=-sd}
+ function spawn(){ /* zwierzę pojawia się tylko za znakiem ostrzegawczym; ptaki bez znaku */
+  const sd=Math.random()<.5?-1:1,off=(HW+3.2+Math.random()*2.5);
+  const sg=(T.fsigns||[]).find(g=>!g.used&&g.s>P.s+25&&g.s<P.s+170);
+  if(!sg||Math.random()<.25){if(Math.random()<.6){const a=make('bird','bird',P.s+Math.max(75,P.v*5.5),-sd*16);a.mode='fly';a.vd=sd*(6+Math.random()*3);a.alt=6+Math.random()*7;a.cross=true;a.cawed=false}return}
+  sg.used=true;const sA=sg.s+40+Math.random()*50;if(sA>LEN-35)return;const type=sg.type;
+  if(type==='bear'&&clock-lastBear<100)return;
+  if(type==='deer'){const a=make('deer','deerS',sA,sd*off);a.cross=Math.random()<.6;return}
+  if(type==='hare'){const a=make('hare','hareS',sA,sd*off);a.cross=Math.random()<.65;return}
+  lastBear=clock;const a=make('bear','bear',sA,sd*(off+1));a.cross=Math.random()<.5;a.vd=0;a.face=-sd}
  function trigger(a){ /* zwierzę reaguje na zbliżającego się rowerzystę */
   a.mode='run';const sd=Math.sign(a.d)||1,x=cx(a.s)+a.d,z=-a.s,ax=a.cross?-sd:sd;
   if(a.type==='deer'){setSpr(a,'deerR');a.vd=ax*(8.5+Math.random()*2);play(Math.random()<.5?'deer1':'deer2',x,z,.9);setTimeout(()=>play('gallop',x,z,.5),250)}
@@ -40,7 +42,7 @@ const FAUNA=(()=>{
   if(mode!=='play'){if(list.length)reset();return}
   if(paused)return;if(typeof TUT!=='undefined'&&TUT.on)return;
   ensure();loadSnd();clock+=dt;nextT-=dt;
-  if(nextT<=0){nextT=13+Math.random()*17;if(list.length<3)spawn()}
+  if(nextT<=0){nextT=6+Math.random()*8;if(list.length<3)spawn()}
   for(let i=list.length-1;i>=0;i--){const a=list[i];a.t+=dt;
    if(a.mode==='idle'){const dist=a.s-P.s,trig=a.cross?P.v*1.85+8:22+P.v*.8;if(dist<trig&&dist>-5)trigger(a)}
    else{a.d+=a.vd*dt;const run=a.mode==='run';a.hop=run?Math.abs(Math.sin(a.t*(a.type==='deer'?11:14)))*(a.type==='deer'?.55:.32):0;a.lean=run?Math.sin(a.t*11)*.05:0;
