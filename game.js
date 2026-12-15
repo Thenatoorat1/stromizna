@@ -820,7 +820,9 @@ function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;me
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
  try{best=+localStorage.getItem('stromizna.best')||0;if(score>best)localStorage.setItem('stromizna.best',score)}catch(e){}
- try{SV.scores.push({n:SV.name||'Kolarz',sc:score,t:Math.round(P.time),w:!!won,d:Math.round(P.s),m:RT?RT.short:'Losowa góra',ts:Date.now()});SV.scores.sort((a,b)=>b.sc-a.sc);SV.scores=SV.scores.slice(0,30);save()}catch(e){}
+ try{const mp=RT&&MAPS.find(x=>x.name===RT.short),lost=Math.max(0,3-P.lives),ms=Math.round((P.time+10*lost)*1000);
+  SV.scores.push({n:SV.name||'Kolarz',sc:score,t:Math.round(P.time),w:!!won,d:Math.round(P.s),m:RT?RT.short:'Losowa góra',k:mp?mp.id:'rand',ms:won?ms:0,lost,ts:Date.now()});SV.scores.sort((a,b)=>b.sc-a.sc);SV.scores=SV.scores.slice(0,300);save();
+  if(won&&mp&&window.HS&&!(typeof TUT!=='undefined'&&TUT.on))HS.submit({name:SV.name||'Kolarz',map:mp.id,ms,time:Math.round(P.time*1000),lost,version:VERSION,t:Math.floor(Date.now()/1000)})}catch(e){}
  menu();mode='over';$('go').textContent='Jeszcze raz';
  $('intro').textContent=(won?`Meta! Czas ${clock(P.time)}, zostało żyć: ${P.lives}.`:`Koniec wyprawy po ${Math.round(P.s)} m.`)+` Wynik: ${score}${score>best?' (nowy rekord)':`, rekord: ${best}`}.`;
 }

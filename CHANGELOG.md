@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.26.0
+- Hiscore: ekran z zakładkami Globalne i Lokalne oraz osobną listą (top 50) dla każdej trasy. Wynik = czas zjazdu + 10 s za każde stracone życie, wygrywa najniższy. Zapis po dojechaniu do mety, z kolejką offline (do 20 wyników) i pamięcią listy przez 60 s.
+- Lista globalna działa przez REST API Firestore (projekt z Lochów, osobne kolekcje `stromizna_<trasa>`). Do czasu wklejenia reguł z `firestore.rules.stromizna` gra korzysta z listy lokalnej, a wyniki czekają w kolejce. Losowe góry tylko lokalnie.
+
 ## 0.25.3
 - Kreator, krok 3 na dużym ekranie: karty części są pod paskami „Wynik” u góry, a scena z rowerzystą przesunięta w dół, żeby nic go nie zasłaniało.
 - Pauza (☰) ma nowe przyciski: „Do wyboru trasy” (wraca do wyboru góry, potem tras) i „Ustawienia roweru” (krok z częściami; „Zatwierdź i zacznij zjazd od nowa” restartuje zjazd na tej samej trasie z nowymi parametrami, „Wróć do pauzy” anuluje).
