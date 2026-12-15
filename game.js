@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const SAVE_KEY='stromizna.v1',BIKE0={tires:50,brakes:50,fork:50,shock:50,frame:50,gear:50};
-const SV=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){}return Object.assign({name:'',hr:0,hf:0,mv:100,sv:100,muted:false,q:'high',scores:[]},o,{bike:Object.assign({},BIKE0,o.bike)})})();
+const SV=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){}return Object.assign({name:'',hr:0,hf:0,mv:100,sv:100,muted:false,q:'high',scores:[],tricks:[]},o,{bike:Object.assign({},BIKE0,o.bike)})})();
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}};
 const BS=()=>{const b=SV.bike,s=(b.fork+b.shock)/200,t=b.tires/100,f=b.frame/100,g=b.gear/100,k=b.brakes/100;return{grip:1.1-.2*t+.08*(f-.5)+.06*(s-.5),roll:1.2-.4*t,brk:.7+.6*k,cush:1.25-.5*s,acc:(.96+.08*s)*(1.1-.2*f)*(1.12-.24*g),vmax:27+6*g}};
 let BK=BS(),paused=false;
@@ -598,7 +598,7 @@ for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id)
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
-let menuSun,menuAmb;const MENU_S=72,freshP=()=>({s:(mode==='menu'&&RT)?MENU_S:3,d:(mode==='menu'&&RT)?1.3:0,y:ground((mode==='menu'&&RT)?MENU_S:3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,tk:[0,0,0,0,0],qkt:[0,0,0,0,0],spin:0,spinV:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0});
+let menuSun,menuAmb;const MENU_S=72,freshP=()=>({s:(mode==='menu'&&RT)?MENU_S:3,d:(mode==='menu'&&RT)?1.3:0,y:ground((mode==='menu'&&RT)?MENU_S:3,0),v:4,vy:0,psi:0,pitch:0,air:false,airT:0,rot:0,tq:0,te:0,qs:0,es:0,tk:[0,0,0,0,0],qkt:[0,0,0,0,0],spin:0,spinV:0,lives:3,score:0,time:0,crashT:0,jHeld:false,crouch:0,steer:0,crank:0,safe:2,tumble:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,pedal:0,skid:0,rz:0,ry:0,rvz:0,rvy:0,wa:0,ww:0,wt:0,tl:[]});
 function say(t,bad){$('msg').textContent=t;$('msg').className='c'+(bad?' bad':'');msgT=1.8}
 const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 /* twarde przeszkody: drzewa, kaktusy, kamienie i głazy; pozycje w świecie (x, s) */
@@ -710,7 +710,7 @@ function step(dt,inp){
  P.score+=P.v*dt*.5;
  if(P.s>=LEN&&P.crashT<=0)end(true);
 }
-function endWheelie(){if(P.wt>.6){const pts=Math.round(P.wt*200);P.score+=pts;say(`Wheelie ${P.wt.toFixed(1)} s +${pts}`)}P.wt=0}
+function endWheelie(){if(P.wt>.6){const pts=Math.round(P.wt*200);P.score+=pts;P.tl.push({n:'Wheelie '+P.wt.toFixed(1)+' s',p:pts});say(`Wheelie ${P.wt.toFixed(1)} s +${pts}`)}P.wt=0}
 const TAU=Math.PI*2,KN=['Bez rąk','Superman','Can-can','Tabletop','Tabletop'],KB=[150,260,210,320,320],KR=[400,520,450,560,560];
 function backOnTrack(){if(mode!=='play'||P.crashT>0)return;const s=Math.max(3,P.s-2);Object.assign(P,{s,d:0,y:ground(s,0),v:Math.max(6,Math.min(P.v,12)),vy:0,psi:trailAng(s),air:false,airT:0,rot:0,tq:0,te:0,tumble:0,safe:2,pitch:0,charge:0,pw:0,fc:.25,fcv:0,rc:.25,rcv:0,lean:0,skid:0,rz:0,ry:0,wa:0,ww:0,wt:0,offTime:0,stuck:0,spin:0,spinV:0});P.time+=3;trk.brk=true;say('Z powrotem na trasie, +3 s')}
 function land(gv){
@@ -733,7 +733,7 @@ function land(gv){
   if(Math.abs(diff)<.14&&t>.55){pts+=100;name.push('Czysto')}
   const trick=flips||turns||P.es>.05||P.qkt.some(x=>x>.05);
   if(trick){P.v+=1+Math.min(2.5,pts/700);P.bt=1.3+Math.min(1.2,pts/1500);name.push('Turbo')}
-  P.score+=pts;if(t>.55||trick)say(`${name.join(' + ')||'Lot'} +${pts}`);
+  P.score+=pts;if(trick)P.tl.push({n:name.filter(x=>x!=='Turbo').join(' + '),p:pts});if(t>.55||trick)say(`${name.join(' + ')||'Lot'} +${pts}`);
   P.crouch=1;thud(Math.min(.6,impact*.06),400);dust.emit(cx(P.s)+P.d,P.y,-P.s,16,1.4);
  }
  P.pitch=sl;P.qs=P.es=P.rot=0;P.pw=0;P.qkt.fill(0);P.spin=se;P.spinV=0;
@@ -815,7 +815,7 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function start(){{const s=$('sum');s&&(s.hidden=true)}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
 function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
@@ -823,7 +823,10 @@ function end(won){
  try{const mp=RT&&MAPS.find(x=>x.name===RT.short),lost=Math.max(0,3-P.lives),ms=Math.round((P.time+10*lost)*1000);
   SV.scores.push({n:SV.name||'Kolarz',sc:score,t:Math.round(P.time),w:!!won,d:Math.round(P.s),m:RT?RT.short:'Losowa góra',k:mp?mp.id:'rand',ms:won?ms:0,lost,ts:Date.now()});SV.scores.sort((a,b)=>b.sc-a.sc);SV.scores=SV.scores.slice(0,300);save();
   if(won&&mp&&window.HS&&!(typeof TUT!=='undefined'&&TUT.on))HS.submit({name:SV.name||'Kolarz',map:mp.id,ms,time:Math.round(P.time*1000),lost,version:VERSION,t:Math.floor(Date.now()/1000)})}catch(e){}
- menu();mode='over';$('go').textContent='Jeszcze raz';
+ const tl=P.tl||[],tsum=tl.reduce((a,t)=>a+t.p,0),bt=tl.reduce((a,t)=>t.p>a.p?t:a,{p:0,n:''});
+ try{if(bt.p>0){const mp=RT&&MAPS.find(x=>x.name===RT.short);(SV.tricks||(SV.tricks=[])).push({n:SV.name||'Kolarz',tr:bt.n,p:bt.p,m:RT?RT.short:'Losowa góra',v:VERSION,ts:Date.now()});SV.tricks.sort((a,b)=>b.p-a.p);SV.tricks=SV.tricks.slice(0,100);save();if(mp&&window.HS&&!(typeof TUT!=='undefined'&&TUT.on))HS.submitTrick({name:SV.name||'Kolarz',map:mp.id,trick:bt.n,pts:bt.p,version:VERSION,t:Math.floor(Date.now()/1000)})}}catch(e){}
+ const sumHtml=`<h3>Podsumowanie zjazdu</h3><div class="sumr"><span>Czas</span><b>${clock(P.time)}</b></div><div class="sumr"><span>Życia</span><b>${P.lives} z 3</b></div><div class="sumr"><span>Punkty razem</span><b>${score}</b></div><div class="lbl">Triki (${tl.length}), razem ${tsum} pkt</div>`+(tl.length?'<ul class="suml">'+tl.slice(0,12).map(t=>`<li><span>${t.n.replace(/[&<>]/g,'')}</span><b>+${t.p}</b></li>`).join('')+(tl.length>12?`<li><span>…i ${tl.length-12} innych</span><b></b></li>`:'')+'</ul>':'<p class="chint">Brak trików w tym zjeździe. Skocz (Spacja), a w powietrzu użyj Q i E.</p>');
+ menu();mode='over';$('go').textContent='Jeszcze raz';$('sum').innerHTML=sumHtml;$('sum').hidden=false;
  $('intro').textContent=(won?`Meta! Czas ${clock(P.time)}, zostało żyć: ${P.lives}.`:`Koniec wyprawy po ${Math.round(P.s)} m.`)+` Wynik: ${score}${score>best?' (nowy rekord)':`, rekord: ${best}`}.`;
 }
 function rebuild(){seedEl.textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}

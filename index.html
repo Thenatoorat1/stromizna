@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--ok);touch-action:auto}
 .sw button{width:38px;height:38px;padding:0;border-radius:50%;border-width:2px}
 .prow{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;margin-bottom:6px;font-size:18px}.prow small{display:block;opacity:.6;font-size:12px;letter-spacing:.04em}
 .st{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;font-size:16px;margin-bottom:4px}.st i{display:block;height:8px;background:rgba(255,255,255,.2)}.st i b{display:block;height:100%;background:var(--ok)}
-#hsTabs button.on{background:var(--hot);border-color:var(--hot);color:#160800}#hsMap{font:700 18px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:8px 10px;width:100%;box-sizing:border-box;margin-bottom:6px}#hs td small{display:block;opacity:.6;font-size:12px}#hs tr.me td{color:var(--ok)}#hs table{width:100%;border-collapse:collapse;font-size:18px}#hs td,#hs th{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}#hs th{opacity:.6;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#hsTabs button.on{background:var(--hot);border-color:var(--hot);color:#160800}#hsMap{font:700 18px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:8px 10px;width:100%;box-sizing:border-box;margin-bottom:6px}#hs td small{display:block;opacity:.6;font-size:12px}#hs tr.me td{color:var(--ok)}#sum{background:rgba(10,15,10,.6);border:1px solid rgba(255,255,255,.25);padding:10px 14px;margin:8px 0 12px}#sum h3{margin:0 0 6px;font:italic 800 24px var(--f)}.sumr{display:flex;justify-content:space-between;font-size:17px}.sumr b{color:var(--ok)}.suml{list-style:none;margin:4px 0 0;padding:0;max-height:34vh;overflow:auto}.suml li{display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.12)}.suml li b{color:var(--ok)}#hs table{width:100%;border-collapse:collapse;font-size:18px}#hs td,#hs th{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}#hs th{opacity:.6;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 @media (max-height:480px){h1{font-size:52px}h2{font-size:30px;margin-bottom:6px}.list{gap:6px}.list button{font-size:20px;padding:6px 14px}p{margin:2px 0 8px;font-size:16px}}
 #title .gap{display:none}
 @media (max-aspect-ratio:9/10){#char:not(.tall){align-items:flex-end;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(10,15,10,.94),rgba(10,15,10,.8) 55%,transparent)}#char:not(.tall) .box{margin-block:0}#menu{background:linear-gradient(0deg,rgba(10,15,10,.94),rgba(10,15,10,.78) 62%,rgba(10,15,10,.25))}#title{align-items:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}#title .box{margin-block:0}#title .gap{display:block;height:34vh;min-height:230px}}
@@ -153,7 +153,7 @@ button:focus-visible{outline:3px solid var(--ok)}
   <div class="statw"><div class="lbl">Wynik: jak jeździ Twój rower</div><div id="stats"></div></div><div id="ptabs"></div><div id="parts"></div></div>
  <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej</button></div>
 </div></div>
-<div id="scores" class="layer scr" hidden><div class="box wide"><h2>Hiscore</h2><div class="row" id="hsTabs"><button data-t="g">Globalne</button><button data-t="l">Lokalne</button></div><select id="hsMap" aria-label="Trasa"></select><p class="chint" id="hsRule">Wynik to czas zjazdu plus 10 s za każde stracone życie. Wygrywa najniższy.</p><div id="hs"></div><div class="row"><button id="hBack">Wstecz</button></div></div></div>
+<div id="scores" class="layer scr" hidden><div class="box wide"><h2>Hiscore</h2><div class="row" id="hsTabs"><button data-t="g">Globalne</button><button data-t="l">Lokalne</button><button data-t="tg">Triki globalne</button><button data-t="tl">Triki lokalne</button></div><select id="hsMap" aria-label="Trasa"></select><p class="chint" id="hsRule">Wynik to czas zjazdu plus 10 s za każde stracone życie. Wygrywa najniższy.</p><div id="hs"></div><div class="row"><button id="hBack">Wstecz</button></div></div></div>
 <div id="settings" class="layer scr" hidden><div class="box wide"><h2>Ustawienia</h2>
  <div class="lbl">Muzyka</div><div class="row"><input type="range" id="sMus" min="0" max="100"></div>
  <div class="lbl">Efekty dźwiękowe</div><div class="row"><input type="range" id="sSfx" min="0" max="100"></div>
@@ -180,6 +180,7 @@ button:focus-visible{outline:3px solid var(--ok)}
 <div id="menu" class="layer scr" hidden><div class="box">
  <h2 id="mTitle">Wybierz górę</h2>
  <p id="intro">Wybierz górę, a potem trasę. Masz trzy życia, a każda wywrotka zostawia kontuzję.</p>
+ <div id="sum" hidden></div>
  <div id="mtns"></div>
  <div id="tlist" hidden></div>
  <div class="row" id="goRow" hidden><button id="go">Zjeżdżaj</button></div>
@@ -187,6 +188,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.26.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.27.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

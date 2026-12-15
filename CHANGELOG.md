@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.27.0
+- Lista trików z zjazdu (nazwa i punkty za każdy, razem z wheelie) oraz podsumowanie po przejeździe: czas, życia, punkty, triki.
+- Hiscore: zakładki Triki globalne (top 20 pojedynczych trików, z graczem, trasą i wersją) i Triki lokalne.
+- Osobna baza tylko dla Stromizny: konfiguracja `HS_CFG` (project id i klucz webowy) w jednym miejscu na początku bloku Hiscore w `ui.js`. Puste = tylko listy lokalne. Gotowe reguły w `docs/firestore.rules`, usunięte odwołania do projektu Lochów.
+
 ## 0.26.0
 - Hiscore: ekran z zakładkami Globalne i Lokalne oraz osobną listą (top 50) dla każdej trasy. Wynik = czas zjazdu + 10 s za każde stracone życie, wygrywa najniższy. Zapis po dojechaniu do mety, z kolejką offline (do 20 wyników) i pamięcią listy przez 60 s.
 - Lista globalna działa przez REST API Firestore (projekt z Lochów, osobne kolekcje `stromizna_<trasa>`). Do czasu wklejenia reguł z `firestore.rules.stromizna` gra korzysta z listy lokalnej, a wyniki czekają w kolejce. Losowe góry tylko lokalnie.

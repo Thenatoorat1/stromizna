@@ -31,36 +31,47 @@ const UI=(()=>{
  /* hiscore */
  const clk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- /* Hiscore: lokalny + globalny (Firestore REST, osobna kolekcja na trasę: stromizna_<id>). Wynik = czas + 10 s za stracone życie, im mniej tym lepiej. */
- const FB={p:'lochy-potwory',k:'AIzaSyBQaOvSN19uWlMm4NEBAg6AJOzOyN9vn'},FBU='https://firestore.googleapis.com/v1/projects/'+FB.p+'/databases/(default)/documents',HSQ='stromizna.hsq';
- const coll=id=>'stromizna_'+id.replace(/-/g,'_');
+ /* Hiscore: lokalny + globalny (Firestore REST). Wynik trasy = czas + 10 s za stracone życie. Triki: najlepszy pojedynczy trik z zjazdu.
+    KONFIGURACJA BAZY W JEDNYM MIEJSCU: wpisz project id i klucz webowy nowego projektu Firebase Stromizny. Puste = tylko lista lokalna. */
+ const HS_CFG={project:'',key:''};
+ const FBU='https://firestore.googleapis.com/v1/projects/'+HS_CFG.project+'/databases/(default)/documents',HSQ='stromizna.hsq2',ON=!!(HS_CFG.project&&HS_CFG.key);
+ try{localStorage.removeItem('stromizna.hsq')}catch(e){}
+ const coll=id=>'stromizna_'+id.replace(/-/g,'_'),TRK='stromizna_tricks';
  const fmt=ms=>{const t=Math.round(ms/100)/10,m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(1).padStart(4,'0')};
- const RMAPS=()=>MAPS.map(m=>({id:m.id,name:m.name}));
  let hsTab='g',hsMap=null,hsCache={},hsBusy=false;
- function fbSend(r){const f={name:{stringValue:String(r.name).slice(0,14)},map:{stringValue:r.map},ms:{integerValue:String(r.ms|0)},time:{integerValue:String(r.time|0)},lost:{integerValue:String(r.lost|0)},version:{stringValue:String(r.version).slice(0,12)},t:{integerValue:String(r.t|0)}};
-  return fetch(FBU+'/'+coll(r.map)+'?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(x=>{if(!x.ok)throw x.status})}
+ const S=v=>({stringValue:String(v)}),I=v=>({integerValue:String(v|0)});
+ function fbSend(r){const f=r.q==='t'?{name:S(String(r.name).slice(0,14)),map:S(r.map),trick:S(String(r.trick).slice(0,40)),pts:I(r.pts),version:S(String(r.version).slice(0,12)),t:I(r.t)}:{name:S(String(r.name).slice(0,14)),map:S(r.map),ms:I(r.ms),time:I(r.time),lost:I(r.lost),version:S(String(r.version).slice(0,12)),t:I(r.t)};
+  return fetch(FBU+'/'+(r.q==='t'?TRK:coll(r.map))+'?key='+HS_CFG.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(x=>{if(!x.ok)throw x.status})}
  const getQ=()=>{try{const q=JSON.parse(localStorage.getItem(HSQ)||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}};
- const setQ=q=>{try{localStorage.setItem(HSQ,JSON.stringify(q.slice(-20)))}catch(e){}};
+ const setQ=q=>{try{localStorage.setItem(HSQ,JSON.stringify(q.slice(-30)))}catch(e){}};
  let flushing=false;
- function flushQ(){const q=getQ();if(!q.length||flushing)return;flushing=true;
+ function flushQ(){if(!ON)return;const q=getQ();if(!q.length||flushing)return;flushing=true;
   (function nx(){const r=q[0];if(!r){flushing=false;setQ([]);hsCache={};return}fbSend(r).then(()=>{q.shift();nx()}).catch(()=>{flushing=false;setQ(q)})})()}
- function submit(r){const q=getQ();q.push(r);setQ(q);flushQ()}
- function fbTop(id){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:coll(id)}],orderBy:[{field:{fieldPath:'ms'},direction:'ASCENDING'}],limit:300}})}).then(x=>{if(!x.ok)throw x.status;return x.json()}).then(a=>{const seen={},out=[];for(const o of a){if(!o.document)continue;const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';const r={name:g('name'),ms:g('ms'),time:g('time'),lost:g('lost'),version:g('version')};if(seen[r.name])continue;seen[r.name]=1;out.push(r)}return out.slice(0,50)})}
+ function submit(r){if(!ON)return;const q=getQ();q.push(r);setQ(q);flushQ()}
+ const submitTrick=r=>submit(Object.assign({q:'t'},r));
+ const gv=(f,k)=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';
+ function fbTop(id){const tr=id===TRK;return fetch(FBU+':runQuery?key='+HS_CFG.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:tr?TRK:coll(id)}],orderBy:[{field:{fieldPath:tr?'pts':'ms'},direction:tr?'DESCENDING':'ASCENDING'}],limit:300}})}).then(x=>{if(!x.ok)throw x.status;return x.json()}).then(a=>{const seen={},out=[];for(const o of a){if(!o.document)continue;const f=o.document.fields||{};const r=tr?{name:gv(f,'name'),trick:gv(f,'trick'),pts:gv(f,'pts'),map:gv(f,'map'),version:gv(f,'version')}:{name:gv(f,'name'),ms:gv(f,'ms'),time:gv(f,'time'),lost:gv(f,'lost'),version:gv(f,'version')};const key=tr?r.name+'|'+r.trick+'|'+r.pts:r.name;if(seen[key])continue;seen[key]=1;out.push(r)}return out.slice(0,tr?20:50)})}
  const mineName=()=>SV.name||'Kolarz';
+ const mapNm=id=>(MAPS.find(m=>m.id===id)||{name:id}).name;
  function rows(a,glob){return '<table><tr><th>#</th><th>Gracz</th><th>Wynik</th>'+(glob?'<th>Wersja</th>':'')+'</tr>'+a.map((r,i)=>`<tr class="${r.name===mineName()?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${fmt(r.ms)}<small>czas ${fmt(r.time)}${r.lost?` · stracone życia: ${r.lost}`:''}</small></td>${glob?`<td>${esc(r.version||'')}</td>`:''}</tr>`).join('')+'</table>'}
+ function trows(a,glob){return '<table><tr><th>#</th><th>Gracz</th><th>Trik</th><th>Pkt</th></tr>'+a.map((r,i)=>`<tr class="${r.name===mineName()?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.trick)}<small>${esc(glob?mapNm(r.map):r.map)}${r.version?' · wersja '+esc(r.version):''}</small></td><td>${r.pts}</td></tr>`).join('')+'</table>'}
+ const OFFMSG='<p>Lista globalna zostanie włączona, gdy baza będzie gotowa. Na razie działają listy lokalne, a nowe wyniki z tego urządzenia nie są jeszcze wysyłane.</p>';
  function renderScores(){const el=$('hs'),sel=$('hsMap');
-  if(!sel.options.length){const o=RMAPS();o.forEach(m=>sel.add(new Option(m.name,m.id)));sel.add(new Option('Losowe góry (tylko lokalnie)','rand'));sel.onchange=()=>{hsMap=sel.value;renderScores()}}
+  if(!sel.options.length){MAPS.forEach(m=>sel.add(new Option(m.name,m.id)));sel.add(new Option('Losowe góry (tylko lokalnie)','rand'));sel.onchange=()=>{hsMap=sel.value;renderScores()}}
   if(!hsMap){const m=RT&&MAPS.find(x=>x.name===RT.short);hsMap=m?m.id:MAPS[0].id}
   sel.value=hsMap;document.querySelectorAll('#hsTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===hsTab);b.onclick=()=>{hsTab=b.dataset.t;renderScores()}});
-  const mapName=hsMap==='rand'?'Losowa góra':(MAPS.find(m=>m.id===hsMap)||{}).name;
-  if(hsTab==='l'||hsMap==='rand'){const a=SV.scores.filter(r=>r.w&&r.ms&&(r.k?r.k===hsMap:r.m===mapName)).sort((x,y)=>x.ms-y.ms).slice(0,50).map(r=>({name:r.n,ms:r.ms,time:r.t*1000,lost:r.lost|0}));
+  const tricks=hsTab[0]==='t';sel.hidden=tricks;$('hsRule').textContent=tricks?'Najlepszy pojedynczy trik z każdego zjazdu. Top 20 ze wszystkich tras.':'Wynik to czas zjazdu plus 10 s za każde stracone życie. Wygrywa najniższy.';
+  const mapName=hsMap==='rand'?'Losowa góra':mapNm(hsMap);
+  if(hsTab==='tl'){const a=(SV.tricks||[]).slice(0,20).map(r=>({name:r.n,trick:r.tr,pts:r.p,map:r.m,version:r.v}));el.innerHTML=a.length?trows(a,false):'<p>Nie masz jeszcze zapisanych trików. Skocz i zrób trik w powietrzu.</p>';return}
+  if(hsTab==='l'||(hsTab==='g'&&hsMap==='rand')){const a=SV.scores.filter(r=>r.w&&r.ms&&(r.k?r.k===hsMap:r.m===mapName)).sort((x,y)=>x.ms-y.ms).slice(0,50).map(r=>({name:r.n,ms:r.ms,time:r.t*1000,lost:r.lost|0}));
    el.innerHTML=a.length?rows(a,false):'<p>Na tej trasie nie masz jeszcze ukończonego zjazdu. Dojedź do mety.</p>';return}
-  flushQ();const c=hsCache[hsMap];
-  if(c&&c.a&&Date.now()-c.t<60000){el.innerHTML=c.a.length?rows(c.a,true):'<p>Nikt jeszcze nie ukończył tej trasy. Bądź pierwszy!</p>';return}
-  el.innerHTML=c&&c.a?rows(c.a,true):'<p>Wczytywanie wyników…</p>';
-  if(!hsBusy){hsBusy=true;const m=hsMap;fbTop(m).then(a=>{hsCache[m]={a,t:Date.now()}}).catch(e=>{hsCache[m]={a:null,t:Date.now()-50000,err:1}}).then(()=>{hsBusy=false;if(!$('scores').hidden&&hsTab==='g')renderScores()})}
-  if(c&&c.err&&!c.a)el.innerHTML='<p>Lista globalna jest chwilowo niedostępna (brak internetu albo baza jeszcze nie włączona). Zakładka Lokalne działa bez sieci, a Twoje wyniki zostaną wysłane później.</p>'}
- window.HS={submit,flush:flushQ};flushQ();
+  if(!ON){el.innerHTML=OFFMSG;return}
+  flushQ();const key=tricks?TRK:hsMap,c=hsCache[key];
+  if(c&&c.a&&Date.now()-c.t<60000){el.innerHTML=c.a.length?(tricks?trows(c.a,true):rows(c.a,true)):'<p>Jeszcze nic tu nie ma. Bądź pierwszy!</p>';return}
+  el.innerHTML=c&&c.a?(tricks?trows(c.a,true):rows(c.a,true)):'<p>Wczytywanie wyników…</p>';
+  if(!hsBusy){hsBusy=true;fbTop(key).then(a=>{hsCache[key]={a,t:Date.now()}}).catch(e=>{hsCache[key]={a:null,t:Date.now()-50000,err:1}}).then(()=>{hsBusy=false;if(!$('scores').hidden&&(hsTab==='g'||hsTab==='tg'))renderScores()})}
+  if(c&&c.err&&!c.a)el.innerHTML='<p>Lista globalna jest chwilowo niedostępna (brak internetu). Zakładki lokalne działają bez sieci, a Twoje wyniki zostaną wysłane później.</p>'}
+ window.HS={submit,submitTrick,flush:flushQ};flushQ();
  /* ustawienia */
  function renderSet(){$('sMus').value=SV.mv;$('sSfx').value=SV.sv;$('sMute').textContent='Dźwięk: '+(SV.muted?'wył.':'wł.');$('sQ').textContent='Grafika: '+(SV.q==='low'?'niska (szybsza)':'wysoka')}
  $('sMus').oninput=e=>{SV.mv=+e.target.value;save();applyAudio()};
