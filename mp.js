@@ -190,7 +190,7 @@ function uiMap(sd){const v=$$('mpMap').value,lv=$$('mpLv').value==='0'?0:1,mx=+$
   const row=id=>{const f=fin[id];return{id,f,t:f&&f.won?f.ms:null,s:id===self?P.s:f?f.s:(G[id]&&G[id].Q.s)||0}};
   const ord=r=>r.f?(r.f.t||0):1e15,rs=ids.map(row).sort((a,b)=>(a.t!==null&&b.t!==null)?a.t-b.t:a.t!==null?-1:b.t!==null?1:(!a.f&&!b.f)?b.s-a.s:ord(b)-ord(a));
   $$('mpRL').innerHTML=rs.map((r,i)=>`<div class="mpr ${r.id===self?'me':''}"><b>${i+1}.</b>${esc(nameOf(r.id))}<em>${r.t!==null?fmt(r.t)+(r.f.lost?` (+${r.f.lost*10} s)`:''):r.f?(r.f.left?'wyszedł':lives?'odpadł':'nie dojechał'):'w trasie…'}</em></div>`).join('');
-  $$('mpAgain').textContent=host?'Wróć do pokoju':'Wróć do pokoju'}
+  $$('mpNote').textContent=(lives?'Wynik = czas zjazdu plus 10 s za każde utracone życie.':'Wynik = czas zjazdu (tryb bez żyć, bez kar).')+' Wyścigi online nie trafiają do Hiscore.'}
  function backToRoom(){
   spec=false;dead=false;$$('mpSpec').hidden=true;$$('lives').style.display='';$$('mpRes').hidden=true;clearGhosts();on=false;hold=false;document.body.classList.remove('mpon');FAUNA.det(null);FAUNA.reset();
   $$('mpCount').hidden=true;$$('mpPos').hidden=true;mode='menu';paused=false;$$('hud').hidden=true;$$('touch').hidden=true;$$('back').hidden=true;

@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.34.0
+- Losowa góra Kanion: zamiast zwierząt spadają skały. Przy trasie stoją znaki „UWAGA! Spadające skały”, przed zdarzeniem mruga trójkąt ostrzegawczy z komunikatem i słychać dźwięk osuwiska (`assets/audio/rockfall.mp3`, Magnific). Po chwili z zboczy spada i toczy się 3-5 głazów na trasę; trafienie = wywrotka i utrata życia, uderzenia wzbijają pył. Ptaków w kanionie nie ma. Skały są deterministyczne w multiplayerze (ten sam los z ziarna znaku), a w lesie nic się nie zmienia.
+- Multiplayer: opis pod tabelą wyników zależy od trybu („plus 10 s za życie” tylko w trybie z życiami; bez żyć „czas zjazdu, bez kar”). W trybie bez żyć kary czasowej nie było w obliczeniach, ale opis ją sugerował.
+
 ## 0.33.0
 - Nowa trasa Rabka Trails: „Mącicielka 2” (menu Rabka-Zdrój, Krzywoń). Zbake'owana z GPX z mapy.com w trybie `--exact` (nowa opcja `tools/bake_map.py`): bez wygładzania punktów, bez filtra medianowego i wygładzania wysokości, bez ograniczenia podjazdów. Wysokości z pola `ele` GPX, kąty zakrętów z oryginalnego śladu; resampling tylko do kroku 1 m (interpolacja liniowa między punktami GPX), a oś gry wymaga twardego limitu kąta ±83° względem osi zjazdu. Dotychczasowa Mącicielka bez zmian.
 - Reguły `docs/firestore.rules`: dopisana kolekcja wyników `stromizna_macicielka_2` (do ponownego opublikowania w konsoli, żeby działał globalny Hiscore tej trasy).

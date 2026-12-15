@@ -212,9 +212,13 @@ function buildWorld(){
   g.beginPath();g.moveTo(128,16);g.lineTo(242,212);g.lineTo(14,212);g.closePath();g.fillStyle='#f6a800';g.fill();g.lineWidth=14;g.strokeStyle='#111';g.stroke();
   g.fillStyle='#111';g.beginPath();g.moveTo(112,70);g.quadraticCurveTo(128,60,144,70);g.lineTo(138,150);g.quadraticCurveTo(128,158,118,150);g.closePath();g.fill();g.beginPath();g.arc(128,178,11,0,7);g.fill();
   g.fillStyle='#ffc20e';g.fillRect(14,230,W-28,58);g.strokeStyle='#111';g.lineWidth=5;g.strokeRect(14,230,W-28,58);g.fillStyle='#111';g.textAlign='center';g.font='bold 26px sans-serif';g.fillText('UWAGA!',W/2,258);g.font='bold 20px sans-serif';g.fillText('Zwierzyna',W/2,282)});
+ const rockSign=()=>cv(256,300,(g,W,H)=>{g.lineJoin='round';g.lineCap='round';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.beginPath();g.moveTo(128,16);g.lineTo(242,212);g.lineTo(14,212);g.closePath();g.fillStyle='#f6a800';g.fill();g.lineWidth=14;g.strokeStyle='#111';g.stroke();
+  g.fillStyle='#111';g.beginPath();g.moveTo(70,196);g.lineTo(96,150);g.lineTo(132,142);g.lineTo(158,190);g.lineTo(150,196);g.closePath();g.fill();g.beginPath();g.moveTo(128,70);g.lineTo(150,84);g.lineTo(140,108);g.lineTo(116,104);g.lineTo(112,82);g.closePath();g.fill();g.beginPath();g.arc(168,118,11,0,7);g.fill();g.beginPath();g.arc(98,110,8,0,7);g.fill();
+  g.fillStyle='#ffc20e';g.fillRect(14,230,W-28,58);g.strokeStyle='#111';g.lineWidth=5;g.strokeRect(14,230,W-28,58);g.fillStyle='#111';g.textAlign='center';g.font='bold 26px sans-serif';g.fillText('UWAGA!',W/2,258);g.font='bold 20px sans-serif';g.fillText('Spadające skały',W/2,282)});
  const fr0=rng(seed*7+5);T.fsigns=[];
- for(let s=130+fr0()*60;s<LEN-110;s+=140+fr0()*90){const type=fr0()<.15?'bear':fr0()<.55?'deer':'hare',sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
-  gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.29),animSign());sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.05,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
+ for(let s=130+fr0()*60;s<LEN-110;s+=140+fr0()*90){const type0=fr0()<.15?'bear':fr0()<.55?'deer':'hare',type=(biome===1&&!RT)?'rock':type0,sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
+  gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.29),type==='rock'?rockSign():animSign());sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.05,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
  for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
