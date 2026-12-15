@@ -751,6 +751,7 @@ function frame(dt){
  const inp=mode==='play'&&!paused?input():{x:0,y:0};
  typeof TUT!=='undefined'&&TUT.tick(inp,dt);
  if(mode==='play'&&!paused)for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
+ typeof TRN!=='undefined'&&(TRN.tick(dt),TRN.trainTick());
  typeof FAUNA!=='undefined'&&FAUNA.update(dt);
  const x=cx(P.s)+P.d,z=-P.s,b=bike;
  b.root.position.set(x,P.y,z);b.root.rotation.set(0,-P.psi,0,'YXZ');
@@ -774,6 +775,7 @@ function frame(dt){
  const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
  const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
  if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tk[0],P.crank,shift,rise,{tk:P.tk,F:TF,RO});
+ typeof TRN!=='undefined'&&TRN.post(b);
  dust.step(dt);trk.step(dt,inp);$('back').hidden=!(mode==='play'&&(P.offTime>2.5||P.stuck>3));
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;

@@ -1,6 +1,6 @@
 /* Ekrany: tytuł, kreator postaci, hiscore, ustawienia, credits, pauza. Wczytywany po game.js (współdzieli globalne). */
 const UI=(()=>{
- const SCR=['title','char','scores','settings','credits','pause','menu'];
+ const SCR=['title','char','scores','settings','credits','pause','menu','learn'];
  let ret='title',bikeEdit=false,bikeRet='pause';const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
  const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char')document.body.classList.remove('lower');$('bMenu').hidden=!(mode==='play'&&id===null)};
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};
@@ -139,4 +139,48 @@ const TUT=(()=>{
 $('tutNext').onclick=()=>TUT.next();$('tutSkip').onclick=()=>TUT.finish();
 {const go0=$('go');go0.onclick=()=>{start();if(!SV.tut)TUT.begin()}}
 $('sTut').onclick=()=>{SV.tut=0;save();$('sTut').textContent='Tutorial: pokaże się przy następnym starcie'};
+const TRN=(()=>{
+ const K=!coarse,Q=K?'Q':'„Trik Q”',E=K?'E':'„Trik E”';
+ const kb=t=>`<kbd>${t}</kbd>`;
+ const TRICKS=[
+  {id:'jump',n:'Skok',p:'ok. 100 pkt za sekundę lotu',how:K?`Przytrzymaj ${kb('Spacja')} (pasek ładowania pod rowerzystą) i puść tuż przy krawędzi hopki.`:`Przytrzymaj ${kb('Skok')} (pasek ładowania) i puść tuż przy krawędzi hopki.`,when:'Ładuj skok podczas najazdu, puść dokładnie przy końcu rampy. Im dłużej ładujesz (do pełna), tym wyżej polecisz.',tip:'Skok jest podstawą wszystkich trików: im dłużej w powietrzu, tym więcej czasu na trik.',anim:'jump'},
+  {id:'wheelie',n:'Wheelie',p:'200 pkt za sekundę (od 0,6 s)',how:K?`Na prostej przytrzymaj ${kb('S')} (lub ${kb('↓')}).`:'Na prostej pociągnij joystick do tyłu.',when:'Na ziemi, przy średniej prędkości. Pasek równowagi pokazuje kąt przedniego koła.',tip:'Trzymaj pasek w zielonym polu. Za wysoko i rower przewróci się na plecy.',anim:'wheelie'},
+  {id:'salto',n:'Salto',p:'800 pkt za pełny obrót',how:K?`W powietrzu przytrzymaj ${kb('S')} (salto w tył) lub ${kb('W')} (w przód).`:'W powietrzu pociągnij joystick do tyłu (w tył) lub do przodu (w przód).',when:'Zaraz po wybiciu, gdy jesteś wysoko. Potrzebny duży skok z pełnym naładowaniem.',tip:'Puść, gdy rower jest prawie obrócony do końca i da się go wyrównać do lądowania. Zbyt wolno i lądujesz na plecy lub przez kierownicę.',anim:'flip'},
+  {id:'spin',n:'Spin 360',p:'600 pkt za każde 360°',how:K?`W powietrzu przytrzymaj ${kb(E)} i kierunek ${kb('←')} lub ${kb('→')}.`:'W powietrzu przytrzymaj „Trik E” i pchnij joystick w bok.',when:'W środku lotu. Obrót domyka się do pełnych 360° po puszczeniu.',tip:'Puść z zapasem: lądowanie bokiem kończy się wywrotką „Zła rotacja!”.',anim:'spin'},
+  {id:'whip',n:'Whip',p:'120 pkt + 350 za sekundę',how:K?`W powietrzu przytrzymaj ${kb(E)} bez kierunku.`:'W powietrzu przytrzymaj „Trik E” bez kierunku.',when:'W najwyższym punkcie skoku. Rower kładzie się bokiem.',tip:'Puść najpóźniej 0,3 s przed lądowaniem, inaczej „Nie zdążyłeś złapać!”.',anim:'whip'},
+  {id:'nohand',n:'Bez rąk',p:'150 pkt + 400 za sekundę',how:K?`W powietrzu przytrzymaj ${kb(Q)} bez kierunku.`:'W powietrzu przytrzymaj „Trik Q” bez kierunku.',when:'Gdy jesteś wysoko. Trzymaj ok. sekundy, żeby trik się naliczył.',tip:'Puść 0,3 s przed lądowaniem i złap kierownicę.',anim:'nohand'},
+  {id:'super',n:'Superman',p:'260 pkt + 520 za sekundę',how:K?`W powietrzu przytrzymaj ${kb(Q)} i ${kb('W')} (↑).`:'W powietrzu przytrzymaj „Trik Q” i pchnij joystick do przodu.',when:'W środku lotu. Rowerzysta wyciąga się nad ramą.',tip:'Dobrze wygląda i dobrze punktuje, ale potrzebuje czasu: puść wcześniej niż przy innych.',anim:'super'},
+  {id:'cancan',n:'Can-can',p:'210 pkt + 450 za sekundę',how:K?`W powietrzu przytrzymaj ${kb(Q)} i ${kb('S')} (↓).`:'W powietrzu przytrzymaj „Trik Q” i pociągnij joystick do tyłu.',when:'W środku lotu. Noga przechodzi nad ramą.',tip:'Puść 0,3 s przed lądowaniem.',anim:'cancan'},
+  {id:'table',n:'Tabletop',p:'320 pkt + 560 za sekundę',how:K?`W powietrzu przytrzymaj ${kb(Q)} i ${kb('←')} lub ${kb('→')}.`:'W powietrzu przytrzymaj „Trik Q” i pchnij joystick w bok.',when:'W najwyższym punkcie. Rower kładzie się płasko w bok.',tip:'Najlepiej punktowany trik Q. Puść wcześnie, żeby zdążyć wyprostować rower.',anim:'table'},
+  {id:'bonus',n:'Lądowanie i bonusy',p:'Czysto +100, Turbo za trik',how:'Wyląduj równo z kołami w dół, rower ma być równolegle do stoku.',when:'Czyste lądowanie po locie dłuższym niż 0,55 s daje +100 pkt. Każdy udany trik daje turbo, chwilowe przyspieszenie.',tip:'Wywrotki: za wolna lub za szybka rotacja, lądowanie na plecy, przez kierownicę, zbyt twarde lub trzymanie triku przy lądowaniu.',anim:'jump'}];
+ let sel=0,on=false,t=0,lift=0,train=false,J=null,prevRT=null;
+ const el=id=>$(id);
+ function renderList(){el('lList').innerHTML=TRICKS.map((r,i)=>`<button data-i="${i}" class="${i===sel?'on':''}">${r.n}<small>${r.p}</small></button>`).join('');
+  el('lList').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;t=0;renderList()});
+  const r=TRICKS[sel];el('lDet').innerHTML=`<h3>${r.n}</h3><span class="lk">Jak wykonać</span>${r.how}<span class="lk">Kiedy</span>${r.when}<span class="lk">Na co uważać</span>${r.tip}<span class="lk">Punkty</span>${r.p}`}
+ const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ const open=()=>{on=true;sel=0;t=0;UI.go('learn');renderList()};
+ const close=()=>{on=false;lift=0;P=freshP();UI.go('title')};
+ /* animacja pokazowa: bez fizyki, ustawia pola rowerzysty (mode==='menu') */
+ function tick(dt){if(!on||mode!=='menu')return;t+=dt;const T=3.6,c=t%T,r=TRICKS[sel].anim;
+  P.air=false;P.tk.fill(0);P.te=0;P.spin=0;P.pitch=0;P.wa=0;P.charge=0;P.pw=0;lift=0;P.crouch=0;
+  if(r==='wheelie'){P.wa=.75*sm(c/.5)*(1-sm((c-2.8)/.5));return}
+  const A=2,t0=.8;
+  if(c<t0){P.charge=sm(c/(t0-.1))*.9;return}
+  if(c<t0+A){const p=(c-t0)/A,env=Math.min(1,Math.min(p/.14,(1-p)/.2));P.air=true;lift=.7*4*p*(1-p);
+   if(r==='nohand')P.tk[0]=env;else if(r==='super')P.tk[1]=env;else if(r==='cancan')P.tk[2]=env;else if(r==='table')P.tk[3]=env;
+   else if(r==='whip')P.te=env;else if(r==='spin')P.spin=-Math.PI*2*sm((p-.1)/.7);else if(r==='flip')P.pitch=Math.PI*2*sm((p-.1)/.7);
+   else P.pitch=-.15*Math.sin(p*Math.PI);return}
+  P.crouch=Math.max(0,1-(c-t0-A)*3)*.8}
+ const post=b=>{if(on&&mode==='menu')b.root.position.y+=lift};
+ /* trening: prawdziwa gra na stałej górze z hopką, bez życia i bez zapisu */
+ function place(){const j=J;P.crashT=0;P.lives=3;P.s=j.s-30;P.d=0;P.y=ground(P.s,0);P.v=12;P.psi=trailAng(P.s);P.vy=0;P.air=false;P.pitch=0;P.spin=0;P.rot=0;P.safe=2;P.charge=0;P.tl=[];P.score=0;P.time=0}
+ function begin(){on=false;lift=0;prevRT=RT;RT=null;biome=0;seed=33;rebuild();start();J=T.jumps[1]||T.jumps[0];train=true;place();
+  const r=TRICKS[sel];el('trnT').textContent='Trening: '+r.n;el('trnD').innerHTML=r.how+(K?' '+r.when:'');el('trnBar').hidden=false}
+ function trainTick(){if(!train)return;if(mode!=='play'){train=false;el('trnBar').hidden=true;RT=prevRT;rebuild();return}
+  if(!paused){P.lives=3;P.time=0;P.score=0;if(P.crashT<=0&&P.s>J.s+45)place()}}
+ const endTrain=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;trainTick();open()};
+ $('mLearn').onclick=open;$('lBack').onclick=close;$('lTry').onclick=begin;$('trnEnd').onclick=endTrain;
+ return{tick,post,trainTick,setT(v){t=v},get on(){return on},get train(){return train}}
+})();
 UI.go('title');

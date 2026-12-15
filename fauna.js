@@ -41,7 +41,7 @@ const FAUNA=(()=>{
  function reset(){setWarn(false);warnT=0;if(grp){scene.remove(grp);grp=null}list=[];nextT=7+Math.random()*7;clock=0;lastBear=-999}
  function update(dt){
   if(mode!=='play'){if(list.length||warnOn)reset();return}
-  if(paused)return;if(typeof TUT!=='undefined'&&TUT.on)return;
+  if(paused)return;if(typeof TUT!=='undefined'&&TUT.on)return;if(typeof TRN!=='undefined'&&TRN.train)return;
   ensure();loadSnd();clock+=dt;nextT-=dt;warnT=Math.max(0,warnT-dt);let soon=false;
   if(nextT<=0){nextT=6+Math.random()*8;if(list.length<3)spawn()}
   for(let i=list.length-1;i>=0;i--){const a=list[i];a.t+=dt;

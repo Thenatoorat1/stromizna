@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.28.0
+- Nowy przycisk „Nauka trików” w menu głównym: lista wszystkich trików (skok, wheelie, salto, spin, whip, bez rąk, Superman, can-can, tabletop, lądowanie i bonusy) z punktami, opisem sterowania (klawiatura albo przyciski na telefonie), momentem wykonania i ostrzeżeniami. Rowerzysta pokazuje wybrany trik w pętli na tle sceny.
+- „Spróbuj”: trening na stałej górze z hopką, bez utraty żyć i bez zapisu wyniku; „Zakończ trening” wraca do listy.
+
 ## 0.27.5
 - Kłody i powalone pnie na trasach Rabka Trails są twardą przeszkodą (kolizja po kształcie kłody, uderzenie z większą prędkością = wywrotka „Kłoda!”, przez niskie można przeskoczyć). Kłoda nigdy nie zagradza całej trasy.
 - Mrugający trójkąt ostrzegawczy o zwierzętach jest większy i na środku ekranu.
