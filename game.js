@@ -20,11 +20,12 @@ const BIOMES=[
  {sky:['#123f8c','#f4b272'],fog:0xd9a070,far:320,sun:0xffd0a0,dirt:[.72,.43,.22],ground:[.62,.27,.13],alt:[.80,.45,.22],side:.55,mount:0x9a4f38}];
 let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
-const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1}],mapCache={};
+const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt'},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1},
+ {id:'macicielka',name:'Mącicielka',hw:1.9,surf:'dirt',rabka:1,area:'rabka'},{id:'zazdrosnica',name:'Zazdrośnica',hw:1.9,surf:'dirt',rabka:1,area:'rabka'},{id:'wloczykij',name:'Włóczykij',hw:1.9,surf:'dirt',rabka:1,area:'rabka'}],mapCache={};
 function prepMap(d,mp){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
- return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,ditch:mp.ditch,
+ return{name:d.name,short:d.name.split(': ').pop(),length:L,hw:mp.hw,surf:mp.surf,ditch:mp.ditch,rabka:mp.rabka,
   cx:s=>at(d.cx,s),cosA:s=>{const k=(at(d.cx,s+3)-at(d.cx,s-3))/6;return 1/Math.sqrt(1+k*k)},
   base:s=>s<0?d.ele[0]-s*.1:s>L?d.ele[d.ele.length-1]-(s-L)*.1:at(d.ele,s),
   side:(s,dd)=>{const fx=clamp((s-g.s0)/g.ds,0,g.nS-1.001),fy=clamp((dd-g.d0)/g.dd,0,g.nD-1.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=i*g.nD+j;
@@ -36,13 +37,14 @@ function makeTrack(){
  LEN=RT?RT.length:1500;HW=RT?RT.hw:3.4;
  const r=rng(seed*7+biome), p=[r()*7,r()*7,r()*7,r()*7];
  const jumps=[],drops=[];
- if(RT)for(let s=90+r()*40;s<LEN-70;s+=95+r()*90)jumps.push({s,h:.9+r()*.7,L:WG+12,wood:true});
+ if(RT&&RT.rabka)for(let s=70+r()*30;s<LEN-70;s+=80+r()*70)jumps.push({s,h:.8+r()*.8,L:11+r()*5});
+ else if(RT)for(let s=90+r()*40;s<LEN-70;s+=95+r()*90)jumps.push({s,h:.9+r()*.7,L:WG+12,wood:true});
  else for(let s=110;s<LEN-90;s+=75+r()*55){ if(r()<.7) jumps.push({s,h:1+r()*1.3,L:11+r()*6}); else drops.push({s,d:1+r()*1.1}); }
  const obs=[],bucket=new Map();
  const add=o=>{obs.push(o);const k=Math.floor(o.s/10);(bucket.get(k)||bucket.set(k,[]).get(k)).push(o)};
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
  for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)&&(!RT||r()<.45)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2))*dm(s),r:.42+r()*.25,rock:true});
-if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+(RT.ditch&&side>0?2.6:1.3)+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<.3})}
+if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+(RT.ditch&&side>0?2.6:RT.rabka?1.9:1.3)+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<(RT.rabka?.42:.3)})}
  else for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
  const rb=rng(seed*13+biome+5);
  for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:clamp(side*(HW+1.4+Math.pow(rb(),1.5)*17)*dm(s),-46,46),r:sz/1.15,rock:true})}
@@ -129,7 +131,7 @@ function forestAssets(){if(forestA)return forestA;
  return forestA}
 
 function buildWorld(){
- B=RT?Object.assign({},FOREST,{dirt:RT.surf==='gravel'?GRAVEL:FOREST.dirt}):BIOMES[biome];makeTrack();
+ B=RT?Object.assign({},FOREST,{dirt:RT.surf==='gravel'?GRAVEL:RT.rabka?[.25,.18,.12]:FOREST.dirt}):BIOMES[biome];makeTrack();
  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,RT?18:35,B.far);world=scene;
  scene.add(new THREE.HemisphereLight(RT?0xe4f0ea:0xcfe0ff,biome?0x8a4a28:RT?0x38472a:0x4a5530,B.hemi||1.05));
@@ -170,7 +172,7 @@ function buildWorld(){
   const here=T.obs.filter(o=>o.s>=s0&&o.s<s0+C);
   const xy=(o,dy)=>[cx(o.s)+o.d,ground(o.s,o.d,1)+dy,-o.s];
   if(RT){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]);
-   inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
+   FA.beechM.color.setHex(RT.rabka?0xf0b060:0xe3ead8);inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
   else inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
@@ -211,12 +213,33 @@ function buildWorld(){
   waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;
   const wm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:waterTex,roughness:.15,metalness:.25,transparent:true,opacity:.85,side:THREE.DoubleSide}));wm.renderOrder=2;scene.add(wm)}
  if(RT){/* wiata + stosy kłód */
+  if(RT.rabka){/* Rabka Trails: bramki, tablice, powalone pnie */
+   const pm=mat(0xb08c5a),bk=mat(0x5a4330),sc=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})};
+   const post=(x,s,d,h,r=.11)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,8),pm);m.position.set(x,ground(s,d)+h/2-.1,-s);scene.add(m);return m};
+   const gateSpan=(s,txt,sub)=>{const w=HW+.9,x0=cx(s),a=ground(s,-w)+3.1,b=ground(s,w)+3.1,y=Math.max(a,b);
+    post(x0-w,s,-w,y-ground(s,-w)+.1,.14);post(x0+w,s,w,y-ground(s,w)+.1,.14);
+    const bm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2*w+.6,8),pm);bm.rotation.z=Math.PI/2;bm.position.set(x0,y,-s);scene.add(bm);
+    const bd=new THREE.Mesh(new THREE.PlaneGeometry(2*w-.4,.9),sc((g,W,H)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,W,H);g.fillStyle='#c8201e';g.fillRect(0,H-34,W,34);g.fillStyle='#1c1c1c';g.font='bold 74px sans-serif';g.textAlign='center';g.fillText(txt,W/2,84);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.fillText(sub,W/2,H-9)},512,150));
+    bd.position.set(x0,y-.62,-s+.02);scene.add(bd)};
+   gateSpan(10,RT.short.toUpperCase(),'RABKA TRAILS · START');gateSpan(LEN-4,'META',RT.short.toUpperCase());
+   const warn=sc((g,W,H)=>{g.fillStyle='#f2b807';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('Uwaga!',W/2,28);g.fillStyle='#d3201f';g.beginPath();g.arc(W/2,H*.62,W*.3,0,7);g.fill();g.fillStyle='#fff';g.fillRect(W*.28,H*.57,W*.44,H*.1)},128,160);
+   const trailCol=RT.short==='Mącicielka'?'#2a6fd6':RT.short==='Zazdrośnica'?'#d3201f':'#2f9e44';
+   for(let k=1;k<=3;k++){const s=Math.round(LEN*k/4),d=-(HW+1.1)*dm(s),x=cx(s)+d,h=1.5;post(x,s,d,h);
+    const bd=new THREE.Mesh(new THREE.PlaneGeometry(.62,.8),sc((g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=trailCol;g.fillRect(0,0,W,22);g.fillStyle='#111';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('NR '+(['Mącicielka','Zazdrośnica','Włóczykij'].indexOf(RT.short)+1)+': '+RT.short.toUpperCase(),W/2,48);g.font='bold 120px sans-serif';g.fillText(k,W/2,170);g.font='bold 26px sans-serif';g.fillText('SEKCJA',W/2,205);g.fillStyle='#d3201f';g.fillRect(0,H-26,W,26)},200,260));
+    bd.position.set(x,ground(s,d)+1.2,-s+.14);scene.add(bd)}
+   for(const [k,sd] of [[.33,1],[.66,-1]]){const s=Math.round(LEN*k),d=sd*(HW+1.4)*dm(s),x=cx(s)+d,g0=ground(s,d);
+    post(x,s,d,1.7,.1);post(x+sd*2.6,s,d+sd*2.6,1.7,.1);
+    const bm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.7,8),pm);bm.rotation.z=Math.PI/2;bm.position.set(x+sd*1.3,g0+1.35,-s);scene.add(bm);
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(.34,.42),warn);sg.position.set(x,g0+1.05,-s+.14);scene.add(sg)}
+   const fr=rng(seed*5+3),tg=new THREE.CylinderGeometry(.24,.28,1,8);
+   for(let s=25;s<LEN-15;s+=22+fr()*30){const sd=fr()<.5?-1:1,d=sd*(HW+1.0+fr()*3.2)*dm(s),len=3.5+fr()*4,rr=.9+fr()*.5,m=new THREE.Mesh(tg,bk);m.scale.set(rr,len,rr);m.rotation.z=Math.PI/2;m.rotation.y=(fr()-.5)*1.1;m.position.set(cx(s)+d,ground(s,d)+.2*rr,-s);scene.add(m)}
+  }
   const wood=mat(0x7a5632),dark=mat(0x3d3a38),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
   for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}
   for(const sg of[-1,1]){const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,3.2),dark);rf.position.set(sg*1.15,3.05,0);rf.rotation.z=-sg*.62;g.add(rf)}
   const tb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.7),wood);tb.position.set(0,.8,0);g.add(tb);
   const bn=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.35),wood);bn.position.set(0,.45,-.75);g.add(bn);
-  g.position.set(sx,sy,-4);g.rotation.y=-Math.PI/2;scene.add(g);
+  g.position.set(sx,sy,-4);g.rotation.y=-Math.PI/2;if(!RT.rabka)scene.add(g);
   const lr=rng(seed*3+11),cyl=new THREE.CylinderGeometry(.16,.16,2.6,8),lm=mat(0x8a6a44);
   const piles=[];for(let s=60;s<LEN-40;s+=130+lr()*120)piles.push([s,lr()<.5?-1:1]);piles.push([MENU_S+6,-1],[MENU_S+20,-1],[MENU_S-16,-1]);
   for(const [s,sd] of piles){const d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
@@ -773,8 +796,8 @@ function end(won){
 function rebuild(){$('seed').textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}
 $('go').onclick=start;
 const markSel=()=>{document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',!RT&&+o.dataset.b===biome));document.querySelectorAll('[data-m]').forEach(o=>o.setAttribute('aria-pressed',!!RT&&MAPS[+o.dataset.m].name===RT.short));
- $('intro').textContent=RT?`Prawdziwy teren: Las Chełmiecki koło Nowego Sącza, trasa ${RT.short} (${Math.round(RT.length)} m, spadek ${Math.round(RT.base(0)-RT.base(RT.length))} m). Masz trzy życia.`:'Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.'};
-MAPS.forEach((m,i)=>{const b=document.createElement('button');b.dataset.m=i;b.textContent=m.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{b.textContent=m.name+' …';loadMap(m.id).then(r=>{RT=r;biome=0;b.textContent=m.name;rebuild();markSel()}).catch(()=>{b.textContent=m.name+' (błąd wczytania)'})};$('maps').appendChild(b)});
+ $('intro').textContent=RT?`Prawdziwy teren: ${RT.rabka?'góra Krzywoń, Rabka Trails w Rabce-Zdroju':'Las Chełmiecki koło Nowego Sącza'}, trasa ${RT.short} (${Math.round(RT.length)} m, spadek ${Math.round(RT.base(0)-RT.base(RT.length))} m). Masz trzy życia.`:'Każda góra jest nowa. Masz trzy życia na 1,5 km w dół, a każda wywrotka zostawia kontuzję.'};
+MAPS.forEach((m,i)=>{const b=document.createElement('button');b.dataset.m=i;b.textContent=m.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{b.textContent=m.name+' …';loadMap(m.id).then(r=>{RT=r;biome=0;b.textContent=m.name;rebuild();markSel()}).catch(()=>{b.textContent=m.name+' (błąd wczytania)'})};$(m.rabka?'maps2':'maps').appendChild(b)});
 $('reroll').onclick=()=>{RT=null;seed=1+Math.floor(Math.random()*9000);rebuild();markSel()};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{RT=null;biome=+b.dataset.b;rebuild();markSel()};
 rebuild();

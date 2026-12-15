@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.21.0
+- Nowa góra: Krzywoń w Rabce-Zdroju, Rabka Trails: trasy Mącicielka, Zazdrośnica i Włóczykij (podjazdowa, odwrócona na zjazd). Własna sekcja w menu.
+- Trasy z GPX (Zazdrośnica bez wysokości w GPX, wysokości z DEM: `tools/gpx_fill_ele.py`), ziemia/glina, wąskie ścieżki.
+- Wzorowane na zdjęciach: drewniane bramki start/meta z tablicami, tablice sekcji, bramki z żółtymi znakami ostrzegawczymi, powalone pnie przy trasie, ziemne hopki, więcej brzóz/buków w jesiennych kolorach.
+
 ## 0.20.11
 - Wolnobieg gra cały czas, gdy nie pedałujesz, i tylko zwalnia z prędkością; cichnie dopiero tuż przy zatrzymaniu (wcześniej wyłączał się poniżej 3 m/s).
 
