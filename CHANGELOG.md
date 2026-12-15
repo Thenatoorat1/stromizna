@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.34.1
+- Multiplayer: w trybie obserwatora (po utracie żyć lub po mecie) jest przycisk „☰ Wyjdź” (oraz Esc) z potwierdzeniem drugim kliknięciem; wychodzi do menu głównego i opuszcza pokój.
+
 ## 0.34.0
 - Losowa góra Kanion: zamiast zwierząt spadają skały. Przy trasie stoją znaki „UWAGA! Spadające skały”, przed zdarzeniem mruga trójkąt ostrzegawczy z komunikatem i słychać dźwięk osuwiska (`assets/audio/rockfall.mp3`, Magnific). Po chwili z zboczy spada i toczy się 3-5 głazów na trasę; trafienie = wywrotka i utrata życia, uderzenia wzbijają pył. Ptaków w kanionie nie ma. Skały są deterministyczne w multiplayerze (ten sam los z ziarna znaku), a w lesie nic się nie zmienia.
 - Multiplayer: opis pod tabelą wyników zależy od trybu („plus 10 s za życie” tylko w trybie z życiami; bez żyć „czas zjazdu, bez kar”). W trybie bez żyć kary czasowej nie było w obliczeniach, ale opis ją sugerował.
