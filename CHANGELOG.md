@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.27.2
+- Poprawka kolejki wysyłki Hiscore: trik dopisany tuż po wyniku nie ginie.
+
 ## 0.27.1
 - Podłączona osobna baza Firebase Stromizny: lista globalna wyników tras i trików działa (zapis po mecie, odczyt z cache 60 s, kolejka offline).
 

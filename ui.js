@@ -45,8 +45,8 @@ const UI=(()=>{
  const getQ=()=>{try{const q=JSON.parse(localStorage.getItem(HSQ)||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}};
  const setQ=q=>{try{localStorage.setItem(HSQ,JSON.stringify(q.slice(-30)))}catch(e){}};
  let flushing=false;
- function flushQ(){if(!ON)return;const q=getQ();if(!q.length||flushing)return;flushing=true;
-  (function nx(){const r=q[0];if(!r){flushing=false;setQ([]);hsCache={};return}fbSend(r).then(()=>{q.shift();nx()}).catch(()=>{flushing=false;setQ(q)})})()}
+ function flushQ(){if(!ON||flushing)return;if(!getQ().length)return;flushing=true;
+  (function nx(){const q=getQ(),r=q[0];if(!r){flushing=false;hsCache={};return}fbSend(r).then(()=>{const c=getQ();c.shift();setQ(c);nx()}).catch(()=>{flushing=false})})()}
  function submit(r){if(!ON)return;const q=getQ();q.push(r);setQ(q);flushQ()}
  const submitTrick=r=>submit(Object.assign({q:'t'},r));
  const gv=(f,k)=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';
