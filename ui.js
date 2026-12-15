@@ -55,6 +55,10 @@ const UI=(()=>{
  window.charStep=charStep;
  function renderChar(){$('pname').value=SV.name;swatches($('swR'),'hr',50);swatches($('swF'),'hf',0);
   $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
+  const GR=[['Koła i hamulce',['tires','brakes']],['Zawieszenie',['fork','shock']],['Rama i napęd',['frame','gear']]];
+  $('parts').querySelectorAll('.pc').forEach(c=>{c.dataset.g=GR.findIndex(g=>g[1].includes(c.dataset.c))});
+  const tab=n=>{[...$('ptabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));$('parts').querySelectorAll('.pc').forEach(c=>c.classList.toggle('hid',+c.dataset.g!==n))};
+  $('ptabs').innerHTML='';GR.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>tab(i);$('ptabs').appendChild(b)});tab(0);
   $('parts').querySelectorAll('.pc').forEach(c=>poleOn(c,SV.bike[c.dataset.c]));
   $('parts').querySelectorAll('input').forEach(i=>i.oninput=()=>{SV.bike[i.dataset.k]=+i.value;const c=i.closest('.pc');c.querySelector('[data-v]').textContent=i.value;poleOn(c,+i.value);save();renderStats()});renderStats();charStep(0)}
  $('pname').oninput=()=>{SV.name=$('pname').value.slice(0,14);save()};

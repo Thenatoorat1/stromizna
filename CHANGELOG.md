@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.25.1
+- Kreator, krok 3 (Ustaw rower): na dużym ekranie blok „Wynik” leży na górze na całą szerokość (6 kolumn), a karty części na dole w jednym rzędzie, więc rowerzysta zostaje widoczny pośrodku. Na telefonie „Wynik” jest przyklejony na górze i odświeża się na żywo, a części są w zakładkach: Koła i hamulce, Zawieszenie, Rama i napęd.
+
 ## 0.25.0
 - Znaki ostrzegawcze A-18b (trójkąt żółto-czerwony z sylwetką sarny, zająca lub niedźwiedzia) na drewnianych słupkach przy trasie, rysowane w canvas. Zwierzę pojawia się dopiero za znakiem, więc jest ostrzeżenie z wyprzedzeniem; ptaki bez znaku.
 - Wszystkie trasy (Stary Singiel, Paścia, Rabka Trails, mapy losowe Las/Kanion) mają drewnianą bramę startu i mety z tablicą: nazwa trasy oraz nazwa góry. Stare pomarańczowe banery usunięte.

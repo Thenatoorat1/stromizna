@@ -75,6 +75,35 @@ p{font-size:19px;margin:6px 0 14px;line-height:1.3}
 .poles{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;line-height:1.3}.poles div{padding:6px 8px;border-left:3px solid rgba(255,255,255,.2);opacity:.6}.poles div b{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase}.poles div.on{opacity:1;border-color:var(--ok);background:rgba(200,240,74,.1)}
 .st2{margin-bottom:8px}.st2 .sn{display:flex;justify-content:space-between;font-size:17px;font-weight:700}.st2 .sd{font-size:13px;opacity:.7;margin-bottom:3px}.st2 i{display:block;height:9px;background:rgba(255,255,255,.18)}.st2 i b{display:block;height:100%;background:var(--ok)}
 @media (max-width:520px){.sw button{width:40px;height:40px}.sw{gap:7px}.poles{grid-template-columns:1fr}.pc .ph{font-size:20px}}
+#ptabs{display:none}
+.pc[data-g]{}
+.statw{margin-bottom:10px}
+@media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10){
+ #ptabs{display:flex;gap:6px;margin-bottom:8px}#ptabs button{flex:1;font-size:15px;padding:9px 4px;touch-action:manipulation}#ptabs button.on{background:var(--hot);border-color:var(--hot);color:#160800}
+ .pc.hid{display:none}
+ .statw{position:sticky;top:0;z-index:5;background:rgba(10,15,10,.93);margin:0 -8px 8px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.2)}
+ .statw .lbl{margin:0 0 4px;font-size:11px}
+ #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
+ #stats .st2{margin:0}#stats .st2 .sn{font-size:13px}#stats .st2 .sd{display:none}#stats .st2 i{height:6px}
+ .pc .ph{font-size:19px}.poles{font-size:12.5px;grid-template-columns:1fr 1fr!important;gap:5px}.poles div{padding:4px 6px}
+ #char.tall .box{min-height:100%;display:flex;flex-direction:column;margin:0}#char.tall #cs2{flex:1;display:flex;flex-direction:column}
+ #char.tall #cs2 .cdesc,#char.tall #cTitle,#char.tall .pc .pw{display:none}
+ #char.tall #parts{margin-top:auto}#char.tall #ptabs{margin-top:8px}#char.tall .pc{margin-bottom:8px;padding:8px 10px}
+ #char.tall{background:linear-gradient(180deg,rgba(10,15,10,.92),rgba(10,15,10,.4) 22%,transparent 34%,transparent 52%,rgba(10,15,10,.9) 72%)}
+}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10){
+ #char.tall{overflow:hidden;background:linear-gradient(180deg,rgba(10,15,10,.9),rgba(10,15,10,.5) 24%,transparent 38%,transparent 60%,rgba(10,15,10,.55) 70%,rgba(10,15,10,.92) 82%)}
+ #char.tall .box{max-width:none;height:100%;display:flex;flex-direction:column;margin:0}
+ #char.tall #cs2{flex:1;display:flex;flex-direction:column;min-height:0}
+ #char.tall #cs2 .cdesc{display:none}
+ #char.tall #stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 18px}
+ #char.tall #stats .st2{margin:0}
+ #char.tall #parts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:auto;margin-bottom:8px}
+ #char.tall .pc{margin:0;padding:8px 10px}#char.tall .pc .ph{font-size:19px}#char.tall .pc .pw{font-size:12px}
+ #char.tall .poles{font-size:12px;gap:5px}#char.tall .poles div{padding:4px 6px}#char.tall .poles div b{font-size:11px}
+ #char.tall .row{margin-bottom:0}
+}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10) and (max-height:880px){#char.tall .pc .pw,#char.tall .poles div{font-size:11px}#char.tall .pc .pw{display:none}}
 .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:4px 0 6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 button{font:700 20px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.3);padding:9px 16px;cursor:pointer}
@@ -120,7 +149,7 @@ button:focus-visible{outline:3px solid var(--ok)}
   <div class="lbl">Strój rowerzysty</div><div class="row sw" id="swR"></div>
   <div class="lbl">Rama roweru</div><div class="row sw" id="swF"></div></div>
  <div class="cstep" id="cs2" hidden><p class="cdesc">Ustaw części roweru suwakami. Każda zmiana ma plusy i minusy, więc nie da się mieć wszystkiego naraz. Opisy pod suwakiem pokazują, co się dzieje po obu stronach.</p>
-  <div id="parts"></div><div class="lbl">Wynik: jak jeździ Twój rower</div><div id="stats"></div></div>
+  <div class="statw"><div class="lbl">Wynik: jak jeździ Twój rower</div><div id="stats"></div></div><div id="ptabs"></div><div id="parts"></div></div>
  <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej</button></div>
 </div></div>
 <div id="scores" class="layer scr" hidden><div class="box wide"><h2>Hiscore</h2><div id="hs"></div><div class="row"><button id="hBack">Wstecz</button></div></div></div>
@@ -157,6 +186,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.25.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.25.1";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
