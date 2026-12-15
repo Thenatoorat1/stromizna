@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.30.0
+- Multiplayer: opcje pokoju ustawiane przez hosta w lobby i widoczne dla wszystkich: „Z życiami” (3 życia, po utracie wszystkich odpadasz) albo „Bez żyć” (wywrotka tylko kosztuje czas i cofa na trasę, bez eliminacji, bez kary 10 s).
+- Gracz, który stracił życia, przełącza się na kamerę obserwatora na żyjącego przeciwnika; strzałki lewo/prawo (A/D) albo przyciski ◀ ▶ z nazwą zmieniają obserwowanego. Gdy nikt już nie jedzie, wszyscy widzą tabelę wyników (odpadnięci na końcu, w kolejności odpadnięcia).
+- Kopniak dodatkowo spowalnia trafionego (lekki, krótki spadek prędkości, bez zatrzymania).
+
 ## 0.29.1
 - Multiplayer: biblioteka sieciowa Trystero przypięta do wersji 0.22.0 (nowsze wersje zmieniły API i nie zadziałałyby).
 
