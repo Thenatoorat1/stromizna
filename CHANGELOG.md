@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.34.3
+- Ekran Credits: zostały tylko „Pomysł i projekt: Puppet Master” i „Kod: Klaudiusz” (oraz numer wersji).
+
 ## 0.34.2
 - Mącicielka 2 przebakowana pod jezdność (stara Mącicielka bez zmian). Surowe punkty GPX dawały skoki kierunku do 41° na metr i skoki nachylenia, przez co autopilot zjeżdżał w las, a „bankowanie” zakrętów na krawędziach trasy zamieniało się w ścianę 1,5 m (stąd „wybijanie w kosmos”). Teraz lekkie wygładzenie: punkty σ 2 m, kierunek σ 4 m, limit kąta względem osi miękko ±66° (było twarde 83°), wysokości mediana 21 plus σ 5 m, bez wygładzania spadku. Długość w grze 1420 m, spadek 125 m. `tools/bake_map.py` ma parametry `--sxy --sth --phi --sz --scx`.
 
