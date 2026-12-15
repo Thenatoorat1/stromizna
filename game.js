@@ -212,7 +212,7 @@ function buildWorld(){
   g.fillStyle='#111';g.beginPath();g.moveTo(112,70);g.quadraticCurveTo(128,60,144,70);g.lineTo(138,150);g.quadraticCurveTo(128,158,118,150);g.closePath();g.fill();g.beginPath();g.arc(128,178,11,0,7);g.fill();
   g.fillStyle='#ffc20e';g.fillRect(14,230,W-28,58);g.strokeStyle='#111';g.lineWidth=5;g.strokeRect(14,230,W-28,58);g.fillStyle='#111';g.textAlign='center';g.font='bold 26px sans-serif';g.fillText('UWAGA!',W/2,258);g.font='bold 20px sans-serif';g.fillText('Zwierzyna',W/2,282)});
  const fr0=rng(seed*7+5);T.fsigns=[];
- for(let s=130+fr0()*60;s<LEN-110;s+=230+fr0()*130){const type=fr0()<.15?'bear':fr0()<.55?'deer':'hare',sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
+ for(let s=130+fr0()*60;s<LEN-110;s+=140+fr0()*90){const type=fr0()<.15?'bear':fr0()<.55?'deer':'hare',sd=fr0()<.5?-1:1,d=sd*(HW+1.3)*dm(s),y0=ground(s,d);
   gPost(s,d,2.4,.07);const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.29),animSign());sg.material.transparent=true;sg.material.alphaTest=.5;sg.material.side=THREE.DoubleSide;sg.position.set(cx(s)+d,y0+2.05,-s+.08);scene.add(sg);T.fsigns.push({s,type,used:false})}
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
@@ -300,7 +300,8 @@ function buildMini(){
 function drawMini(){
  if(!mm||!P)return;const{off,W,H,dpr,mx,my}=mm;mg.setTransform(1,0,0,1,0,0);mg.clearRect(0,0,mini.width,mini.height);mg.drawImage(off,0,0);mg.scale(dpr,dpr);
  const s=clamp(P.s,0,LEN),x=mx(cx(s)+P.d),y=my(s),h=P.psi;
- mg.save();mg.translate(x,y);mg.rotate(h);mg.fillStyle='#ff5a1f';mg.strokeStyle='#fff';mg.lineWidth=1.5;mg.beginPath();mg.moveTo(0,-7);mg.lineTo(5,5);mg.lineTo(0,2);mg.lineTo(-5,5);mg.closePath();mg.fill();mg.stroke();mg.restore()}
+ mg.save();mg.translate(x,y);mg.rotate(h);mg.fillStyle='#ff5a1f';mg.strokeStyle='#fff';mg.lineWidth=1.5;mg.beginPath();mg.moveTo(0,-7);mg.lineTo(5,5);mg.lineTo(0,2);mg.lineTo(-5,5);mg.closePath();mg.fill();mg.stroke();mg.restore();
+ if(typeof MPmini!=='undefined')MPmini(q=>{const Q=q.Q,gx=mx(cx(clamp(Q.s,0,LEN))+Q.d),gy=my(clamp(Q.s,0,LEN));mg.fillStyle=q.col;mg.strokeStyle='#fff';mg.lineWidth=1.5;mg.beginPath();mg.arc(gx,gy,6,0,7);mg.fill();mg.stroke();mg.fillStyle='#111';mg.font='700 8px sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(q.ini,gx,gy+.5)})}
 
 /* ---------- kask full-face ---------- */
 function helmetTex(){return canvasTex(1024,(g,n)=>{
@@ -585,7 +586,7 @@ function thud(v,f){if(!au)return;const s=au.c.createBufferSource(),fl=au.c.creat
 
 /* ---------- sterowanie ---------- */
 const keys={},touch={x:0,y:0,j:false,q:false,e:false,b:false};
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyT')backOnTrack();if(e.code==='KeyN'){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu')start();if((e.code==='KeyM'||e.code==='Escape')&&mode==='play')UI.pause()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyT')backOnTrack();if(e.code==='KeyN'){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu'&&!(typeof MP!=='undefined'&&(MP.on||MP.room)))start();if((e.code==='KeyM'||e.code==='Escape')&&mode==='play')UI.pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function input(){

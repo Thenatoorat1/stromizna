@@ -2,6 +2,14 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.31.0
+- Multiplayer: gracz, który dojechał na metę, też dostaje kamerę obserwatora (◀ ▶ lub A/D zmieniają obserwowanego), aż wszyscy skończą, wtedy tabela wyników.
+- Klawisz R (restart) jest wyłączony w multiplayerze.
+- Minimapa pokazuje pozycje innych graczy (kropki w kolorze stroju z inicjałem).
+- Nazwy graczy nad rowerami: mniejsza czcionka i półprzezroczyste.
+- Zwierzęta: więcej znaków, zwierzę pojawia się 22-50 m za znakiem (wcześniej 40-90), prawie zawsze wbiega na trasę, sprite większy o 25%, częstsze spawnowanie także w solo. Losy nadal takie same u wszystkich graczy.
+- Łączenie: sygnalizacja równolegle przez trzy sieci (torrent, MQTT, Nostr) z odrzucaniem duplikatów, dodatkowe serwery STUN/TURN, cykliczne ponawianie zgłoszenia gościa, licznik oczekiwania do 45 s, komunikat błędu i przycisk „Spróbuj ponownie”, w lobby widać liczbę działających serwerów sygnałowych.
+
 ## 0.30.0
 - Multiplayer: opcje pokoju ustawiane przez hosta w lobby i widoczne dla wszystkich: „Z życiami” (3 życia, po utracie wszystkich odpadasz) albo „Bez żyć” (wywrotka tylko kosztuje czas i cofa na trasę, bez eliminacji, bez kary 10 s).
 - Gracz, który stracił życia, przełącza się na kamerę obserwatora na żyjącego przeciwnika; strzałki lewo/prawo (A/D) albo przyciski ◀ ▶ z nazwą zmieniają obserwowanego. Gdy nikt już nie jedzie, wszyscy widzą tabelę wyników (odpadnięci na końcu, w kolejności odpadnięcia).
