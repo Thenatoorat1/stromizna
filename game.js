@@ -814,7 +814,7 @@ let curArea=null;
 function menuArea(a){curArea=a;const t=$('tlist'),ms=$('mtns');ms.hidden=!!a;t.hidden=!a;$('goRow').hidden=!a;t.innerHTML='';
  if(!a){$('mTitle').textContent='Wybierz górę';$('intro').textContent='Wybierz górę, a potem trasę. Masz trzy życia, a każda wywrotka zostawia kontuzję.';return}
  const A=AREAS.find(x=>x.id===a);$('mTitle').textContent=A.name;routeBtns[a].forEach(b=>t.appendChild(b));markSel()}
-function menuBack(){if(curArea)menuArea(null);else UI.go('char')}
+function menuBack(){if(curArea)menuArea(null);else{UI.go('char');charStep(2)}}
 {const ms=$('mtns');AREAS.forEach(A=>{const n=routeBtns[A.id].length,b=mk('mtn',`<span><b>${A.name}</b><small>${A.sub}</small></span><span class="n">${A.id==='rand'?'3 opcje':n===1?'1 trasa':n+' trasy'} ›</span>`);b.onclick=()=>{menuArea(A.id);if((RT?RT.area:'rand')!==A.id)routeBtns[A.id][0].click()};ms.appendChild(b)})}
 rebuild();
 loadMap('pascia-gora-access').then(r=>{RT=r;biome=0;rebuild();markSel()}).catch(()=>{});

@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.22.1
+- Kreator postaci i roweru w trzech krokach: 1 Zawodnik (nazwa), 2 Kolory (strój i rama), 3 Rower (części), ze wskaźnikiem kroku i przyciskami Wstecz / Dalej.
+- Części roweru jako karty z większymi opisami: co robi dana część i co zmienia się po lewej (np. miękkie) i prawej (np. twarde) stronie suwaka, aktywna strona podświetlona. Wyniki roweru z opisami, co oznacza każdy.
+- Na telefonie w pionie kroki 1 i 2 stoją na dole ekranu, żeby było widać rowerzystę.
+
 ## 0.22.0
 - Menu tras przebudowane: najpierw wybór góry (Losowe góry, Las Chełmiec-Rdziostów, Rabka-Zdrój Krzywoń), potem lista tras z długością, spadkiem i poziomem trudności (łatwa, średnia, trudna, oceniona ze spadku i liczby zakrętów).
 - HUD: większe życia i punkty (osobno mniejsze wersje na telefonie).

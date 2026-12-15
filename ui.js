@@ -24,8 +24,8 @@ const UI=(()=>{
  $('hBack').onclick=$('crBack').onclick=()=>go('title');
  $('sBack').onclick=()=>go(ret);
  $('rBack').onclick=()=>menuBack();
- $('cBack').onclick=()=>go('title');
- $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();BK=BS();menuArea(null);go('menu')};
+ $('cBack').onclick=()=>{if(cst>0)charStep(cst-1);else go('title')};
+ $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();if(cst<2){charStep(cst+1);return}BK=BS();menuArea(null);go('menu')};
  /* hiscore */
  const clk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -37,15 +37,26 @@ const UI=(()=>{
  $('sMute').onclick=()=>{SV.muted=!SV.muted;save();applyAudio();renderSet()};
  $('sQ').onclick=()=>{SV.q=SV.q==='low'?'high':'low';save();quality();renderSet()};
  /* kreator postaci */
- const PARTS=[['tires','Opony','miękkie, przyczepne ↔ twarde, szybkie'],['brakes','Hamulce','słabe ↔ mocne'],['fork','Widelec','miękki ↔ twardy'],['shock','Amortyzator','miękki ↔ twardy'],['frame','Rama','lekka ↔ stabilna'],['gear','Przełożenie','krótkie (przyspieszenie) ↔ długie (prędkość)']];
- const STATS=[['Przyspieszenie',()=>BK.acc,.7,1.3],['Prędkość maks.',()=>BK.vmax,27,33],['Przyczepność',()=>BK.grip,.85,1.15],['Hamowanie',()=>BK.brk,.7,1.3],['Amortyzacja',()=>1/BK.cush,.8,1.25],['Toczenie',()=>1/BK.roll,.8,1.25]];
+ const PARTS=[
+  ['tires','Opony','Decydują o przyczepności w zakrętach i o tym, jak łatwo rower się toczy.',['Miękkie','Dużo przyczepności w zakrętach, ale toczą się wolniej i szybciej tracą prędkość.'],['Twarde','Szybciej się toczą i lepiej trzymają prędkość, ale słabiej trzymają się ziemi w zakrętach.']],
+  ['brakes','Hamulce','Siła hamowania na Ctrl lub przycisku „Hamuj”.',['Słabe','Dłuższa droga hamowania, trudniej zatrzymać się przed zakrętem.'],['Mocne','Krótka droga hamowania, możesz hamować później przed zakrętem.']],
+  ['fork','Widelec','Przednie zawieszenie. Razem z amortyzatorem decyduje, jak rower przyjmuje nierówności i lądowania.',['Miękki','Lepiej tłumi nierówności i lądowania, ale rower jest trochę mniej żwawy i ma nieco mniej przyczepności.'],['Twardy','Żwawszy, z lepszą przyczepnością i przyspieszeniem, ale gorzej tłumi nierówności i lądowania.']],
+  ['shock','Amortyzator','Tylne zawieszenie. Działa razem z widelcem, razem ustalają komfort i żwawość roweru.',['Miękki','Lepiej tłumi nierówności i lądowania, ale rower jest trochę mniej żwawy.'],['Twardy','Żwawszy i szybciej przyspiesza, ale gorzej tłumi nierówności i lądowania.']],
+  ['frame','Rama','Waga i sztywność ramy roweru.',['Lekka','Szybciej przyspiesza, łatwiej ruszać po hamowaniu, ale ma nieco mniej przyczepności.'],['Stabilna','Lepiej trzyma tor i przyczepność, ale przyspiesza trochę wolniej.']],
+  ['gear','Przełożenie','Jak „długo” działa napęd: czy bardziej liczy się start, czy prędkość na prostej.',['Krótkie','Szybkie przyspieszenie po zakrętach, ale niższa prędkość maksymalna.'],['Długie','Wyższa prędkość maksymalna na prostej, ale wolniejsze rozpędzanie.']]];
+ const STATS=[['Przyspieszenie','Jak szybko nabierasz prędkość',()=>BK.acc,.7,1.3],['Prędkość maks.','Jak szybko możesz jechać po prostej',()=>BK.vmax,27,33],['Przyczepność','Jak pewnie jedziesz w zakrętach',()=>BK.grip,.85,1.15],['Hamowanie','Jak szybko się zatrzymasz',()=>BK.brk,.7,1.3],['Amortyzacja','Jak miękko lądujesz i jedziesz po nierównościach',()=>1/BK.cush,.8,1.25],['Toczenie','Jak długo trzymasz prędkość bez pedałowania',()=>1/BK.roll,.8,1.25]];
  const HUES=[0,45,90,135,180,225,270,315];
  const hueCss=(h,r)=>r?`hsl(${(r+h)%360} 85% 52%)`:`hsl(${h} 85% 52%)`;
  function swatches(el,key,base){el.innerHTML='';const U=key==='hr'?HUEU.r:HUEU.f;HUES.forEach(h=>{const b=document.createElement('button');b.style.background=hueCss(h,base);b.title=h?`Odcień ${h}°`:'Oryginał';b.setAttribute('aria-pressed',SV[key]===h);b.onclick=()=>{SV[key]=h;U.value=h*Math.PI/180;save();swatches(el,key,base)};el.appendChild(b)})}
- function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,f,a,b])=>`<div class="st"><span>${n}</span><i><b style="width:${Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)))}%"></b></i></div>`).join('')}
+ function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,d,f,a,b])=>{const v=Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)));return `<div class="st2"><div class="sn"><span>${n}</span><span>${v}</span></div><div class="sd">${d}</div><i><b style="width:${v}%"></b></i></div>`}).join('')}
+ const poleOn=(el,v)=>{const [l,r]=el.querySelectorAll('.poles div');l.classList.toggle('on',v<46);r.classList.toggle('on',v>54)};
+ let cst=0;const TT=['Kim jesteś?','Wybierz kolory','Ustaw rower'];
+ function charStep(n){cst=Math.max(0,Math.min(2,n));for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':'Dalej: wybierz trasę';$('cBack').textContent=cst?'Wstecz':'Menu główne';const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
+ window.charStep=charStep;
  function renderChar(){$('pname').value=SV.name;swatches($('swR'),'hr',50);swatches($('swF'),'hf',0);
-  $('parts').innerHTML=PARTS.map(([k,n,h])=>`<div class="prow"><span>${n}<small>${h}</small></span><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><span data-v="${k}">${SV.bike[k]}</span></div>`).join('');
-  $('parts').querySelectorAll('input').forEach(i=>i.oninput=()=>{SV.bike[i.dataset.k]=+i.value;$('parts').querySelector(`[data-v=${i.dataset.k}]`).textContent=i.value;save();renderStats()});renderStats()}
+  $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
+  $('parts').querySelectorAll('.pc').forEach(c=>poleOn(c,SV.bike[c.dataset.c]));
+  $('parts').querySelectorAll('input').forEach(i=>i.oninput=()=>{SV.bike[i.dataset.k]=+i.value;const c=i.closest('.pc');c.querySelector('[data-v]').textContent=i.value;poleOn(c,+i.value);save();renderStats()});renderStats();charStep(0)}
  $('pname').oninput=()=>{SV.name=$('pname').value.slice(0,14);save()};
  /* start */
  applyAudio();quality();
