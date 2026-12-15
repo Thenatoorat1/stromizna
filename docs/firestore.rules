@@ -1,6 +1,6 @@
 rules_version = '2';
 // Reguły Firestore dla Stromizny (osobny projekt Firebase). Wklej cały plik w Firestore Database -> Reguły -> Opublikuj.
-// Domyślnie wszystko jest zabronione, poniżej tylko to, co gra potrzebuje: dodawanie i odczyt wyników tras oraz trików.
+// Domyślnie wszystko jest zabronione, poniżej tylko to, co gra potrzebuje: dodawanie i odczyt wyników tras oraz trików oraz krótkotrwałe wpisy otwartych pokoi multiplayera.
 // Nowa trasa w grze = dopisz jej kolekcję "stromizna_<id z myślnikami zamienionymi na _>" do listy w funkcji runColl().
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -41,6 +41,25 @@ service cloud.firestore {
         && request.resource.data.pts is int && request.resource.data.pts >= 1 && request.resource.data.pts <= 20000
         && okTime(request.resource.data);
     }
-    // update i delete nigdzie nie mają reguły, więc są zabronione
+
+    // lista otwartych pokoi multiplayera (krótkotrwałe dokumenty; hasła NIGDY nie trafiają do bazy, tylko flaga locked)
+    function okRoom(d, id) {
+      return d.keys().hasOnly(['code','hostName','map','players','max','locked','started','ts'])
+        && d.keys().hasAll(['code','hostName','map','players','max','locked','started','ts'])
+        && d.code is string && d.code == id && id.size() == 5
+        && d.hostName is string && d.hostName.size() >= 1 && d.hostName.size() <= 14
+        && d.map is string && d.map.size() <= 40
+        && d.players is int && d.players >= 1 && d.players <= 6
+        && d.max is int && d.max >= 2 && d.max <= 6
+        && d.locked is bool && d.started is bool
+        && d.ts is int && d.ts * 1000 < request.time.toMillis() + 120000 && d.ts * 1000 > request.time.toMillis() - 120000;
+    }
+    match /stromizna_rooms/{id} {
+      allow get;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if okRoom(request.resource.data, id);
+      allow delete;
+    }
+    // dla wyników i trików update i delete nie mają reguły, więc są zabronione
   }
 }

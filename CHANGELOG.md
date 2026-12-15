@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.32.0
+- Multiplayer: host ustawia limit graczy od 2 do 6 (domyślnie 4). Duchy o zbliżonym kolorze stroju dostają automatycznie przesunięty odcień, a kropki na minimapie mają ten sam kolor co rower. Duchy dalej niż 220 m są ukrywane (wydajność).
+- Pokój z hasłem: opcjonalne hasło przy „Utwórz pokój” (szyfruje sygnalizację Trystero, bez hasła nie da się wejść), przy „Dołącz” wpisuje się hasło pokoju z kłódką.
+- Lista otwartych pokoi na ekranie Multiplayer (host, trasa, liczba graczy/limit, kłódka), odświeżana co 5 s, klik wchodzi do pokoju; ręczne wpisanie kodu nadal działa. Lista korzysta z Firestore (kolekcja `stromizna_rooms`, heartbeat hosta co 15 s, pokoje starsze niż 45 s ukryte, usuwane po starcie wyścigu lub wyjściu hosta). Hasła nie trafiają do bazy, tylko flaga „locked”.
+- `docs/firestore.rules`: nowe reguły kolekcji `stromizna_rooms` (do wklejenia w całości w konsoli Firebase).
+
 ## 0.31.0
 - Multiplayer: gracz, który dojechał na metę, też dostaje kamerę obserwatora (◀ ▶ lub A/D zmieniają obserwowanego), aż wszyscy skończą, wtedy tabela wyników.
 - Klawisz R (restart) jest wyłączony w multiplayerze.

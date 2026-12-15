@@ -134,8 +134,9 @@ button:focus-visible{outline:3px solid var(--ok)}
 body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:none}
 .mpcode{font:800 18px var(--f);margin:6px 0}.mpcode b{font-size:44px;letter-spacing:.18em;color:var(--hot);display:block;line-height:1.1;user-select:text}
 #mpPl{margin:8px 0}.mpp{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;background:rgba(255,255,255,.08);border-radius:10px;font:700 20px var(--f)}.mpp i{display:inline-block;width:16px;height:16px;border-radius:50%;background:#e23a1c;border:2px solid #fff}.mpp em{margin-left:auto;font:600 13px var(--f);opacity:.7;font-style:normal}
-#mpLv,#mpMap{font:700 18px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:9px 10px;width:100%;box-sizing:border-box;margin:4px 0 8px}
+#mpMax,#mpLv,#mpMap{font:700 18px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:9px 10px;width:100%;box-sizing:border-box;margin:4px 0 8px}
 #mpSpec{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(10,15,10,.75);border-radius:999px;font:700 20px var(--f);white-space:nowrap}#mpSpec[hidden]{display:none}#mpSpec button{padding:6px 16px;font-size:22px}#mpSpec b{color:var(--ok)}
+#mpList{margin:4px 0 8px;max-height:30vh;overflow:auto}.mpr2{display:flex;gap:10px;width:100%;text-align:left;font-size:17px;padding:8px 12px;margin:3px 0}.mpr2 em{margin-left:auto;font-style:normal;opacity:.85;white-space:nowrap}
 #mpCode{text-transform:uppercase;letter-spacing:.2em;text-align:center}
 #mpCount{position:fixed;left:0;right:0;top:30%;text-align:center;font:italic 900 clamp(70px,16vw,170px)/1 var(--f);color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7);pointer-events:none;z-index:7}
 #mpPos{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));font:700 16px var(--f);text-shadow:0 2px 6px rgba(0,0,0,.8);pointer-events:none;z-index:5;line-height:1.5}#mpPos .me{color:var(--ok)}
@@ -177,13 +178,15 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <h2>Multiplayer</h2>
  <div id="mpA"><p class="chint" style="font-size:16px;opacity:.85">Do 3 graczy przez internet, bez konta. Jedna osoba tworzy pokój i podaje kod, reszta wpisuje kod i dołącza.</p>
   <div class="list"><button id="mpNew" class="big1">Utwórz pokój</button></div>
-  <p class="chint" style="margin-top:14px">Masz kod od znajomego?</p>
+  <div class="row" style="margin-top:12px"><input id="mpPass" type="text" maxlength="32" placeholder="Hasło (opcjonalnie)" autocomplete="off"></div><p class="chint" style="margin:0 0 6px">Hasło: przy „Utwórz pokój” ustawia je w nowym pokoju, przy „Dołącz” wpisujesz hasło pokoju z kłódką.</p>
+  <p class="chint" style="margin-top:10px">Otwarte pokoje (odświeżane co 5 s) albo wpisz kod:</p><div id="mpList"></div>
   <div class="row"><input id="mpCode" type="text" maxlength="5" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button id="mpJoin">Dołącz</button></div>
   <div class="row"><button id="mpRetry" hidden>Spróbuj ponownie</button></div>
   <p class="chint" id="mpErr" style="color:#ff8a5c"></p>
   <div class="row"><button id="mpBack">Wstecz</button></div></div>
  <div id="mpB" hidden><div class="mpcode">Kod pokoju<b id="mpCodeV"></b></div><div id="mpPl"></div>
   <label id="mpMapL"><span class="chint">Trasa</span><select id="mpMap"></select></label>
+  <label id="mpMaxL"><span class="chint">Maks. graczy</span><select id="mpMax"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
   <label id="mpLvL"><span class="chint">Życia</span><select id="mpLv"><option value="1">Z życiami (3, po utracie odpadasz)</option><option value="0">Bez żyć (wywrotka tylko kosztuje czas)</option></select></label>
   <p class="chint" id="mpSt"></p>
   <p class="chint">Podczas wyścigu: Z / X kopniak w lewo / prawo (na telefonie przyciski po lewej). Przy zderzeniu rowerzyści się odpychają.</p>
@@ -228,6 +231,6 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.31.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.32.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
