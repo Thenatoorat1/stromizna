@@ -187,7 +187,7 @@ function buildWorld(){
  const gate=(s,text,col)=>{const y=ground(s,0),x=cx(s),g=new THREE.Group();for(const d of [-HW-.3,HW+.3]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,4.4),mat(0x222222));p.position.set(d,2.2,0);p.castShadow=true;g.add(p)}
   const t=canvasTex(512,(c,n)=>{c.fillStyle=col;c.fillRect(0,0,n,n);c.fillStyle='#120a05';c.font='italic 800 250px sans-serif';c.textAlign='center';c.textBaseline='middle';c.save();c.translate(n/2,n/2);c.scale(.55,1.5);c.fillText(text,0,0);c.restore()});
   const b=new THREE.Mesh(new THREE.BoxGeometry(HW*2+.9,1,.15),new THREE.MeshBasicMaterial({map:t}));b.position.y=4.3;g.add(b);g.position.set(x,y,-s);scene.add(g)};
- gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a');
+ if(!(RT&&RT.rabka)){gate(9,'START','#ff5a1f');gate(LEN,'META','#c8f04a')}
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
  for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
@@ -216,7 +216,7 @@ function buildWorld(){
   const wm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:waterTex,roughness:.15,metalness:.25,transparent:true,opacity:.85,side:THREE.DoubleSide}));wm.renderOrder=2;scene.add(wm)}
  if(RT){/* wiata + stosy kłód */
   if(RT.rabka){/* Rabka Trails: bramki, tablice, powalone pnie */
-   const FA0=forestA||forestAssets(),pm=texMat(logTex,0xe6cfa6),bk=FA0.barkM.clone();bk.color.setHex(0x8f8578);const sc=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})};
+   const FA0=forestA||forestAssets(),pm=texMat(logTex,0xb59a74),bk=FA0.barkM.clone();bk.color.setHex(0x8f8578);const sc=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})};
    const post=(x,s,d,h,r=.11)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,8),pm);m.position.set(x,ground(s,d)+h/2-.1,-s);scene.add(m);return m};
    const gateSpan=(s,txt,sub)=>{const w=HW+.9,x0=cx(s),a=ground(s,-w)+3.1,b=ground(s,w)+3.1,y=Math.max(a,b);
     post(x0-w,s,-w,y-ground(s,-w)+.1,.14);post(x0+w,s,w,y-ground(s,w)+.1,.14);

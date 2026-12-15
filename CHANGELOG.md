@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.21.2
+- Rabka Trails: usunięta pomarańczowa bramka START i META, zostały tylko drewniane bramki z tablicą trasy.
+
 ## 0.21.1
 - Tekstury elementów map (Magnific, `assets/tex/`): deski na drewnianych hopkach i wiacie, drewno obrobione na słupach i bramkach (Rabka), kora na kłodach i powalonych pniach (kora z lasu), kamień na głazach i kamykach.
 
