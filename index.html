@@ -12,7 +12,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;margin:0;padding:0}
 body{background:var(--ink);color:var(--paper);font-family:var(--f);user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{position:fixed;inset:0;display:block}body.flip>canvas:first-child{transform:scaleX(-1)}
+canvas{position:fixed;inset:0;display:block}body.flip>canvas:first-child{transform:scaleX(-1)}body.lower>canvas:first-child{transform:translateY(17vh) scaleX(-1)}body{background:#0b110b}
 .layer{position:fixed;inset:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 #ver{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:15px;letter-spacing:.1em;opacity:.7;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
 #mini{position:fixed;left:auto;top:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));background:rgba(15,20,12,.45);border:1px solid rgba(255,255,255,.25);border-radius:10px;pointer-events:none}
@@ -93,13 +93,13 @@ p{font-size:19px;margin:6px 0 14px;line-height:1.3}
  #char.tall{background:linear-gradient(180deg,rgba(10,15,10,.92),rgba(10,15,10,.4) 22%,transparent 34%,transparent 52%,rgba(10,15,10,.9) 72%)}
 }
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10){
- #char.tall{overflow:hidden;background:linear-gradient(180deg,rgba(10,15,10,.9),rgba(10,15,10,.5) 24%,transparent 38%,transparent 60%,rgba(10,15,10,.55) 70%,rgba(10,15,10,.92) 82%)}
+ #char.tall{overflow:hidden;background:linear-gradient(180deg,rgba(10,15,10,.92),rgba(10,15,10,.7) 38%,transparent 56%,transparent 86%,rgba(10,15,10,.7))}
  #char.tall .box{max-width:none;height:100%;display:flex;flex-direction:column;margin:0}
  #char.tall #cs2{flex:1;display:flex;flex-direction:column;min-height:0}
  #char.tall #cs2 .cdesc{display:none}
  #char.tall #stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 18px}
  #char.tall #stats .st2{margin:0}
- #char.tall #parts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:auto;margin-bottom:8px}
+ #char.tall #parts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 8px}#char.tall .row{margin-top:auto}
  #char.tall .pc{margin:0;padding:8px 10px}#char.tall .pc .ph{font-size:19px}#char.tall .pc .pw{font-size:12px}
  #char.tall .poles{font-size:12px;gap:5px}#char.tall .poles div{padding:4px 6px}#char.tall .poles div b{font-size:11px}
  #char.tall .row{margin-bottom:0}
@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <div id="pause" class="layer scr" hidden><div class="box">
  <h2>Pauza</h2>
- <div class="list"><button id="pResume" class="big1">Wznów</button><button id="pSet">Ustawienia</button><button id="pRestart">Od nowa</button><button id="pMain">Menu główne</button></div>
+ <div class="list"><button id="pResume" class="big1">Wznów</button><button id="pRoute">Do wyboru trasy</button><button id="pBike">Ustawienia roweru</button><button id="pSet">Ustawienia</button><button id="pRestart">Od nowa</button><button id="pMain">Menu główne</button></div>
 </div></div>
 <div id="tut" hidden><div class="tbox"><div class="tn" id="tutN"></div><h3 id="tutT"></h3><p id="tutD"></p><div class="tbar"><i id="tutB"></i></div><div class="trow2"><button id="tutNext">Dalej</button><button id="tutSkip">Pomiń tutorial</button></div></div></div>
 <div id="topbar"><button id="bMenu" aria-label="Menu" hidden>☰</button><button id="bMute" aria-label="Dźwięk">🔊</button></div>
@@ -187,6 +187,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.25.2";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.25.3";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

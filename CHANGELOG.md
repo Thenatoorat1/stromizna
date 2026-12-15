@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.25.3
+- Kreator, krok 3 na dużym ekranie: karty części są pod paskami „Wynik” u góry, a scena z rowerzystą przesunięta w dół, żeby nic go nie zasłaniało.
+- Pauza (☰) ma nowe przyciski: „Do wyboru trasy” (wraca do wyboru góry, potem tras) i „Ustawienia roweru” (krok z częściami; „Zatwierdź i zacznij zjazd od nowa” restartuje zjazd na tej samej trasie z nowymi parametrami, „Wróć do pauzy” anuluje).
+
 ## 0.25.2
 - Znaki przy trasie uproszczone: żółty trójkąt z czarną obwódką i wykrzyknikiem oraz tabliczka „UWAGA! Zwierzyna” na słupku (stare sylwetki usunięte).
 - Na górze ekranu pośrodku mruga taki sam trójkąt chwilę przed zwierzęciem, które przebiegnie przez trasę (na telefonie pod prędkością). Przy ptakach nic.

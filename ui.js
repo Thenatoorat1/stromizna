@@ -1,8 +1,8 @@
 /* Ekrany: tytuł, kreator postaci, hiscore, ustawienia, credits, pauza. Wczytywany po game.js (współdzieli globalne). */
 const UI=(()=>{
  const SCR=['title','char','scores','settings','credits','pause','menu'];
- let ret='title';
- const show=id=>{for(const s of SCR)$(s).hidden=s!==id;$('bMenu').hidden=!(mode==='play'&&id===null)};
+ let ret='title',bikeEdit=false;const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
+ const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char')document.body.classList.remove('lower');$('bMenu').hidden=!(mode==='play'&&id===null)};
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};
  /* dźwięk */
  const applyAudio=()=>{$('bMute').textContent=SV.muted?'🔇':'🔊';if(au){au.out.gain.value=SV.muted?0:SV.sv/100;au.mus.gain.value=.2*SV.mv/100;if(au.mg)au.mg.gain.value=SV.muted?0:SV.mv/100;if(au.mel)musicCtl(0)}};
@@ -15,6 +15,8 @@ const UI=(()=>{
  $('pResume').onclick=resume;
  $('pSet').onclick=()=>{ret='pause';go('settings')};
  $('pRestart').onclick=()=>{start()};
+ $('pRoute').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();menuArea(null);go('menu')};
+ $('pBike').onclick=()=>{bikeEdit=true;go('char');charStep(2)};
  $('pMain').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();go('title')};
  /* tytuł */
  $('mStart').onclick=()=>{audioInit();au&&au.c.resume();go('char')};
@@ -24,8 +26,8 @@ const UI=(()=>{
  $('hBack').onclick=$('crBack').onclick=()=>go('title');
  $('sBack').onclick=()=>go(ret);
  $('rBack').onclick=()=>menuBack();
- $('cBack').onclick=()=>{if(cst>0)charStep(cst-1);else go('title')};
- $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();if(cst<2){charStep(cst+1);return}BK=BS();menuArea(null);go('menu')};
+ $('cBack').onclick=()=>{if(bikeEdit){bikeEdit=false;go('pause');return}if(cst>0)charStep(cst-1);else go('title')};
+ $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();if(cst<2){charStep(cst+1);return}BK=BS();if(bikeEdit){bikeEdit=false;start();return}menuArea(null);go('menu')};
  /* hiscore */
  const clk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -51,7 +53,7 @@ const UI=(()=>{
  function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,d,f,a,b])=>{const v=Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)));return `<div class="st2"><div class="sn"><span>${n}</span><span>${v}</span></div><div class="sd">${d}</div><i><b style="width:${v}%"></b></i></div>`}).join('')}
  const poleOn=(el,v)=>{const [l,r]=el.querySelectorAll('.poles div');l.classList.toggle('on',v<46);r.classList.toggle('on',v>54)};
  let cst=0;const TT=['Kim jesteś?','Wybierz kolory','Ustaw rower'];
- function charStep(n){cst=Math.max(0,Math.min(2,n));for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':'Dalej: wybierz trasę';$('cBack').textContent=cst?'Wstecz':'Menu główne';const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
+ function charStep(n){cst=Math.max(0,Math.min(2,n));for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
  window.charStep=charStep;
  function renderChar(){$('pname').value=SV.name;swatches($('swR'),'hr',50);swatches($('swF'),'hf',0);
   $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
