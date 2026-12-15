@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.27.5
+- Kłody i powalone pnie na trasach Rabka Trails są twardą przeszkodą (kolizja po kształcie kłody, uderzenie z większą prędkością = wywrotka „Kłoda!”, przez niskie można przeskoczyć). Kłoda nigdy nie zagradza całej trasy.
+- Mrugający trójkąt ostrzegawczy o zwierzętach jest większy i na środku ekranu.
+- Przyciski po zjeździe wyglądają jak w pauzie: jedna kolumna, duże, jeden pod drugim.
+
 ## 0.27.4
 - Ekran po zjeździe: dodany przycisk „Menu główne” (wraca na ekran tytułowy).
 

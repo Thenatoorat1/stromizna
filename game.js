@@ -185,7 +185,7 @@ function buildWorld(){
   else if(!biome){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc*.85,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc*.85,o.rot]);
    FA.beechM.color.setHex(0xe3ead8);inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
   else{const VA=vegAssets(),tr=here.filter(o=>!o.rock),sg=tr.filter(o=>o.cact===1).map(o=>[...xy(o,-.05),o.sc*.8,o.rot]),op=tr.filter(o=>o.cact!==1).map(o=>[...xy(o,-.05),o.sc*.9,o.rot]);inst(VA.sag,VA.sagM,sg,false,1);inst(VA.opun,VA.opunM,op,false,1)}
-  inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
+  inst(rockG,rockM,here.filter(o=>o.rock&&!o.log).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
   for(let i=0;i<(biome?160:RT?450:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
   for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14)*dm(s);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
@@ -259,7 +259,13 @@ function buildWorld(){
     const bm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.7,8),pm);bm.rotation.z=Math.PI/2;bm.position.set(x+sd*1.3,g0+1.35,-s);scene.add(bm);
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(.34,.42),warn);sg.position.set(x,g0+1.05,-s+.14);scene.add(sg)}
    const fr=rng(seed*5+3),tg=new THREE.CylinderGeometry(.24,.28,1,8);
-   for(let s=25;s<LEN-15;s+=22+fr()*30){const sd=fr()<.5?-1:1,d=sd*(HW+1.0+fr()*3.2)*dm(s),len=3.5+fr()*4,rr=.9+fr()*.5,m=new THREE.Mesh(tg,bk);m.scale.set(rr,len,rr);m.rotation.z=Math.PI/2;m.rotation.y=(fr()-.5)*1.1;m.position.set(cx(s)+d,ground(s,d)+.2*rr,-s);scene.add(m)}
+   const addOb=o=>{T.obs.push(o);const k=Math.floor(o.s/10);(T.bucket.get(k)||T.bucket.set(k,[]).get(k)).push(o)};
+   for(let s=25;s<LEN-15;s+=22+fr()*30){const sd=fr()<.5?-1:1;let d=sd*(HW+1.0+fr()*3.2)*dm(s);const len=3.5+fr()*4,rr=.9+fr()*.5,th=(fr()-.5)*1.1,adx=Math.abs(Math.cos(th));
+    d=sd*Math.max(Math.abs(d),HW*.3+len/2*adx);/* kłoda nigdy nie zagradza całej trasy */
+    const m=new THREE.Mesh(tg,bk);m.scale.set(rr,len,rr);m.rotation.z=Math.PI/2;m.rotation.y=th;m.position.set(cx(s)+d,ground(s,d)+.2*rr,-s);scene.add(m);
+    /* kolizja: łańcuch okręgów wzdłuż osi kłody (oś w świecie: (-cos th, sin th) w (x,z)) */
+    const rad=.28*rr,n=Math.max(2,Math.round(len/.55));
+    for(let k=0;k<=n;k++){const t=(k/n-.5)*len,xw=cx(s)+d-Math.cos(th)*t,zw=-s+Math.sin(th)*t,si=-zw;addOb({s:si,d:xw-cx(si),r:rad*.8,sc:1,rock:1,log:1,h:rad*1.7+.1,rot:0})}}
   }
   const wood=texMat(plankTex,0xd6b890),dark=texMat(plankTex,0x6a5a4a),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
   for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}
@@ -604,7 +610,7 @@ const trailAng=s=>Math.atan((cx(s+2)-cx(s-2))/4);
 /* twarde przeszkody: drzewa, kaktusy, kamienie i głazy; pozycje w świecie (x, s) */
 function forNear(s,fn){const k=Math.floor(s/10);for(let i=k-1;i<=k+1;i++){const l=T.bucket.get(i);if(l)for(const o of l)fn(o)}}
 const obsR=o=>o.rock?o.r*1.1+.2:o.r*o.sc+.22;
-const obsTop=o=>ground(o.s,o.d)+(o.rock?o.r*.9:4);
+const obsTop=o=>ground(o.s,o.d)+(o.h!==undefined?o.h:o.rock?o.r*.9:4);
 function collide(q){let hit=0;q.o=null;
  forNear(q.s,o=>{if(Math.abs(o.s-q.s)>2.4)return;
   const dx=q.x-(cx(o.s)+o.d),ds=q.s-o.s,R=obsR(o)+(q.pad||0),dist=Math.hypot(dx,ds);
@@ -704,7 +710,7 @@ function step(dt,inp){
  if(P.crashT<=0){
   const q={x:cx(P.s)+P.d,s:P.s,y:P.y,vx:P.v*Math.sin(P.psi),vs:P.v*Math.cos(P.psi),e:.15},vn=collide(q);
   if(q.o){P.s=q.s;P.d=q.x-cx(P.s);P.psi=Math.atan2(q.vx,q.vs);P.v=Math.max(1,Math.hypot(q.vx,q.vs)*.85);
-   if(vn>5.5&&P.safe<=0){P.v*=.6;crash(q.o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!')}
+   if(vn>5.5&&P.safe<=0){P.v*=.6;crash(q.o.log?'Kłoda!':q.o.rock?'Kamień!':biome?'Kaktus!':'Drzewo!')}
    else if(vn>1){thud(Math.min(.4,vn*.06),500);dust.emit(cx(P.s)+P.d,P.y,-P.s,6,1)}}}
  if(!P.air&&P.v>6&&Math.random()<dt*(P.v+(inp.b?40:0)+Math.abs(P.steer)*30+P.skid*120))dust.emit(cx(P.s)+P.d,P.y,-P.s+.7,1);
  P.score+=P.v*dt*.5;
