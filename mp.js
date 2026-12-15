@@ -29,7 +29,7 @@ const MP=(()=>{
   setTimeout(()=>ch.postMessage({f:ID,hi:1}),60);
   return Promise.resolve(T)}
  async function realTransport(c){
-  const mod=await Promise.race([import('https://esm.run/trystero'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+  const mod=await Promise.race([import('https://esm.run/trystero@0.22.0'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
   const r=mod.joinRoom({appId:APP,turnConfig:TURN},'stromizna-'+c),[send,get]=r.makeAction('g'),H={};
   r.onPeerJoin(id=>H.join&&H.join(id));r.onPeerLeave(id=>H.leave&&H.leave(id));get((m,id)=>H.msg&&H.msg(m,id));
   return{self:mod.selfId,H,send:(m,to)=>{try{send(m,to||null)}catch(e){}},leave:()=>{try{r.leave()}catch(e){}}}}

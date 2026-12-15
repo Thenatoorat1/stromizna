@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.29.1
+- Multiplayer: biblioteka sieciowa Trystero przypięta do wersji 0.22.0 (nowsze wersje zmieniły API i nie zadziałałyby).
+
 ## 0.29.0
 - Multiplayer online dla do 3 graczy, bez konta i bez serwera (połączenia P2P przez Trystero). W menu głównym nowy przycisk „Multiplayer”: „Utwórz pokój” daje 5-znakowy kod, reszta wpisuje kod i „Dołącz”.
 - Lobby z listą graczy (nazwa i kolory z kreatora), host wybiera trasę (losowa góra, Kanion albo prawdziwa mapa) i startuje wyścig. Po wczytaniu trasy u wszystkich odliczanie 3-2-1 i wspólny start z pól obok siebie.
