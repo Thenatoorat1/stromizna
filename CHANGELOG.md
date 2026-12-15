@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.21.3
+- Minimapa na komputerze powiększona do 2x (na niższych oknach mniej, żeby nie zasłaniała czasu i dystansu).
+
 ## 0.21.2
 - Rabka Trails: usunięta pomarańczowa bramka START i META, zostały tylko drewniane bramki z tablicą trasy.
 

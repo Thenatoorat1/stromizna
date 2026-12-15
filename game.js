@@ -253,10 +253,12 @@ function buildWorld(){
 
 /* ---------- minimapa ---------- */
 const mini=$('mini'),mg=mini.getContext('2d');let mm=null,mmT=0;
+function miniScale(){const m=$('mini');if(!m)return;if(matchMedia('(pointer:coarse)').matches){m.style.transform='';m.style.transformOrigin='';return}const sc=Math.max(1,Math.min(2,(innerHeight-170)/((m.offsetHeight||380)+10),(innerWidth*.4)/Math.max(m.offsetWidth||300,1)));m.style.transformOrigin='bottom right';m.style.transform='scale('+sc.toFixed(2)+')'}
+addEventListener('resize',miniScale);
 function buildMini(){
  let a=1e9,b=-1e9;const pts=[];for(let s=0;s<=LEN;s+=4){const x=cx(s);pts.push([x,s]);a=Math.min(a,x);b=Math.max(b,x)}
  const H=380,pad=16,sc=Math.min(1.2,(H-2*pad)/LEN,(300-2*pad)/Math.max(b-a,60)),W=Math.round(clamp((b-a)*sc+2*pad+6,100,300));
- const dpr=Math.min(devicePixelRatio||1,2);mini.width=W*dpr;mini.height=H*dpr;mini.style.width=W+'px';mini.style.height=H+'px';
+ const dpr=Math.min(devicePixelRatio||1,2);mini.width=W*dpr;mini.height=H*dpr;mini.style.width=W+'px';mini.style.height=H+'px';miniScale();
  const mx=x=>pad+3+(x-a)*sc,my=s=>H-pad-s*sc,off=document.createElement('canvas');off.width=W*dpr;off.height=H*dpr;
  const o=off.getContext('2d');o.scale(dpr,dpr);o.lineJoin=o.lineCap='round';
  o.beginPath();pts.forEach(([x,s],i)=>i?o.lineTo(mx(x),my(s)):o.moveTo(mx(x),my(s)));
