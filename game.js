@@ -88,6 +88,8 @@ detail.anisotropy=8;
 const texL=new THREE.TextureLoader(),maxAn=8;
 function ldTex(u,enc){const t=texL.load(u+'?v='+VERSION);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAn;if(enc)t.encoding=enc;return t}
 const groundTex=ldTex('assets/ground.jpg'),groundNrm=ldTex('assets/ground_n.jpg');
+const plankTex=ldTex('assets/tex/planks.jpg',THREE.sRGBEncoding),rockTex=ldTex('assets/tex/rock.jpg',THREE.sRGBEncoding),logTex=ldTex('assets/tex/logwood.jpg',THREE.sRGBEncoding);
+const texMat=(t,c,o)=>mat(c==null?0xffffff:c,Object.assign({map:t,roughness:.92},o));
 const puff=canvasTex(64,g=>{const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 
 function merge(parts){const P=[],N=[],C=[];for(const [geo,color,m] of parts){const g=geo.index?geo.toNonIndexed():geo.clone();if(m)g.applyMatrix4(m);const c=new THREE.Color(color),pos=g.attributes.position,no=g.attributes.normal;for(let i=0;i<pos.count;i++){P.push(pos.getX(i),pos.getY(i),pos.getZ(i));N.push(no.getX(i),no.getY(i),no.getZ(i));const k=.85+.3*hash(i,pos.getY(i));C.push(c.r*k,c.g*k,c.b*k)}}
@@ -148,7 +150,7 @@ function buildWorld(){
   vec4 t1=texture2D(map,vUv),t2=texture2D(map,vUv*.137+vec2(.31,.57));
   diffuseColor*=vec4(t1.rgb*clamp(t2.rgb*1.25,.55,1.35),1.);`)};
  const veg=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.9});
- const rockM=mat(biome?0xa4532f:0x77766d,{flatShading:true});
+ const rockM=mat(biome?0xd8805a:0xb4b2aa,{flatShading:true,map:rockTex});
  const tuftM=mat(biome?0xb59a4a:0x5c8a24,{side:THREE.DoubleSide});
  const treeG=biome?cactusGeo():pineGeo(), rockG=rockGeo(), tuftG=tuftGeo();
  const ds=[];for(let d=-48;d<=48;){ds.push(d);const a=Math.abs(d);d+=a<6?.36:a<14?.9:a<24?2.2:5}
@@ -189,11 +191,11 @@ function buildWorld(){
  for(const j of T.jumps) for(const d of [-HW,HW]){const s=j.s-.4,f=new THREE.Mesh(new THREE.ConeGeometry(.22,1.1,6),mat(0xff5a1f,{emissive:0x552000}));f.position.set(cx(s)+d,ground(s,d)+.5,-s);scene.add(f)}
 
  for(const j of T.jumps)if(j.wood){const ss=[];for(let s=j.s-WR;s<j.s+.5;s+=.25)ss.push(s);ss.push(j.s+.5);
-  const P=[],Co=[],I=[],wcol=(i)=>i%3===0?[.24,.18,.12]:i&1?[.42,.33,.23]:[.36,.28,.2];
-  ss.forEach((s,i)=>{const w=(HW-.6)*dm(s),c=wcol(Math.floor(s*3));for(const dd of [-w,w]){P.push(cx(s)+dd,ground(s,dd),-s);Co.push(...c)}});
+  const P=[],Co=[],I=[],wcol=(i)=>i%3===0?[.62,.54,.46]:i&1?[1,.92,.82]:[.84,.76,.66],UV=[];
+  ss.forEach((s,i)=>{const w=(HW-.6)*dm(s),c=wcol(Math.floor(s*3));for(const dd of [-w,w]){P.push(cx(s)+dd,ground(s,dd),-s);Co.push(...c);UV.push((dd+w)/1.8,s/1.8)}});
   for(let i=0;i<ss.length-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
-  const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(Co,3));gm.setIndex(I);gm.computeVertexNormals();
-  const wm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}),bm=new THREE.MeshStandardMaterial({color:0x6a4a2a,roughness:.9,side:THREE.DoubleSide});
+  const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(Co,3));gm.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));gm.setIndex(I);gm.computeVertexNormals();
+  const wm=new THREE.MeshStandardMaterial({vertexColors:true,map:plankTex,roughness:.9,side:THREE.DoubleSide}),bm=new THREE.MeshStandardMaterial({color:0xb09a84,map:plankTex,roughness:.9,side:THREE.DoubleSide});
   const m=new THREE.Mesh(gm,wm);m.receiveShadow=true;m.castShadow=true;scene.add(m);
   for(const sg of [-1,1]){const bp=[],bi=[];ss.forEach((s,i)=>{const w=(HW-.6)*dm(s)*sg,x=cx(s)+w,y=ground(s,w);bp.push(x,y+.2,-s,x,y-.28,-s)});for(let i=0;i<ss.length-1;i++){const a=i*2;bi.push(a,a+2,a+1,a+1,a+2,a+3)}
    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setIndex(bi);bg.computeVertexNormals();const bmesh=new THREE.Mesh(bg,bm);bmesh.castShadow=true;scene.add(bmesh)}
@@ -214,7 +216,7 @@ function buildWorld(){
   const wm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:waterTex,roughness:.15,metalness:.25,transparent:true,opacity:.85,side:THREE.DoubleSide}));wm.renderOrder=2;scene.add(wm)}
  if(RT){/* wiata + stosy kłód */
   if(RT.rabka){/* Rabka Trails: bramki, tablice, powalone pnie */
-   const pm=mat(0xb08c5a),bk=mat(0x5a4330),sc=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})};
+   const FA0=forestA||forestAssets(),pm=texMat(logTex,0xe6cfa6),bk=FA0.barkM.clone();bk.color.setHex(0x8f8578);const sc=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})};
    const post=(x,s,d,h,r=.11)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,8),pm);m.position.set(x,ground(s,d)+h/2-.1,-s);scene.add(m);return m};
    const gateSpan=(s,txt,sub)=>{const w=HW+.9,x0=cx(s),a=ground(s,-w)+3.1,b=ground(s,w)+3.1,y=Math.max(a,b);
     post(x0-w,s,-w,y-ground(s,-w)+.1,.14);post(x0+w,s,w,y-ground(s,w)+.1,.14);
@@ -234,13 +236,13 @@ function buildWorld(){
    const fr=rng(seed*5+3),tg=new THREE.CylinderGeometry(.24,.28,1,8);
    for(let s=25;s<LEN-15;s+=22+fr()*30){const sd=fr()<.5?-1:1,d=sd*(HW+1.0+fr()*3.2)*dm(s),len=3.5+fr()*4,rr=.9+fr()*.5,m=new THREE.Mesh(tg,bk);m.scale.set(rr,len,rr);m.rotation.z=Math.PI/2;m.rotation.y=(fr()-.5)*1.1;m.position.set(cx(s)+d,ground(s,d)+.2*rr,-s);scene.add(m)}
   }
-  const wood=mat(0x7a5632),dark=mat(0x3d3a38),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
+  const wood=texMat(plankTex,0xd6b890),dark=texMat(plankTex,0x6a5a4a),sx=cx(4)-(HW+5.5)*dm(4),sy=ground(4,-(HW+5.5)),g=new THREE.Group();
   for(const[x,z]of[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]]){const q=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.18),wood);q.position.set(x,1.2,z);g.add(q)}
   for(const sg of[-1,1]){const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,3.2),dark);rf.position.set(sg*1.15,3.05,0);rf.rotation.z=-sg*.62;g.add(rf)}
   const tb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.7),wood);tb.position.set(0,.8,0);g.add(tb);
   const bn=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.35),wood);bn.position.set(0,.45,-.75);g.add(bn);
   g.position.set(sx,sy,-4);g.rotation.y=-Math.PI/2;if(!RT.rabka)scene.add(g);
-  const lr=rng(seed*3+11),cyl=new THREE.CylinderGeometry(.16,.16,2.6,8),lm=mat(0x8a6a44);
+  const lr=rng(seed*3+11),cyl=new THREE.CylinderGeometry(.16,.16,2.6,8),lm=(()=>{const q=(forestA||forestAssets()).barkM.clone();q.color.setHex(0xb9ab98);return q})();
   const piles=[];for(let s=60;s<LEN-40;s+=130+lr()*120)piles.push([s,lr()<.5?-1:1]);piles.push([MENU_S+6,-1],[MENU_S+20,-1],[MENU_S-16,-1]);
   for(const [s,sd] of piles){const d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
    lg.position.set(cx(s)+d,ground(s,d),-s);lg.rotation.y=lr()*.5;scene.add(lg)}}

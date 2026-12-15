@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.21.1
+- Tekstury elementów map (Magnific, `assets/tex/`): deski na drewnianych hopkach i wiacie, drewno obrobione na słupach i bramkach (Rabka), kora na kłodach i powalonych pniach (kora z lasu), kamień na głazach i kamykach.
+
 ## 0.21.0
 - Nowa góra: Krzywoń w Rabce-Zdroju, Rabka Trails: trasy Mącicielka, Zazdrośnica i Włóczykij (podjazdowa, odwrócona na zjazd). Własna sekcja w menu.
 - Trasy z GPX (Zazdrośnica bez wysokości w GPX, wysokości z DEM: `tools/gpx_fill_ele.py`), ziemia/glina, wąskie ścieżki.
