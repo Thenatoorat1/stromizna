@@ -33,7 +33,7 @@ const UI=(()=>{
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  /* Hiscore: lokalny + globalny (Firestore REST). Wynik trasy = czas + 10 s za stracone życie. Triki: najlepszy pojedynczy trik z zjazdu.
     KONFIGURACJA BAZY W JEDNYM MIEJSCU: wpisz project id i klucz webowy nowego projektu Firebase Stromizny. Puste = tylko lista lokalna. */
- const HS_CFG={project:'',key:''};
+ const HS_CFG={project:'stromizna-58d82',key:'AIzaSyCIBbWWBz_EG0_HvGxo_6MCtP986FV2h5Y'};
  const FBU='https://firestore.googleapis.com/v1/projects/'+HS_CFG.project+'/databases/(default)/documents',HSQ='stromizna.hsq2',ON=!!(HS_CFG.project&&HS_CFG.key);
  try{localStorage.removeItem('stromizna.hsq')}catch(e){}
  const coll=id=>'stromizna_'+id.replace(/-/g,'_'),TRK='stromizna_tricks';

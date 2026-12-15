@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.27.1
+- Podłączona osobna baza Firebase Stromizny: lista globalna wyników tras i trików działa (zapis po mecie, odczyt z cache 60 s, kolejka offline).
+
 ## 0.27.0
 - Lista trików z zjazdu (nazwa i punkty za każdy, razem z wheelie) oraz podsumowanie po przejeździe: czas, życia, punkty, triki.
 - Hiscore: zakładki Triki globalne (top 20 pojedynczych trików, z graczem, trasą i wersją) i Triki lokalne.
