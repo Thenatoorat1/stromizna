@@ -129,6 +129,17 @@ button:focus-visible{outline:3px solid var(--ok)}
 #touch #bJ{width:104px;height:104px;font-size:20px;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #touch #bE,#touch #bQ{width:72px;height:72px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 #touch #bE{right:calc(env(safe-area-inset-right,0px) + 136px)}#touch #bQ{right:calc(env(safe-area-inset-right,0px) + 136px);bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+
+#touch #bKL,#touch #bKR{display:none;width:62px;height:62px;font-size:13px;bottom:calc(172px + env(safe-area-inset-bottom,0px));right:auto}#touch #bKL{left:max(20px,env(safe-area-inset-left,0px))}#touch #bKR{left:calc(max(20px,env(safe-area-inset-left,0px)) + 74px)}body.mpon #touch #bKL,body.mpon #touch #bKR{display:block}
+body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:none}
+.mpcode{font:800 18px var(--f);margin:6px 0}.mpcode b{font-size:44px;letter-spacing:.18em;color:var(--hot);display:block;line-height:1.1;user-select:text}
+#mpPl{margin:8px 0}.mpp{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;background:rgba(255,255,255,.08);border-radius:10px;font:700 20px var(--f)}.mpp i{display:inline-block;width:16px;height:16px;border-radius:50%;background:#e23a1c;border:2px solid #fff}.mpp em{margin-left:auto;font:600 13px var(--f);opacity:.7;font-style:normal}
+#mpMap{font:700 18px var(--f);color:var(--paper);background:var(--panel);border:1px solid rgba(255,255,255,.4);padding:9px 10px;width:100%;box-sizing:border-box;margin:4px 0 8px}
+#mpCode{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+#mpCount{position:fixed;left:0;right:0;top:30%;text-align:center;font:italic 900 clamp(70px,16vw,170px)/1 var(--f);color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7);pointer-events:none;z-index:7}
+#mpPos{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));font:700 16px var(--f);text-shadow:0 2px 6px rgba(0,0,0,.8);pointer-events:none;z-index:5;line-height:1.5}#mpPos .me{color:var(--ok)}
+@media (pointer:coarse){#mpPos{top:calc(96px + env(safe-area-inset-top,0px));font-size:14px}}
+#mpRes{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(8,12,8,.78);padding:16px;box-sizing:border-box}#mpRes[hidden]{display:none}#mpRes .box{max-width:460px;text-align:left}.mpr{display:flex;gap:10px;padding:8px 10px;margin:4px 0;background:rgba(255,255,255,.08);border-radius:10px;font:700 20px var(--f)}.mpr b{width:26px}.mpr em{margin-left:auto;font-style:normal;font-weight:800}.mpr.me{outline:2px solid var(--ok)}
 </style>
 </head>
 <body>
@@ -140,13 +151,13 @@ button:focus-visible{outline:3px solid var(--ok)}
  <canvas id="mini"></canvas>
 </div>
 <button id="back" hidden>Wróć na trasę (T)</button>
-<div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Trik Q</button><button id="bE">Trik E</button><button id="bJ">Skok</button><button id="bB">Hamuj</button></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Trik Q</button><button id="bE">Trik E</button><button id="bJ">Skok</button><button id="bB">Hamuj</button><button id="bKL">◀ Kop</button><button id="bKR">Kop ▶</button></div>
 <div id="ver"></div>
 <div id="title" class="layer scr"><div class="box">
  <div class="gap"></div>
  <h1>Stro<em>mizna</em></h1>
  <p>Zjazdy rowerowe po Lesie Chełmieckim i losowych górach</p>
- <div class="list"><button id="mStart" class="big1">Start</button><button id="mLearn">Nauka trików</button><button id="mHi">Hiscore</button><button id="mSet">Ustawienia</button><button id="mCred">Credits</button></div>
+ <div class="list"><button id="mStart" class="big1">Start</button><button id="mMulti">Multiplayer</button><button id="mLearn">Nauka trików</button><button id="mHi">Hiscore</button><button id="mSet">Ustawienia</button><button id="mCred">Credits</button></div>
 </div></div>
 <div id="char" class="layer scr" hidden><div class="box wide">
  <div class="steps" id="cSteps"><i>1 Zawodnik</i><i>2 Kolory</i><i>3 Rower</i></div>
@@ -161,6 +172,22 @@ button:focus-visible{outline:3px solid var(--ok)}
  <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej</button></div>
 </div></div>
 <div id="learn" class="layer scr" hidden><div class="box wide"><h2>Nauka trików</h2><p class="chint" id="lHint">Wybierz trik z listy. Rowerzysta pokaże go w pętli, a „Spróbuj” uruchamia trening z hopką bez utraty żyć i bez zapisu wyniku.</p><div id="lList"></div><div id="lDet"></div><div class="row"><button id="lTry" class="big1">Spróbuj</button><button id="lBack">Wstecz</button></div></div></div>
+<div id="mp" class="layer scr" hidden><div class="box">
+ <h2>Multiplayer</h2>
+ <div id="mpA"><p class="chint" style="font-size:16px;opacity:.85">Do 3 graczy przez internet, bez konta. Jedna osoba tworzy pokój i podaje kod, reszta wpisuje kod i dołącza.</p>
+  <div class="list"><button id="mpNew" class="big1">Utwórz pokój</button></div>
+  <p class="chint" style="margin-top:14px">Masz kod od znajomego?</p>
+  <div class="row"><input id="mpCode" type="text" maxlength="5" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button id="mpJoin">Dołącz</button></div>
+  <p class="chint" id="mpErr" style="color:#ff8a5c"></p>
+  <div class="row"><button id="mpBack">Wstecz</button></div></div>
+ <div id="mpB" hidden><div class="mpcode">Kod pokoju<b id="mpCodeV"></b></div><div id="mpPl"></div>
+  <label id="mpMapL"><span class="chint">Trasa</span><select id="mpMap"></select></label>
+  <p class="chint" id="mpSt"></p>
+  <p class="chint">Podczas wyścigu: Z / X kopniak w lewo / prawo (na telefonie przyciski po lewej). Przy zderzeniu rowerzyści się odpychają.</p>
+  <div class="row"><button id="mpGo" class="big1">Start wyścigu</button><button id="mpLeave">Wyjdź</button></div></div>
+</div></div>
+<div id="mpCount" hidden></div><div id="mpPos" hidden></div>
+<div id="mpRes" hidden><div class="box"><h2>Wyniki wyścigu</h2><div id="mpRL"></div><p class="chint">Wynik = czas zjazdu plus 10 s za każde utracone życie. Wyścigi online nie trafiają do Hiscore.</p><div class="row"><button id="mpAgain" class="big1">Wróć do pokoju</button><button id="mpExit">Wyjdź</button></div></div></div>
 <div id="trnBar" hidden><b id="trnT"></b><span id="trnD"></span><button id="trnEnd">Zakończ trening</button></div>
 <div id="scores" class="layer scr" hidden><div class="box wide"><h2>Hiscore</h2><div class="row" id="hsTabs"><button data-t="g">Globalne</button><button data-t="l">Lokalne</button><button data-t="tg">Triki globalne</button><button data-t="tl">Triki lokalne</button></div><select id="hsMap" aria-label="Trasa"></select><p class="chint" id="hsRule">Wynik to czas zjazdu plus 10 s za każde stracone życie. Wygrywa najniższy.</p><div id="hs"></div><div class="row"><button id="hBack">Wstecz</button></div></div></div>
 <div id="settings" class="layer scr" hidden><div class="box wide"><h2>Ustawienia</h2>
@@ -198,6 +225,6 @@ button:focus-visible{outline:3px solid var(--ok)}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.28.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.29.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

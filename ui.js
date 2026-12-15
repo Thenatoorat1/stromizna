@@ -1,6 +1,6 @@
 /* Ekrany: tytuł, kreator postaci, hiscore, ustawienia, credits, pauza. Wczytywany po game.js (współdzieli globalne). */
 const UI=(()=>{
- const SCR=['title','char','scores','settings','credits','pause','menu','learn'];
+ const SCR=['title','char','scores','settings','credits','pause','menu','learn','mp'];
  let ret='title',bikeEdit=false,bikeRet='pause';const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
  const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char')document.body.classList.remove('lower');$('bMenu').hidden=!(mode==='play'&&id===null)};
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};

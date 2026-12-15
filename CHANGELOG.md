@@ -2,6 +2,16 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.29.0
+- Multiplayer online dla do 3 graczy, bez konta i bez serwera (połączenia P2P przez Trystero). W menu głównym nowy przycisk „Multiplayer”: „Utwórz pokój” daje 5-znakowy kod, reszta wpisuje kod i „Dołącz”.
+- Lobby z listą graczy (nazwa i kolory z kreatora), host wybiera trasę (losowa góra, Kanion albo prawdziwa mapa) i startuje wyścig. Po wczytaniu trasy u wszystkich odliczanie 3-2-1 i wspólny start z pól obok siebie.
+- Pozostali gracze to „duchy” w ich kolorach z imieniem nad rowerem, płynnie interpolowane (15 aktualizacji na sekundę). Lista pozycji na ekranie, na końcu tabela wyników (czas plus 10 s za utracone życie), „Wróć do pokoju” na rewanż.
+- Kopniaki: Z = w lewo, X = w prawo (na telefonie przyciski „◀ Kop” i „Kop ▶” po lewej). Trafiony rowerzysta jest zepchnięty w bok, a w zakręcie lub w powietrzu wywraca się (traci życie). Odnowienie 1,2 s, po trafieniu krótka nietykalność.
+- Zderzenia rowerów: gracze odpychają się od siebie, a z tyłu nie da się przejechać przez poprzednika.
+- Zwierzęta przy znakach są takie same dla wszystkich graczy (ten sam los z ziarna trasy). Wyścigi online nie zapisują się do Hiscore.
+- W trybie online pauza nie zatrzymuje wyścigu (ten sam rower dalej jedzie), jest tylko „Wznów” i „Menu główne”.
+- Techniczne: nowy plik `mp.js`, rysowanie roweru wydzielone do `poseBike`, animacja kopniaka w `pose`.
+
 ## 0.28.0
 - Nowy przycisk „Nauka trików” w menu głównym: lista wszystkich trików (skok, wheelie, salto, spin, whip, bez rąk, Superman, can-can, tabletop, lądowanie i bonusy) z punktami, opisem sterowania (klawiatura albo przyciski na telefonie), momentem wykonania i ostrzeżeniami. Rowerzysta pokazuje wybrany trik w pętli na tle sceny.
 - „Spróbuj”: trening na stałej górze z hopką, bez utraty żyć i bez zapisu wyniku; „Zakończ trening” wraca do listy.

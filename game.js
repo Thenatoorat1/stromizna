@@ -447,7 +447,7 @@ function useFrame(gl){
  const Z5=[0,0,0,0,0],I4=new THREE.Matrix4(),V0=V(0,0,0);
  let model=null;
  function pose(crouch,trick,crank,shift=0,rise=0,fx=null){
-  const tk=fx?fx.tk:Z5,F=fx?fx.F:I4,RO=fx?fx.RO:V0,su=tk[1],cc=tk[2],tb=tk[4]-tk[3];
+  const tk=fx?fx.tk:Z5,F=fx?fx.F:I4,RO=fx?fx.RO:V0,su=tk[1],cc=tk[2],tb=tk[4]-tk[3],kk=fx&&fx.kick||0;
   const hip=V(0,1.08-crouch*.2+rise,.27+crouch*.04+shift), sh=V(tb*.12,1.45-crouch*.24+trick*.12+rise*.6-.4*su,-.06+trick*.12+shift*.6-.45*su);
   const feet=[],hands=[];
   span(torso,hip,sh);hips.position.copy(hip);chest.position.copy(sh);hd.position.set(0,sh.y+.24,sh.z-.1);
@@ -456,6 +456,7 @@ function useFrame(gl){
    const foot=ped.clone().add(V(0,.045,0)).applyMatrix4(F).sub(RO);
    if(su)foot.lerp(V(x*.13,hip.y+.03,hip.z+.8),su);
    if(cc&&i===0)foot.lerp(V(.2,.92,-.1),cc);
+   if(kk&&Math.sign(kk)===x)foot.lerp(V(x*1.0,hip.y-.1,hip.z+.05),Math.min(1,Math.abs(kk)));
    shoes[i].position.copy(foot);feet.push(foot.clone());
    const h=V(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,V(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
    const s=V(x*.19,sh.y,sh.z),hand=V(x*.3,1.03,-.34).applyMatrix4(F).sub(RO).lerp(V(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,V(x,-.3,.3));
@@ -589,10 +590,10 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function input(){
  const k=(...a)=>a.some(c=>keys[c])?1:0;
- let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+touch.x, y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+touch.y, j=!!keys.Space||touch.j, q=!!keys.KeyQ||touch.q, e=!!keys.KeyE||touch.e, b=!!(keys.ControlLeft||keys.ControlRight)||touch.b;
+ let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+touch.x, y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+touch.y, j=!!keys.Space||touch.j, q=!!keys.KeyQ||touch.q, e=!!keys.KeyE||touch.e, kl=!!keys.KeyZ||touch.kl, kr=!!keys.KeyX||touch.kr, b=!!(keys.ControlLeft||keys.ControlRight)||touch.b;
  const pad=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p);
  if(pad){const dz=v=>Math.abs(v)<.15?0:v;x+=dz(pad.axes[0]);y+=-dz(pad.axes[1])+(pad.buttons[7]?.value||0);b=b||(pad.buttons[6]?.value||0)>.3;j=j||pad.buttons[0]?.pressed;q=q||pad.buttons[2]?.pressed;e=e||pad.buttons[1]?.pressed}
- return{x:clamp(x,-1,1),y:clamp(y,-1,1),j,q,e,b};
+ return{x:clamp(x,-1,1),y:clamp(y,-1,1),j,q,e,b,kl,kr};
 }
 const stick=$('stick'),knob=stick.firstChild;let sid=null;
 function stickMove(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-66)/50,y=(e.clientY-r.top-66)/50;const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;touch.x=x;touch.y=-y;knob.style.transform=`translate(${x*40}px,${y*40}px)`}
@@ -600,7 +601,7 @@ stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e
 stick.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};
 stick.onpointerup=stick.onpointercancel=()=>{sid=null;touch.x=touch.y=0;knob.style.transform=''};
 $('back').onpointerdown=e=>{e.preventDefault();backOnTrack()};
-for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false}
+for(const [id,k] of [['bJ','j'],['bQ','q'],['bE','e'],['bB','b'],['bKL','kl'],['bKR','kr']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false}
 
 /* ---------- fizyka i zasady ---------- */
 let mode='menu', P, camMode=0, msgT=0;
@@ -638,6 +639,8 @@ function step(dt,inp){
  P.time+=dt;P.safe-=dt;
  const hurt=3-P.lives, grip=(1-hurt*.14)*BK.grip;
  P.steer=lerp(P.steer,inp.x,Math.min(1,dt*9));
+ typeof MP!=='undefined'&&MP.on&&MP.hook(dt,inp);
+ if(P.crashT>0)return;
  const offT=wd(P.s,P.d)>HW+.4;P.offTime=offT&&!P.air&&P.crashT<=0?(P.offTime||0)+dt:0;P.stuck=P.v<2.6&&!P.air&&P.crashT<=0?(P.stuck||0)+dt:0;
  const along=k=>{const s=P.s+Math.cos(P.psi)*k,d=P.d+Math.sin(P.psi)*k+cx(P.s)-cx(s);return ground(s,d)};
  const slopeA=Math.atan((along(.6)-along(-.6))/1.2);
@@ -747,35 +750,39 @@ function land(gv){
 
 /* ---------- pętla ---------- */
 const look=V(0,0,0),TF=new THREE.Matrix4(),TR=new THREE.Matrix4(),TT=new THREE.Matrix4(),FB=new THREE.Matrix4(),RO=V(0,0,0);
-function frame(dt){
- const inp=mode==='play'&&!paused?input():{x:0,y:0};
- typeof TUT!=='undefined'&&TUT.tick(inp,dt);
- if(mode==='play'&&!paused)for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
- typeof TRN!=='undefined'&&(TRN.tick(dt),TRN.trainTick());
- typeof FAUNA!=='undefined'&&FAUNA.update(dt);
- const x=cx(P.s)+P.d,z=-P.s,b=bike;
- b.root.position.set(x,P.y,z);b.root.rotation.set(0,-P.psi,0,'YXZ');
- P.crouch=Math.max(0,P.crouch-dt*2.5);
- if(P.air)P.lean=lerp(P.lean,0,Math.min(1,dt*4));
- const sway=P.air?0:Math.sin(P.crank)*.07*P.pedal*clamp(1-P.v/14,0,1);
- const lean=clamp(P.lean,-.75,.75)+sway;
- const dF=clamp(P.fc,0,1)*FT*Math.sin(HA),dR=clamp(P.rc,0,1)*.173,Ry=-.13,Rz=.66,cw=Math.cos(P.wa),sw=Math.sin(P.wa);
- b.body.position.y=.5-(dF+dR)/2-P.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
- b.body.rotation.set(P.wa+P.pitch+(dR-dF)/1.33+(P.crashT>0?-P.tumble:0),-P.te*.9-P.spin,lean+(P.crashT>0?P.tumble*.4:P.te*.5));
- TF.makeTranslation(0,.55,0).multiply(TR.makeRotationZ((P.tk[3]-P.tk[4])*1.15)).multiply(TT.makeTranslation(0,-.55,0));
+function poseBike(b,Q,dt,brake,isMe){
+ const x=cx(Q.s)+Q.d,z=-Q.s;
+ b.root.position.set(x,Q.y,z);b.root.rotation.set(0,-Q.psi,0,'YXZ');
+ Q.crouch=Math.max(0,Q.crouch-dt*2.5);
+ if(Q.air)Q.lean=lerp(Q.lean,0,Math.min(1,dt*4));
+ const sway=Q.air?0:Math.sin(Q.crank)*.07*Q.pedal*clamp(1-Q.v/14,0,1);
+ const lean=clamp(Q.lean,-.75,.75)+sway;
+ const dF=clamp(Q.fc,0,1)*FT*Math.sin(HA),dR=clamp(Q.rc,0,1)*.173,Ry=-.13,Rz=.66,cw=Math.cos(Q.wa),sw=Math.sin(Q.wa);
+ b.body.position.y=.5-(dF+dR)/2-Q.charge*.06+Ry-(Ry*cw-Rz*sw);b.body.position.z=Rz-(Ry*sw+Rz*cw);
+ b.body.rotation.set(Q.wa+Q.pitch+(dR-dF)/1.33+(Q.crashT>0?-Q.tumble:0),-Q.te*.9-Q.spin,lean+(Q.crashT>0?Q.tumble*.4:Q.te*.5));
+ TF.makeTranslation(0,.55,0).multiply(TR.makeRotationZ((Q.tk[3]-Q.tk[4])*1.15)).multiply(TT.makeTranslation(0,-.55,0));
  FB.makeTranslation(0,-.5,0).multiply(TF).decompose(b.frame.position,b.frame.quaternion,b.frame.scale);
- RO.set(0,.12*P.tk[1],.55*P.tk[1]);
- const down=P.crashT>0&&mode!=='menu';
+ RO.set(0,.12*Q.tk[1],.55*Q.tk[1]);
+ const down=Q.crashT>0&&mode!=='menu';
  if(!down)b.rider.position.set(0,-.5+RO.y,RO.z);
  if(down&&b.rider.parent!==b.pivot){b.pivot.add(b.rider);b.rider.position.set(0,-.85,-.1);b.rider.rotation.set(0,0,0)}
  if(!down&&b.rider.parent!==b.body){b.body.add(b.rider);b.rider.position.set(0,-.5,0);b.rider.rotation.set(0,0,0)}
- if(down){b.pivot.position.set(cx(P.rs)+P.rd,P.ryW,-P.rs);b.pivot.rotation.set(-P.roll,-P.rpsi,P.rtilt,'YXZ')}
- const wv=mode==='menu'?0:P.v;b.wheels.forEach((w,i)=>w.rotation.x-=wv*dt/b.wr[i]);b.suspend(P.fc,P.rc);
- const brake=mode==='play'&&!P.air&&inp.b?1:0;
- const shift=P.air?clamp(-P.pw*.04,-.1,.1):clamp(-P.pitch*.6+brake*.12-P.pedal*.08+P.wa*.15,-.12,.3);
- const rise=P.air?0:P.pedal*.05*clamp(1-P.v/14,0,1);
- if(down)b.pose(1.2,.45+.35*Math.sin(P.roll*1.3),P.roll*.7,0,0);else b.pose(clamp(P.crouch+P.charge*.9+clamp((P.fc+P.rc)*.5-.25,-.25,.75)*.35+(P.air?.15:.35*clamp(P.v/25,0,1)),0,1.2),P.tk[0],P.crank,shift,rise,{tk:P.tk,F:TF,RO});
- typeof TRN!=='undefined'&&TRN.post(b);
+ if(down){b.pivot.position.set(cx(Q.rs)+Q.rd,Q.ryW,-Q.rs);b.pivot.rotation.set(-Q.roll,-Q.rpsi,Q.rtilt,'YXZ')}
+ const wv=mode==='menu'?0:Q.v;b.wheels.forEach((w,i)=>w.rotation.x-=wv*dt/b.wr[i]);b.suspend(Q.fc,Q.rc);
+  const shift=Q.air?clamp(-Q.pw*.04,-.1,.1):clamp(-Q.pitch*.6+brake*.12-Q.pedal*.08+Q.wa*.15,-.12,.3);
+ const rise=Q.air?0:Q.pedal*.05*clamp(1-Q.v/14,0,1);
+ if(down)b.pose(1.2,.45+.35*Math.sin(Q.roll*1.3),Q.roll*.7,0,0);else b.pose(clamp(Q.crouch+Q.charge*.9+clamp((Q.fc+Q.rc)*.5-.25,-.25,.75)*.35+(Q.air?.15:.35*clamp(Q.v/25,0,1)),0,1.2),Q.tk[0],Q.crank,shift,rise,{tk:Q.tk,F:TF,RO,kick:Q.kick||0});
+ isMe&&typeof TRN!=='undefined'&&TRN.post(b);
+}
+function frame(dt){
+ const hold=typeof MP!=='undefined'&&MP.hold,inp=mode==='play'&&!paused&&!hold?input():{x:0,y:0};
+ typeof TUT!=='undefined'&&TUT.tick(inp,dt);
+ if(mode==='play'&&!paused&&!hold)for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
+ typeof TRN!=='undefined'&&(TRN.tick(dt),TRN.trainTick());
+ typeof FAUNA!=='undefined'&&FAUNA.update(dt);
+ const x=cx(P.s)+P.d,z=-P.s,b=bike;
+ P.kick=P.kick||0;poseBike(b,P,dt,mode==='play'&&!P.air&&inp.b?1:0,true);
+ typeof MP!=='undefined'&&MP.on&&MP.tick(dt);
  dust.step(dt);trk.step(dt,inp);$('back').hidden=!(mode==='play'&&(P.offTime>2.5||P.stuck>3));
  const back=[5.2,8.5,.1][camMode],high=[2.5,4,1.85][camMode],a=trailAng(P.s)*.5+P.psi*.5;
  let tx=x-Math.sin(a)*back,tz=z+Math.cos(a)*back,ty=P.y+high;
@@ -826,6 +833,7 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 function start(){{const s=$('sum');s&&(s.hidden=true);$('sumBtns').hidden=true}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
 function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
+ if(typeof MP!=='undefined'&&MP.on){MP.finish(won);return}
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
  try{best=+localStorage.getItem('stromizna.best')||0;if(score>best)localStorage.setItem('stromizna.best',score)}catch(e){}
  try{const mp=RT&&MAPS.find(x=>x.name===RT.short),lost=Math.max(0,3-P.lives),ms=Math.round((P.time+10*lost)*1000);
