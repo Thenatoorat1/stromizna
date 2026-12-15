@@ -732,6 +732,7 @@ function frame(dt){
  const inp=mode==='play'&&!paused?input():{x:0,y:0};
  typeof TUT!=='undefined'&&TUT.tick(inp,dt);
  if(mode==='play'&&!paused)for(let i=0,n=Math.ceil(dt/.0083);i<n&&mode==='play';i++)step(dt/n,inp);
+ typeof FAUNA!=='undefined'&&FAUNA.update(dt);
  const x=cx(P.s)+P.d,z=-P.s,b=bike;
  b.root.position.set(x,P.y,z);b.root.rotation.set(0,-P.psi,0,'YXZ');
  P.crouch=Math.max(0,P.crouch-dt*2.5);
@@ -801,7 +802,7 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){typeof TUT!=='undefined'&&TUT.stop();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function start(){typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
 function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;

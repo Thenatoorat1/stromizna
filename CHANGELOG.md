@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.24.0
+- Zwierzęta leśne (`fauna.js`, grafiki w `assets/fauna/`, dźwięki Magnific w `assets/audio/`): sarny, zające, ptaki i rzadko niedźwiedź. Stoją przy trasie albo przebiegają przez nią, ostrzegają dźwiękiem i komunikatem.
+- Zasada zagrożenia: sarna lub niedźwiedź na trasie = wywrotka (tracisz życie), zając = mocne wyhamowanie bez utraty życia, ptaki są nieszkodliwe. Nie pojawiają się w tutorialu ani w menu.
+
 ## 0.23.0
 - Roślinność z prawdziwych zdjęć (Magnific, `assets/veg/`): kępy trawy, łąkowe kwiaty, krzaki, paprocie, sucha trawa z szałwią, kaktusy opuncja i saguaro, zamiast płaskich ostrych kęp.
 - Mapy losowe: Las ma teraz te same świerki i buki co prawdziwe trasy, Kanion ma kaktusy i suche kępy.
