@@ -22,7 +22,7 @@ let biome=0, seed=1+Math.floor(Math.random()*9000), T, B, RT=null;
 /* ---------- prawdziwe mapy (ślad GPX + wysokości terenu) ---------- */
 const MAPS=[{id:'stary-singiel',name:'Stary Singiel',hw:2.3,surf:'dirt',area:'chel',len:1182,drop:170,dif:3},{id:'pascia-gora-access',name:'Paścia Góra Access',hw:2.6,surf:'gravel',ditch:1,area:'chel',len:3117,drop:192,dif:1},
  {id:'macicielka',name:'Mącicielka',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1442,drop:136,dif:2},{id:'zazdrosnica',name:'Zazdrośnica',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1129,drop:128,dif:3},{id:'wloczykij',name:'Włóczykij',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:2052,drop:134,dif:2},
- {id:'macicielka-2',name:'Mącicielka 2',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1201,drop:126,dif:3}],mapCache={};
+ {id:'macicielka-2',name:'Mącicielka 2',hw:1.9,surf:'dirt',rabka:1,area:'rabka',len:1420,drop:125,dif:3}],mapCache={};
 function prepMap(d,mp){
  const b=atob(d.grid.h),n=b.length>>1,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=((b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16)/10;
  const g=d.grid,L=d.length,at=(a,s)=>{const x=clamp(s,0,a.length-1),i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};

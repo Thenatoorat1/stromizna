@@ -11,8 +11,14 @@ import numpy as np
 from PIL import Image
 gpx,out,name=sys.argv[1],sys.argv[2],sys.argv[3]
 REV="--reverse" in sys.argv
-EXACT="--exact" in sys.argv  # bez wygładzania i filtrów: kąty i wysokości dokładnie z GPX (tylko resampling co 1 m i twardy limit kąta względem osi)
-PHI=1.05  # maks. odchylenie kierunku od osi gry (rad)
+def opt(k,d):
+    for a in sys.argv:
+        if a.startswith('--'+k+'='):return float(a.split('=')[1])
+    return d
+EXACT="--exact" in sys.argv
+PLAY="--play" in sys.argv  # jezdność: lekkie wygładzenie zachowujące kształt trasy (parametry: --sxy --sth --phi --sz --scx)
+SXY,STH,SZ,SCX=opt('sxy',2.5),opt('sth',4.0),opt('sz',9.0),opt('scx',2.0);
+PHI=opt('phi',1.05)  # maks. odchylenie kierunku od osi gry (rad)
 pts=[(float(a),float(b),float(c)) for a,b,c in re.findall(r'<trkpt lat="([\d.\-]+)" lon="([\d.\-]+)">\s*<ele>([\d.\-]+)</ele>',open(gpx,encoding='utf8').read())]
 if REV:pts=pts[::-1]
 lat0,lon0=pts[0][0],pts[0][1];ky=110574.;kx=111320.*math.cos(math.radians(lat0))
@@ -23,12 +29,12 @@ def gs(a,sig):
 seg=np.hypot(*np.diff(E,axis=0).T);arc=np.concatenate([[0],np.cumsum(seg)])
 keep=np.concatenate([[True],seg>.05]);E=E[keep];ele=ele[keep];arc=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(E,axis=0).T))])
 A=float(arc[-1]);aa=np.arange(0,A,1.0)
-X=np.interp(aa,arc,E[:,0]) if EXACT else gs(np.interp(aa,arc,E[:,0]),2.5);Y=np.interp(aa,arc,E[:,1]) if EXACT else gs(np.interp(aa,arc,E[:,1]),2.5)
+X=np.interp(aa,arc,E[:,0]) if EXACT else gs(np.interp(aa,arc,E[:,0]),SXY);Y=np.interp(aa,arc,E[:,1]) if EXACT else gs(np.interp(aa,arc,E[:,1]),SXY)
 def med(a,k):
     h=k//2;p=np.pad(a,h,mode='edge');return np.array([np.median(p[i:i+k]) for i in range(len(a))])
-Z=np.interp(aa,arc,ele) if EXACT else gs(med(np.interp(aa,arc,ele),21),9.0)   # mediana usuwa skoki GPS, potem wygładzenie
+Z=np.interp(aa,arc,ele) if EXACT else gs(med(np.interp(aa,arc,ele),21),SZ)   # mediana usuwa skoki GPS, potem wygładzenie
 th=np.unwrap(np.arctan2(np.gradient(Y),np.gradient(X)))
-if not EXACT:th=gs(th,4.0)
+if not EXACT:th=gs(th,STH)
 ref=gs(th,120.0)
 phi=np.clip(th-ref,-1.45,1.45) if EXACT else PHI*np.tanh((th-ref)/PHI)
 if EXACT:print('zakręty przycięte do +-83 stopni względem osi:',round(float((np.abs(th-ref)>1.45).mean()*100),1),'% trasy; maks. odchylenie',round(float(np.degrees(np.abs(th-ref).max())),1),'stopni')       # kierunek w grze względem osi s (+ = w lewo)
@@ -39,7 +45,7 @@ cx_s=np.interp(ss,sg,cxa);ele_s=np.interp(ss,sg,Z);a_s=np.interp(ss,sg,aa)
 if not EXACT:
     for i in range(1,len(ele_s)):ele_s[i]=min(ele_s[i],ele_s[i-1]+.10)   # podjazdy ograniczone do 10% (zjazd w grze)
     ele_s=gs(ele_s,6.0)
-    cx_s=gs(cx_s,2.0)
+    cx_s=gs(cx_s,SCX)
 # kafelki wysokości
 Zt=14
 def tile(la,lo):
