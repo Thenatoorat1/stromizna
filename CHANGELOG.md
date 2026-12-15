@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.23.0
+- Roślinność z prawdziwych zdjęć (Magnific, `assets/veg/`): kępy trawy, łąkowe kwiaty, krzaki, paprocie, sucha trawa z szałwią, kaktusy opuncja i saguaro, zamiast płaskich ostrych kęp.
+- Mapy losowe: Las ma teraz te same świerki i buki co prawdziwe trasy, Kanion ma kaktusy i suche kępy.
+
 ## 0.22.1
 - Kreator postaci i roweru w trzech krokach: 1 Zawodnik (nazwa), 2 Kolory (strój i rama), 3 Rower (części), ze wskaźnikiem kroku i przyciskami Wstecz / Dalej.
 - Części roweru jako karty z większymi opisami: co robi dana część i co zmienia się po lewej (np. miękkie) i prawej (np. twarde) stronie suwaka, aktywna strona podświetlona. Wyniki roweru z opisami, co oznacza każdy.

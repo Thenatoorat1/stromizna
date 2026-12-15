@@ -45,7 +45,7 @@ function makeTrack(){
  const clear=s=>jumps.every(j=>s<j.s-22||s>j.s+j.L+28)&&drops.every(j=>s<j.s-14||s>j.s+24);
  for(let s=70;s<LEN-30;s+=16+r()*26) if(clear(s)&&(!RT||r()<.45)) add({s,d:(r()<.5?-1:1)*(.5+r()*(HW-1.2))*dm(s),r:.42+r()*.25,rock:true});
 if(RT)for(let s=-10;s<LEN+120;s+=.5){const side=r()<.5?-1:1,dd=HW+(RT.ditch&&side>0?2.6:RT.rabka?1.9:1.3)+Math.pow(r(),1.4)*36;add({s:s+r()*.5,d:clamp(side*dd*dm(s),-46,46),r:.2,sc:.75+r()*.7,rot:r()*6.3,beech:r()<(RT.rabka?.42:.3)})}
- else for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:.38,sc:.7+r()*.8,rot:r()*6.3})}
+ else for(let s=-10;s<LEN+120;s+=biome?3.2:1.15){const side=r()<.5?-1:1;add({s:s+r(),d:clamp(side*(HW+1.8+Math.pow(r(),1.6)*(biome?30:34))*dm(s),-46,46),r:biome?.34:.3,sc:biome?.7+r()*.8:.7+r()*.6,rot:r()*6.3,beech:!biome&&r()<.3,cact:biome?(r()<.4?1:2):0})}
  const rb=rng(seed*13+biome+5);
  for(let s=25;s<LEN+100;s+=4+rb()*9){const side=rb()<.5?-1:1,sz=.3+Math.pow(rb(),2)*1.2;add({s:s+rb()*3,d:clamp(side*(HW+1.4+Math.pow(rb(),1.5)*17)*dm(s),-46,46),r:sz/1.15,rock:true})}
  T={p,jumps,drops,obs,bucket};
@@ -122,6 +122,13 @@ function beechFoliage(){const r=rng(23),cards=[];
  return cardsGeo(cards)}
 function plantGeo(){const cards=[],r=rng(5);for(let i=0;i<3;i++){const a=i*2.1,d=V(Math.cos(a),0,Math.sin(a)),n=V(0,1,0);cards.push({o:V(0,.18+i*.04,0),d:d.clone().applyAxisAngle(V(0,1,0),0),n,L:1.3,W:1.3,cen:true});}
  for(let i=0;i<2;i++){const a=i*3.1+.7,d=V(Math.cos(a),.6,Math.sin(a)).normalize();cards.push({o:V(0,.3,0),d,n:V(-Math.sin(a),0,Math.cos(a)),L:1.1,W:1.1,cen:true})}return cardsGeo(cards)}
+function starGeo(n,W,H){const P=[],N=[],U=[],I=[];for(let i=0;i<n;i++){const a=i/n*Math.PI,x=Math.cos(a)*W/2,z=Math.sin(a)*W/2,k=P.length/3;P.push(-x,0,-z,x,0,z,x,H,z,-x,H,-z);U.push(0,0,1,0,1,1,0,1);for(let j=0;j<4;j++)N.push(0,1,0);I.push(k,k+1,k+2,k,k+2,k+3)}return gmesh(P,N,U,I)}
+let vegA=null;
+function vegAssets(){if(vegA)return vegA;
+ const T=n=>{const t=ldTex('assets/veg/'+n+'.png',THREE.sRGBEncoding);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t},fm=(n,c)=>new THREE.MeshStandardMaterial({map:T(n),color:c,alphaTest:.45,side:THREE.DoubleSide,roughness:1});
+ vegA={grass:starGeo(3,1.2,1.15),grassM:fm('grass',0xe6f0dc),flower:starGeo(2,.9,.95),flowerM:fm('flowers',0xffffff),shrub:starGeo(3,1.9,1.7),shrubM:fm('shrub',0xdfe9d4),fern:starGeo(3,1.5,1.35),fernM:fm('fern',0xe3ecd8),
+  dry:starGeo(3,1.3,1.3),dryM:fm('drygrass',0xf0e6d2),opun:starGeo(2,1.5,1.6),opunM:fm('opuntia',0xf0f0e4),sag:starGeo(2,2.2,5.4),sagM:fm('saguaro',0xf0f0e4)};
+ return vegA}
 let forestA=null;
 function forestAssets(){if(forestA)return forestA;
  const T=(u,e)=>ldTex('assets/forest/'+u,e),rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},sRGB=THREE.sRGBEncoding;
@@ -175,13 +182,18 @@ function buildWorld(){
   const xy=(o,dy)=>[cx(o.s)+o.d,ground(o.s,o.d,1)+dy,-o.s];
   if(RT){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc,o.rot]);
    FA.beechM.color.setHex(RT.rabka?0xf0b060:0xe3ead8);inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
-  else inst(treeG,veg,here.filter(o=>!o.rock).map(o=>[...xy(o,-.2),o.sc,o.rot]),true);
+  else if(!biome){const FA=forestA||forestAssets(),tr=here.filter(o=>!o.rock),sp=tr.filter(o=>!o.beech).map(o=>[...xy(o,-.2),o.sc*.85,o.rot]),be=tr.filter(o=>o.beech).map(o=>[...xy(o,-.2),o.sc*.85,o.rot]);
+   FA.beechM.color.setHex(0xe3ead8);inst(FA.spruceTrunk,FA.barkM,sp,true);inst(FA.spruceF,FA.spruceM,sp,true,1);inst(FA.beechTrunk,FA.beechBarkM,be,true);inst(FA.beechF,FA.beechM,be,true,1)}
+  else{const VA=vegAssets(),tr=here.filter(o=>!o.rock),sg=tr.filter(o=>o.cact===1).map(o=>[...xy(o,-.05),o.sc*.8,o.rot]),op=tr.filter(o=>o.cact!==1).map(o=>[...xy(o,-.05),o.sc*.9,o.rot]);inst(VA.sag,VA.sagM,sg,false,1);inst(VA.opun,VA.opunM,op,false,1)}
   inst(rockG,rockM,here.filter(o=>o.rock).map(o=>[...xy(o,.12),o.r*1.15,o.s]),true);
   const rr=rng(seed+s0*13),stones=[],tufts=[];
   for(let i=0;i<(biome?160:RT?450:1300);i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW+.2+rr()*rr()*18)*dm(s);tufts.push([cx(s)+d,ground(s,d)-.03,-s,.7+rr()*1.1,rr()*6])}
   for(let i=0;i<90;i++){const s=s0+rr()*C,d=(rr()<.5?-1:1)*(HW-.5+rr()*rr()*14)*dm(s);stones.push([cx(s)+d,ground(s,d),-s,.07+rr()*rr()*(Math.abs(d)>HW+2?.23:.2),rr()*6,rr()])}
   if(RT){const FA=forestA||forestAssets(),pl=[];for(let i=0;i<190;i++){const s=s0+rr()*C;let d=(rr()<.5?-1:1)*(HW+.4+rr()*rr()*16)*dm(s);if(RT.ditch&&d>0&&d<(HW+2.6)*dm(s))d+=2.2*dm(s);pl.push([cx(s)+d,ground(s,d)-.02,-s,.55+rr()*.9,rr()*6])}inst(FA.plant,FA.plantM,pl,false,1)}
-  inst(tuftG,tuftM,tufts,false);inst(rockG,rockM,stones,false);
+  {const VA=vegAssets(),near=(n,f,lo,hi,x0)=>{const L=[];for(let i=0;i<n;i++){const s=s0+rr()*C;let d=(rr()<.5?-1:1)*(HW+x0+rr()*rr()*f)*dm(s);if(RT&&RT.ditch&&d>0&&d<(HW+2.6)*dm(s))d+=2.2*dm(s);L.push([cx(s)+d,ground(s,d)-.03,-s,lo+rr()*(hi-lo),rr()*6])}return L};
+   if(biome){inst(VA.dry,VA.dryM,near(260,22,.7,1.5,.3),false,1);inst(VA.dry,VA.dryM,near(60,6,.5,1,.1),false,1)}
+   else{inst(VA.grass,VA.grassM,near(RT?260:700,18,.7,1.5,.2),false,1);inst(VA.grass,VA.grassM,near(RT?90:200,3,.5,1,.05),false,1);inst(VA.flower,VA.flowerM,near(RT?55:90,9,.6,1.1,.3),false,1);inst(VA.shrub,VA.shrubM,near(RT?26:30,24,.8,1.6,1.8),false,1);inst(VA.fern,VA.fernM,near(RT?50:20,16,.7,1.3,.8),false,1)}}
+  inst(rockG,rockM,stones,false);
   scene.add(g);chunks.push({s0,g});
  }
  const gate=(s,text,col)=>{const y=ground(s,0),x=cx(s),g=new THREE.Group();for(const d of [-HW-.3,HW+.3]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,4.4),mat(0x222222));p.position.set(d,2.2,0);p.castShadow=true;g.add(p)}
