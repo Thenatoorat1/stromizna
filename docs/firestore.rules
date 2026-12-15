@@ -6,7 +6,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function runColl(col) {
-      return col in ['stromizna_stary_singiel','stromizna_pascia_gora_access','stromizna_macicielka','stromizna_zazdrosnica','stromizna_wloczykij'];
+      return col in ['stromizna_stary_singiel','stromizna_pascia_gora_access','stromizna_macicielka','stromizna_zazdrosnica','stromizna_wloczykij','stromizna_macicielka_2'];
     }
     function okTime(d) {
       return d.t is int && d.t * 1000 < request.time.toMillis() + 600000 && d.t * 1000 > request.time.toMillis() - 2592000000;

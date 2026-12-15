@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Zamienia ślad GPX na mapę gry:
+"""(--exact: wersja bez filtrów, patrz niżej)
+Zamienia ślad GPX na mapę gry:
   python3 tools/bake_map.py slad.gpx assets/maps/nazwa.json "Nazwa" [--reverse]
 --reverse odwraca kierunek (np. dojazd pod górę -> zjazd).
 Teren: kafelki wysokości Terrarium (AWS). Gra ma oś prostą (s w dół, d w bok), więc zakręty są
@@ -10,6 +11,7 @@ import numpy as np
 from PIL import Image
 gpx,out,name=sys.argv[1],sys.argv[2],sys.argv[3]
 REV="--reverse" in sys.argv
+EXACT="--exact" in sys.argv  # bez wygładzania i filtrów: kąty i wysokości dokładnie z GPX (tylko resampling co 1 m i twardy limit kąta względem osi)
 PHI=1.05  # maks. odchylenie kierunku od osi gry (rad)
 pts=[(float(a),float(b),float(c)) for a,b,c in re.findall(r'<trkpt lat="([\d.\-]+)" lon="([\d.\-]+)">\s*<ele>([\d.\-]+)</ele>',open(gpx,encoding='utf8').read())]
 if REV:pts=pts[::-1]
@@ -21,20 +23,23 @@ def gs(a,sig):
 seg=np.hypot(*np.diff(E,axis=0).T);arc=np.concatenate([[0],np.cumsum(seg)])
 keep=np.concatenate([[True],seg>.05]);E=E[keep];ele=ele[keep];arc=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(E,axis=0).T))])
 A=float(arc[-1]);aa=np.arange(0,A,1.0)
-X=gs(np.interp(aa,arc,E[:,0]),2.5);Y=gs(np.interp(aa,arc,E[:,1]),2.5)
+X=np.interp(aa,arc,E[:,0]) if EXACT else gs(np.interp(aa,arc,E[:,0]),2.5);Y=np.interp(aa,arc,E[:,1]) if EXACT else gs(np.interp(aa,arc,E[:,1]),2.5)
 def med(a,k):
     h=k//2;p=np.pad(a,h,mode='edge');return np.array([np.median(p[i:i+k]) for i in range(len(a))])
-Z=gs(med(np.interp(aa,arc,ele),21),9.0)   # mediana usuwa skoki GPS, potem wygładzenie
-th=gs(np.unwrap(np.arctan2(np.gradient(Y),np.gradient(X))),4.0)
+Z=np.interp(aa,arc,ele) if EXACT else gs(med(np.interp(aa,arc,ele),21),9.0)   # mediana usuwa skoki GPS, potem wygładzenie
+th=np.unwrap(np.arctan2(np.gradient(Y),np.gradient(X)))
+if not EXACT:th=gs(th,4.0)
 ref=gs(th,120.0)
-phi=PHI*np.tanh((th-ref)/PHI)       # kierunek w grze względem osi s (+ = w lewo)
+phi=np.clip(th-ref,-1.45,1.45) if EXACT else PHI*np.tanh((th-ref)/PHI)
+if EXACT:print('zakręty przycięte do +-83 stopni względem osi:',round(float((np.abs(th-ref)>1.45).mean()*100),1),'% trasy; maks. odchylenie',round(float(np.degrees(np.abs(th-ref).max())),1),'stopni')       # kierunek w grze względem osi s (+ = w lewo)
 psi=th-phi                          # kierunek osi gry w świecie rzeczywistym
 sg=np.cumsum(np.cos(phi))-np.cos(phi[0]);cxa=-np.cumsum(np.sin(phi))+np.sin(phi[0])
 L=float(sg[-1]);ss=np.arange(0,int(L)+1,1.0)
 cx_s=np.interp(ss,sg,cxa);ele_s=np.interp(ss,sg,Z);a_s=np.interp(ss,sg,aa)
-for i in range(1,len(ele_s)):ele_s[i]=min(ele_s[i],ele_s[i-1]+.10)   # podjazdy ograniczone do 10% (zjazd w grze)
-ele_s=gs(ele_s,6.0)
-cx_s=gs(cx_s,2.0)
+if not EXACT:
+    for i in range(1,len(ele_s)):ele_s[i]=min(ele_s[i],ele_s[i-1]+.10)   # podjazdy ograniczone do 10% (zjazd w grze)
+    ele_s=gs(ele_s,6.0)
+    cx_s=gs(cx_s,2.0)
 # kafelki wysokości
 Zt=14
 def tile(la,lo):

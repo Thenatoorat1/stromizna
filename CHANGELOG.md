@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.33.0
+- Nowa trasa Rabka Trails: „Mącicielka 2” (menu Rabka-Zdrój, Krzywoń). Zbake'owana z GPX z mapy.com w trybie `--exact` (nowa opcja `tools/bake_map.py`): bez wygładzania punktów, bez filtra medianowego i wygładzania wysokości, bez ograniczenia podjazdów. Wysokości z pola `ele` GPX, kąty zakrętów z oryginalnego śladu; resampling tylko do kroku 1 m (interpolacja liniowa między punktami GPX), a oś gry wymaga twardego limitu kąta ±83° względem osi zjazdu. Dotychczasowa Mącicielka bez zmian.
+- Reguły `docs/firestore.rules`: dopisana kolekcja wyników `stromizna_macicielka_2` (do ponownego opublikowania w konsoli, żeby działał globalny Hiscore tej trasy).
+
 ## 0.32.0
 - Multiplayer: host ustawia limit graczy od 2 do 6 (domyślnie 4). Duchy o zbliżonym kolorze stroju dostają automatycznie przesunięty odcień, a kropki na minimapie mają ten sam kolor co rower. Duchy dalej niż 220 m są ukrywane (wydajność).
 - Pokój z hasłem: opcjonalne hasło przy „Utwórz pokój” (szyfruje sygnalizację Trystero, bez hasła nie da się wejść), przy „Dołącz” wpisuje się hasło pokoju z kłódką.
