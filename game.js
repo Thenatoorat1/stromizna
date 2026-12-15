@@ -815,7 +815,7 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){{const s=$('sum');s&&(s.hidden=true)}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function start(){{const s=$('sum');s&&(s.hidden=true);$('sumBtns').hidden=true}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
 function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
@@ -826,7 +826,7 @@ function end(won){
  const tl=P.tl||[],tsum=tl.reduce((a,t)=>a+t.p,0),bt=tl.reduce((a,t)=>t.p>a.p?t:a,{p:0,n:''});
  try{if(bt.p>0){const mp=RT&&MAPS.find(x=>x.name===RT.short);(SV.tricks||(SV.tricks=[])).push({n:SV.name||'Kolarz',tr:bt.n,p:bt.p,m:RT?RT.short:'Losowa góra',v:VERSION,ts:Date.now()});SV.tricks.sort((a,b)=>b.p-a.p);SV.tricks=SV.tricks.slice(0,100);save();if(mp&&window.HS&&!(typeof TUT!=='undefined'&&TUT.on))HS.submitTrick({name:SV.name||'Kolarz',map:mp.id,trick:bt.n,pts:bt.p,version:VERSION,t:Math.floor(Date.now()/1000)})}}catch(e){}
  const sumHtml=`<h3>Podsumowanie zjazdu</h3><div class="sumr"><span>Czas</span><b>${clock(P.time)}</b></div><div class="sumr"><span>Życia</span><b>${P.lives} z 3</b></div><div class="sumr"><span>Punkty razem</span><b>${score}</b></div><div class="lbl">Triki (${tl.length}), razem ${tsum} pkt</div>`+(tl.length?'<ul class="suml">'+tl.slice(0,12).map(t=>`<li><span>${t.n.replace(/[&<>]/g,'')}</span><b>+${t.p}</b></li>`).join('')+(tl.length>12?`<li><span>…i ${tl.length-12} innych</span><b></b></li>`:'')+'</ul>':'<p class="chint">Brak trików w tym zjeździe. Skocz (Spacja), a w powietrzu użyj Q i E.</p>');
- menu();mode='over';$('go').textContent='Jeszcze raz';$('sum').innerHTML=sumHtml;$('sum').hidden=false;
+ menu();mode='over';$('go').textContent='Jeszcze raz';$('sum').innerHTML=sumHtml;$('sum').hidden=false;$('sumBtns').hidden=false;
  $('intro').textContent=(won?`Meta! Czas ${clock(P.time)}, zostało żyć: ${P.lives}.`:`Koniec wyprawy po ${Math.round(P.s)} m.`)+` Wynik: ${score}${score>best?' (nowy rekord)':`, rekord: ${best}`}.`;
 }
 function rebuild(){seedEl.textContent=RT?'—':seed;buildWorld();P=freshP();camera.position.set(cx(0)+3,P.y+2,-7);if(mode==='over'){mode='menu';$('go').textContent='Zjeżdżaj'}}

@@ -1,7 +1,7 @@
 /* Ekrany: tytuł, kreator postaci, hiscore, ustawienia, credits, pauza. Wczytywany po game.js (współdzieli globalne). */
 const UI=(()=>{
  const SCR=['title','char','scores','settings','credits','pause','menu'];
- let ret='title',bikeEdit=false;const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
+ let ret='title',bikeEdit=false,bikeRet='pause';const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
  const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char')document.body.classList.remove('lower');$('bMenu').hidden=!(mode==='play'&&id===null)};
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};
  /* dźwięk */
@@ -16,8 +16,10 @@ const UI=(()=>{
  $('pSet').onclick=()=>{ret='pause';go('settings')};
  $('pRestart').onclick=()=>{start()};
  $('pRoute').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();menuArea(null);go('menu')};
- $('pBike').onclick=()=>{bikeEdit=true;go('char');charStep(2)};
+ $('pBike').onclick=()=>{bikeRet='pause';bikeEdit=true;go('char');charStep(2)};
  $('pMain').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();go('title')};
+ $('sRoute').onclick=()=>menuArea(null);
+ $('sBike').onclick=()=>{bikeRet='menu';bikeEdit=true;go('char');charStep(2)};
  /* tytuł */
  $('mStart').onclick=()=>{audioInit();au&&au.c.resume();go('char')};
  $('mHi').onclick=()=>go('scores');
@@ -26,7 +28,7 @@ const UI=(()=>{
  $('hBack').onclick=$('crBack').onclick=()=>go('title');
  $('sBack').onclick=()=>go(ret);
  $('rBack').onclick=()=>menuBack();
- $('cBack').onclick=()=>{if(bikeEdit){bikeEdit=false;go('pause');return}if(cst>0)charStep(cst-1);else go('title')};
+ $('cBack').onclick=()=>{if(bikeEdit){bikeEdit=false;go(bikeRet);return}if(cst>0)charStep(cst-1);else go('title')};
  $('cNext').onclick=()=>{SV.name=($('pname').value||'').trim().slice(0,14);save();if(cst<2){charStep(cst+1);return}BK=BS();if(bikeEdit){bikeEdit=false;start();return}menuArea(null);go('menu')};
  /* hiscore */
  const clk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
