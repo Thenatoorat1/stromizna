@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.27.4
+- Ekran po zjeździe: dodany przycisk „Menu główne” (wraca na ekran tytułowy).
+
 ## 0.27.3
 - Po zjeździe (meta albo utrata żyć) pod Podsumowaniem są przyciski „Do wyboru trasy” (wraca do wyboru góry) i „Ustawienia roweru” (zatwierdzenie zaczyna zjazd od nowa, „Wróć” wraca do tego ekranu).
 
