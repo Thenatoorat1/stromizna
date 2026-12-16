@@ -118,7 +118,7 @@ button{font:700 20px var(--f);color:var(--paper);background:var(--panel);border:
 button[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
 button:focus-visible{outline:3px solid var(--ok)}
 #go{background:var(--hot);border-color:var(--hot);color:#160800;font-size:26px;padding:11px 34px}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:17px;opacity:.9}.keys b{color:var(--ok)}
+.kbx{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;font-size:16px;margin-bottom:6px}.kbx .kn.bad{color:var(--bad,#ff8a70)}.kbx button{min-width:78px;padding:6px 10px;font-size:15px}.kbx button.cap{outline:2px solid var(--ok);background:rgba(255,255,255,.15)}#keysMsg{min-height:1.3em}.keys{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:17px;opacity:.9}.keys b{color:var(--ok)}
 #back{position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:5;padding:14px 22px;border-radius:999px;border:2px solid #fff;background:rgba(255,90,31,.92);color:#fff;font:700 20px var(--f);pointer-events:auto;touch-action:manipulation}
 #touch{position:fixed;inset:0;pointer-events:none}
 #stick,#touch button{pointer-events:auto;position:absolute;touch-action:none;border-radius:50%}
@@ -152,7 +152,7 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <div class="c" id="msg"></div><svg id="warn" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6 L94 82 L6 82 Z" fill="#f6a800" stroke="#111" stroke-width="7" stroke-linejoin="round"/><path d="M43 30h14l-3 30h-8z" fill="#111"/><circle cx="50" cy="69" r="5" fill="#111"/></svg>
  <canvas id="mini"></canvas>
 </div>
-<button id="back" hidden>Wróć na trasę (T)</button>
+<button id="back" hidden>Wróć na trasę</button>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="bQ">Trik Q</button><button id="bE">Trik E</button><button id="bJ">Skok</button><button id="bB">Hamuj</button><button id="bKL">◀ Kop</button><button id="bKR">Kop ▶</button></div>
 <div id="ver"></div>
 <div id="title" class="layer scr"><div class="box">
@@ -189,7 +189,7 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
   <label id="mpMaxL"><span class="chint">Maks. graczy</span><select id="mpMax"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
   <label id="mpLvL"><span class="chint">Życia</span><select id="mpLv"><option value="1">Z życiami (3, po utracie odpadasz)</option><option value="0">Bez żyć (wywrotka tylko kosztuje czas)</option></select></label>
   <p class="chint" id="mpSt"></p>
-  <p class="chint">Podczas wyścigu: Z / X kopniak w lewo / prawo (na telefonie przyciski po lewej). Przy zderzeniu rowerzyści się odpychają.</p>
+  <p class="chint">Podczas wyścigu: <span id="kbKick"></span> kopniak w lewo / prawo (na telefonie przyciski po lewej). Przy zderzeniu rowerzyści się odpychają.</p>
   <div class="row"><button id="mpGo" class="big1">Start wyścigu</button><button id="mpLeave">Wyjdź</button></div></div>
 </div></div>
 <div id="mpSpec" hidden><button id="mpSpL">◀</button><span>Obserwujesz: <b id="mpSpecN"></b></span><button id="mpSpR">▶</button><button id="mpSpX">☰ Wyjdź</button></div><div id="mpCount" hidden></div><div id="mpPos" hidden></div>
@@ -200,13 +200,11 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <div class="lbl">Muzyka</div><div class="row"><input type="range" id="sMus" min="0" max="100"></div>
  <div class="lbl">Efekty dźwiękowe</div><div class="row"><input type="range" id="sSfx" min="0" max="100"></div>
  <div class="row"><button id="sMute">Dźwięk: wł.</button><button id="sQ">Grafika: wysoka</button><button id="sTut">Tutorial: pokaż przy starcie</button></div>
- <div class="lbl">Sterowanie</div>
- <div class="keys">
-  <b>A / D</b><span>skręt</span><b>W</b><span>pedałuj, w locie przechył w przód</span><b>S</b><span>wheelie: trzymaj znacznik w zielonym polu paska; w locie przechył w tył</span><b>Ctrl</b><span>hamulec</span><b>N</b><span>muzyka wł./wył.</span><b>T</b><span>wróć na trasę (po zjechaniu)</span>
-  <b>Spacja</b><span>przytrzymaj i puść: im dłużej, tym wyższy skok</span><b>E</b><span>whip; <b style="color:var(--paper)">E + A / D</b> obrót roweru w lewo / prawo (dokończ pełny obrót przed lądowaniem)</span><b>Q</b><span>bez rąk; <b style="color:var(--paper)">Q + W</b> superman, <b style="color:var(--paper)">Q + S</b> can-can, <b style="color:var(--paper)">Q + A / D</b> tabletop (puść przed lądowaniem)</span>
-  <b>S w locie</b><span>przytrzymaj długo: salto</span><b>C · R · M</b><span>kamera · od nowa · menu</span>
- </div>
-
+ <div class="lbl">Sterowanie klawiaturą</div>
+ <p class="chint">Kliknij klawisz, potem naciśnij nowy (Esc anuluje, Backspace czyści). Każda czynność ma dwa miejsca. Przejęty klawisz zostaje zabrany poprzedniej czynności. Na telefonie przyciski ekranowe działają bez zmian.</p>
+ <div id="keysBox" class="kbx"></div><p class="chint" id="keysMsg"></p>
+ <div class="row"><button id="keysReset">Przywróć domyślne klawisze</button></div>
+ <p class="chint">Triki w locie: <span id="kbCombo"></span></p>
  <div class="row"><button id="sBack">Wstecz</button></div>
 </div></div>
 <div id="credits" class="layer scr" hidden><div class="box wide"><h2>Credits</h2>
@@ -231,6 +229,6 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script>const VERSION="0.35.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.36.0";document.write('<script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

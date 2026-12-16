@@ -256,9 +256,9 @@ function uiMap(sd){const v=$$('mpMap').value,lv=$$('mpLv').value==='0'?0:1,mx=+$
  $$('mpMap').onchange=$$('mpLv').onchange=$$('mpMax').onchange=()=>{if(!host)return;map=uiMap(1);maxP=map.mx;bcastLobby();renderLobby();pushRoomSoon()};
  $$('mpGo').onclick=startRace;
  let xT=0;const exitAsk=()=>{if(!spec)return;const b=$$('mpSpX');if(xT){clearTimeout(xT);xT=0;b.textContent='☰ Wyjdź';$$('mpExit').onclick();return}b.textContent='Na pewno? Wyjdź z wyścigu';xT=setTimeout(()=>{xT=0;b.textContent='☰ Wyjdź'},3500)};
- $$('mpSpX').onclick=exitAsk;addEventListener('keydown',e=>{if(spec&&e.code==='Escape')exitAsk()});
+ $$('mpSpX').onclick=exitAsk;addEventListener('keydown',e=>{if(spec&&KEYS.is('pause',e.code))exitAsk()});
  $$('mpSpL').onclick=()=>cycleSpec(-1);$$('mpSpR').onclick=()=>cycleSpec(1);
- addEventListener('keydown',e=>{if(!spec||e.repeat)return;if(e.code==='ArrowLeft'||e.code==='KeyA')cycleSpec(-1);if(e.code==='ArrowRight'||e.code==='KeyD')cycleSpec(1)});
+ addEventListener('keydown',e=>{if(!spec||e.repeat)return;if(KEYS.is('left',e.code))cycleSpec(-1);if(KEYS.is('right',e.code))cycleSpec(1)});
  $$('mpAgain').onclick=backToRoom;
  $$('mpExit').onclick=()=>{leave();$$('mpRes').hidden=true;mode='menu';$$('hud').hidden=true;$$('touch').hidden=true;rebuild();UI.go('title')};
  const oldMain=$$('pMain').onclick;$$('pMain').onclick=()=>{if(on||room)leave();oldMain()};

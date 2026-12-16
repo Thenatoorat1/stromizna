@@ -628,12 +628,35 @@ function thud(v,f){if(!au)return;const s=au.c.createBufferSource(),fl=au.c.creat
 
 /* ---------- sterowanie ---------- */
 const keys={},touch={x:0,y:0,j:false,q:false,e:false,b:false};
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play'))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyT')backOnTrack();if(e.code==='KeyN'){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyR'&&mode!=='menu'&&!(typeof MP!=='undefined'&&(MP.on||MP.room)))start();if((e.code==='KeyM'||e.code==='Escape')&&mode==='play')UI.pause()});
+/* Sterowanie klawiaturą: konfigurowalne w Ustawieniach, zapis w localStorage 'stromizna.keys' (po e.code, dwa miejsca na akcję) */
+const KEYS=(()=>{
+ const ACT=[['left','Skręt w lewo',['KeyA','ArrowLeft']],['right','Skręt w prawo',['KeyD','ArrowRight']],['fwd','Pedałuj / przechył w przód',['KeyW','ArrowUp']],['back','Wheelie / przechył w tył / salto',['KeyS','ArrowDown']],['jump','Skok (przytrzymaj i puść)',['Space',null]],['brake','Hamulec',['ControlLeft','ControlRight']],['trickE','Trik E (whip, spin)',['KeyE',null]],['trickQ','Trik Q (bez rąk, figury)',['KeyQ',null]],['kickL','Kopniak w lewo (multiplayer)',['KeyZ',null]],['kickR','Kopniak w prawo (multiplayer)',['KeyX',null]],['track','Wróć na trasę',['KeyT',null]],['cam','Kamera',['KeyC',null]],['music','Muzyka wł./wył.',['KeyN',null]],['restart','Zacznij od nowa',['KeyR',null]],['pause','Pauza / menu',['KeyM','Escape']]];
+ const def=()=>{const o={};ACT.forEach(a=>o[a[0]]=a[2].slice());return o};
+ let map=def();const lay={};
+ try{const s=JSON.parse(localStorage.getItem('stromizna.keys')||'null');if(s)ACT.forEach(a=>{const v=s[a[0]];if(Array.isArray(v))map[a[0]]=[v[0]||null,v[1]||null].map(c=>typeof c==='string'?c:null)})}catch(e){}
+ const save=()=>{try{localStorage.setItem('stromizna.keys',JSON.stringify(map))}catch(e){}};
+ try{navigator.keyboard&&navigator.keyboard.getLayoutMap().then(m=>{m.forEach((v,k)=>lay[k]=v.length===1?v.toUpperCase():v)})}catch(e){}
+ const NM={Space:'Spacja',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',ControlLeft:'Ctrl',ControlRight:'Ctrl',ShiftLeft:'Shift',ShiftRight:'Shift',AltLeft:'Alt',AltRight:'Alt',Escape:'Esc',Enter:'Enter',NumpadEnter:'Enter',Backspace:'Backspace',CapsLock:'Caps Lock',Minus:'-',Equal:'=',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backslash:'\\',BracketLeft:'[',BracketRight:']',Backquote:'`'};
+ const label=c=>{if(!c)return '';if(NM[c])return NM[c];if(lay[c])return lay[c];let m;if(m=/^Key(.)$/.exec(c))return m[1];if(m=/^Digit(\d)$/.exec(c))return m[1];if(m=/^Numpad(.+)$/.exec(c))return 'Num '+m[1].replace('Add','+').replace('Subtract','-').replace('Multiply','*').replace('Divide','/').replace('Decimal',',');return c};
+ const codes=a=>(map[a]||[]).filter(Boolean);
+ const n=a=>{const l=[...new Set(codes(a).map(label))];return l.length?l.join(' / '):'—'};
+ const p=a=>{const c=codes(a)[0];return c?label(c):'—'};
+ const down=a=>codes(a).some(c=>keys[c])?1:0;
+ const is=(a,code)=>codes(a).includes(code);
+ const bound=new Set();const rb=()=>{bound.clear();ACT.forEach(a=>codes(a[0]).forEach(c=>bound.add(c)))};rb();
+ const forbidden=c=>/^F\d+$/.test(c)||/^(Tab|MetaLeft|MetaRight|ContextMenu|OSLeft|OSRight)$/.test(c);
+ /* przypisz: zwraca listę akcji, którym zabrano ten klawisz (konflikt) */
+ const set=(a,i,c)=>{const lost=[];ACT.forEach(x=>{if(x[0]===a)return;map[x[0]].forEach((v,j)=>{if(v===c){map[x[0]][j]=null;lost.push(x[1])}})});map[a].forEach((v,j)=>{if(v===c&&j!==i)map[a][j]=null});map[a][i]=c;save();rb();return lost};
+ const clear=(a,i)=>{map[a][i]=null;save();rb()};
+ const reset=()=>{map=def();save();rb()};
+ return{ACT,n,p,down,is,label,set,clear,reset,forbidden,get map(){return map},has:c=>bound.has(c),missing:()=>ACT.filter(a=>!codes(a[0]).length).map(a=>a[1])};
+})();
+const typing=e=>{const t=e.target&&e.target.tagName;return t==='INPUT'||t==='SELECT'||t==='TEXTAREA'};
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow')||(e.ctrlKey&&mode==='play')||(mode==='play'&&KEYS.has(e.code)))e.preventDefault();keys[e.code]=true;if(e.repeat||typing(e))return;if(KEYS.is('track',e.code))backOnTrack();if(KEYS.is('music',e.code)){musicOn=!musicOn;say(musicOn?'Muzyka: wł.':'Muzyka: wył.')}if(KEYS.is('cam',e.code))camMode=(camMode+1)%3;if(KEYS.is('restart',e.code)&&mode!=='menu'&&!(typeof MP!=='undefined'&&(MP.on||MP.room)))start();if(KEYS.is('pause',e.code)&&mode==='play')UI.pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function input(){
- const k=(...a)=>a.some(c=>keys[c])?1:0;
- let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+touch.x, y=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+touch.y, j=!!keys.Space||touch.j, q=!!keys.KeyQ||touch.q, e=!!keys.KeyE||touch.e, kl=!!keys.KeyZ||touch.kl, kr=!!keys.KeyX||touch.kr, b=!!(keys.ControlLeft||keys.ControlRight)||touch.b;
+ const D=KEYS.down;let x=D('right')-D('left')+touch.x, y=D('fwd')-D('back')+touch.y, j=!!D('jump')||touch.j, q=!!D('trickQ')||touch.q, e=!!D('trickE')||touch.e, kl=!!D('kickL')||touch.kl, kr=!!D('kickR')||touch.kr, b=!!D('brake')||touch.b;
  const pad=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p);
  if(pad){const dz=v=>Math.abs(v)<.15?0:v;x+=dz(pad.axes[0]);y+=-dz(pad.axes[1])+(pad.buttons[7]?.value||0);b=b||(pad.buttons[6]?.value||0)>.3;j=j||pad.buttons[0]?.pressed;q=q||pad.buttons[2]?.pressed;e=e||pad.buttons[1]?.pressed}
  return{x:clamp(x,-1,1),y:clamp(y,-1,1),j,q,e,b,kl,kr};
