@@ -155,9 +155,9 @@ function uiMap(sd){const v=$$('mpMap').value,lv=$$('mpLv').value==='0'?0:1,mx=+$
  const interp=(g,now)=>{const b=g.buf;if(!b.length)return;const t=now-110;let i=b.length-1;while(i>0&&b[i-1].t>t)i--;
   const A=b[Math.max(0,i-1)],B=b[i];let k=B.t>A.t?(t-A.t)/(B.t-A.t):1;k=k<0?0:k>1?1:k;if(B.t-A.t>700)k=1;
   const Q=g.Q;KEYS.forEach((key,j)=>{Q[key]=lerp(A.a[j],B.a[j],k)});for(let j=0;j<5;j++)Q.tk[j]=lerp(A.a[26+j],B.a[26+j],k);
-  Q.crashT=B.a[14];Q.air=!!B.a[31];g.ok=true}
+  Q.crashT=B.a[14];Q.air=!!B.a[31];Q.sl=lerp(A.a[32]||0,B.a[32]||0,k);Q.sy=lerp(A.a[33]||0,B.a[33]||0,k);g.ok=true}
  /* ---------- co klatkę ---------- */
- function snapshot(){const a=KEYS.map(k=>+(+P[k]||0).toFixed(3));for(let j=0;j<5;j++)a.push(+(P.tk[j]||0).toFixed(2));a.push(P.air?1:0);return a}
+ function snapshot(){const a=KEYS.map(k=>+(+P[k]||0).toFixed(3));for(let j=0;j<5;j++)a.push(+(P.tk[j]||0).toFixed(2));a.push(P.air?1:0);a.push(+(P.sl||0).toFixed(2),+(P.sy||0).toFixed(2));return a}
  function tick(dt){
   if(paused)paused=false;
   const now=performance.now();

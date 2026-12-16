@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.35.0
+- Podłoże: sypka nawierzchnia zamiast płaskiej tekstury. Nowa proceduralna tekstura sypkości (kamyki, igły, liście, grudki) z własną mapą normalnych, nakładana w shaderze na trasę i poboczy (siła zależy od nawierzchni: żwir mocniej, ziemia słabiej, blednie z odległością), dwie skale mapy normalnych, ciemniejsze szczeliny. Siatka terenu ma drobne nierówności i niskie wały po bokach koleiny (tylko wizualnie), na trasie leży więcej trójwymiarowych kamyków i patyków. Wszystko w jednej teksturze 512 px i instancjach, bez nowych plików.
+- Zwierzęta animowane: sarna biegnie galopem na dwóch fazach (wyciągnięta i zebrana) z łukiem skoku i pochyleniem; niedźwiedź idzie na dwóch fazach kroku z kołysaniem, a z prawdopodobieństwem 70% (losowanie z ziarna znaku, więc takie samo w multiplayerze) zatrzymuje się na trasie, staje przodem do gracza i patrzy 2-4 s, po czym idzie dalej szybciej. Cały czas jest przeszkodą (zderzenie = wywrotka). Nowe obrazy (Magnific, po pobraniu skasowane z Magnific i kosza): `assets/fauna/deer_run2.png`, `bear2.png`, `bear_look.png`.
+- Ślizg na hamulcu: przytrzymany hamulec przy prędkości powyżej ok. 20 km/h blokuje tylne koło (przestaje się kręcić), tył rowerka wychodzi na bok w stronę skrętu, mniejsza przyczepność, ale kierownica skręca nosem skuteczniej, więc ślizgiem da się sterować, a puszczenie hamulca wraca do normalnej jazdy. Pył, kamyki i grubszy ślad opony z tylnego koła, głośniejszy szur żwiru. Ślizg widać też u innych graczy w multiplayerze (dwa nowe pola w paczce pozycji, na końcu, więc zgodne wstecz).
+- Amortyzatory: większy skok widelca (30 cm) i tylnego zawieszenia, miększe sprężyny z widocznym odbiciem, silniejsze dobicie przy lądowaniu po skoku (zależne od siły uderzenia) i na nierównościach.
+
 ## 0.34.3
 - Ekran Credits: zostały tylko „Pomysł i projekt: Puppet Master” i „Kod: Klaudiusz” (oraz numer wersji).
 

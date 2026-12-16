@@ -3,23 +3,23 @@
    Zwierzę stojące przy trasie ucieka, gdy się zbliżysz; część przebiega przez trasę, wtedy pokazuje się ostrzeżenie. */
 const FAUNA=(()=>{
  const SPR={ /* plik, wysokość lub szerokość w metrach */
-  deerS:['deer_stand',{h:1.25}],deerR:['deer_run',{w:2.1}],hareR:['hare_run',{w:.95}],hareS:['hare_sit',{h:.56}],bear:['bear',{w:2.1}],bird:['bird',{w:1.5}]};
+  deerS:['deer_stand',{h:1.25}],deerR:['deer_run',{w:2.1}],hareR:['hare_run',{w:.95}],hareS:['hare_sit',{h:.56}],bear:['bear',{w:2.1}],deerR2:['deer_run2',{w:2.1}],bear2:['bear2',{w:2.1}],bearL:['bear_look',{h:1.6}],bird:['bird',{w:1.5}]};
  const mats={},geo=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
  const mat=k=>mats[k]||(mats[k]=(()=>{const t=ldTex('assets/fauna/'+SPR[k][0]+'.png',THREE.sRGBEncoding);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:0xe8e8e0})})());
- const ASP={deerS:512/471,deerR:304/512,hareR:259/512,hareS:512/356,bear:295/512,bird:352/512};
+ const ASP={deerS:512/471,deerR:304/512,hareR:259/512,hareS:512/356,bear:295/512,deerR2:301/512,bear2:286/512,bearL:609/400,bird:352/512};
  let warnT=0,warnOn=false,grp=null,list=[],nextT=8,lastBear=-999,clock=0,snd=null,loading=false;
  const NAMES={deer:'sarna',hare:'zając',bear:'niedźwiedź',bird:'ptak'};
  function loadSnd(){if(snd||loading||!au)return;loading=true;snd={};
   for(const k of['deer1','deer2','hare','bird1','bird2','bear','gallop','rockfall'])fetch('assets/audio/'+k+'.mp3?v='+VERSION).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>au.c.decodeAudioData(a,ok,no))).then(b=>{snd[k]=b}).catch(()=>{})}
  function play(k,x,z,vol){const b=snd&&snd[k];if(!b||!au)return;try{const s=au.c.createBufferSource(),g=au.c.createGain(),dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);
   g.gain.value=Math.max(.12,1-d/70)*vol;s.buffer=b;let node=s.connect(g);if(au.c.createStereoPanner){const p=au.c.createStereoPanner(),yaw=camera.rotation.y;p.pan.value=Math.max(-1,Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/14));node=g.connect(p)}node.connect(au.out);s.start()}catch(e){}}
- function ensure(){if(grp&&grp.userData.sc===scene)return;grp=new THREE.Group();grp.userData.sc=scene;scene.add(grp);list=[]}
+ function ensure(){if(grp&&grp.userData.sc===scene)return;['deerR2','bear2','bearL'].forEach(mat);grp=new THREE.Group();grp.userData.sc=scene;scene.add(grp);list=[]}
  function place(a){const m=a.mesh,[f,o]=SPR[a.spr],w=o.w||o.h/ASP[a.spr],h=w*ASP[a.spr];
   const x=cx(a.s)+a.d,z=-a.s,gy=a.type==='bird'?ground(a.s,a.d)+a.alt:ground(a.s,a.d);
   const dx=camera.position.x-x,dz=camera.position.z-z,yaw=Math.atan2(dx,dz),rx=Math.cos(yaw);
   m.position.set(x,gy+a.hop,z);m.rotation.y=yaw;m.rotation.z=a.lean||0;
   const side=a.vd!==0?Math.sign(a.vd*rx):a.face;if(side)a.face=side;
-  m.scale.set(1.25*w*(a.face||1),1.25*h*(a.type==='bird'?.8+.2*Math.sin(clock*20):1),1)}
+  m.scale.set(1.25*w*(a.spr==='bearL'?1:(a.face||1)),1.25*h*(a.type==='bird'?.8+.2*Math.sin(clock*20):1),1)}
  function make(type,spr,s,d){ensure();const a={type,spr,s,d,vd:0,face:Math.random()<.5?1:-1,hop:0,alt:0,t:0,mode:'idle',cross:false,asleep:false,mesh:new THREE.Mesh(geo,mat(spr))};a.mesh.castShadow=false;grp.add(a.mesh);list.push(a);place(a);return a}
  function setSpr(a,spr){a.spr=spr;a.mesh.material=mat(spr)}
  const canyon=()=>biome===1&&!RT;let evs=[],rocks=[],rgrp=null,rgeo=null,rmat=null;
@@ -32,14 +32,14 @@ const FAUNA=(()=>{
   if(!sg||(!det&&Math.random()<.25)){if(Math.random()<.6){const a=make('bird','bird',P.s+Math.max(75,P.v*5.5),-sd*16);a.mode='fly';a.vd=sd*(6+Math.random()*3);a.alt=6+Math.random()*7;a.cross=true;a.cawed=false}return}
   sg.used=true;const sA=sg.s+22+R()*28;if(sA>LEN-35)return;const type=sg.type;
   if(type==='bear'&&clock-lastBear<100)return;
-  if(type==='deer'){const a=make('deer','deerS',sA,sd*off);a.cross=R()<.9;return}
+  if(type==='deer'){const a=make('deer','deerS',sA,sd*off);a.cross=R()<.9;a.R=R;return}
   if(type==='hare'){const a=make('hare','hareS',sA,sd*off);a.cross=R()<.9;return}
-  lastBear=clock;const a=make('bear','bear',sA,sd*(off+1));a.cross=R()<.8;a.vd=0;a.face=-sd}
+  lastBear=clock;const a=make('bear','bear',sA,sd*(off+1));a.cross=R()<.8;a.vd=0;a.face=-sd;a.R=R;a.look=R()<.7;a.lookT=2.2+R()*1.8}
  function trigger(a){ /* zwierzę reaguje na zbliżającego się rowerzystę */
   a.mode='run';const sd=Math.sign(a.d)||1,x=cx(a.s)+a.d,z=-a.s,ax=a.cross?-sd:sd;
   if(a.type==='deer'){setSpr(a,'deerR');a.vd=ax*(8.5+Math.random()*2);play(Math.random()<.5?'deer1':'deer2',x,z,.9);setTimeout(()=>play('gallop',x,z,.5),250)}
   else if(a.type==='hare'){setSpr(a,'hareR');a.vd=ax*(7+Math.random()*2);play('hare',x,z,.9);setTimeout(()=>play('gallop',x,z,.35),200)}
-  else{a.mode='walk';a.vd=ax*(a.cross?1.9:2.3);play('bear',x,z,1)}
+  else{a.mode='walk';a.ax=ax;a.vd=ax*(a.cross?1.9:2.3);play('bear',x,z,1)}
   if(a.cross&&mode==='play'&&Math.abs(a.s-P.s)<90)say(`Uwaga: ${NAMES[a.type]}!`,true)}
  function setWarn(v){if(v!==warnOn){warnOn=v;const w=document.getElementById('warn');w&&w.classList.toggle('on',v)}}
  function reset(){setWarn(false);warnT=0;evs=[];rocks=[];if(rgrp){scene.remove(rgrp);rgrp=null}if(grp){scene.remove(grp);grp=null}list=[];nextT=7+Math.random()*7;clock=0;lastBear=-999}
@@ -65,8 +65,17 @@ const FAUNA=(()=>{
   ensure();loadSnd();rockUpdate(dt);clock+=dt;nextT-=dt;warnT=Math.max(0,warnT-dt);let soon=false;
   if(nextT<=0){nextT=det?.7:3+Math.random()*5;if(list.length<3)spawn()}
   for(let i=list.length-1;i>=0;i--){const a=list[i];a.t+=dt;
-   if(a.mode==='idle'){const dist=a.s-P.s,trig=a.cross?P.v*1.85+8:22+P.v*.8;if(a.cross&&dist<P.v*3.2+16&&dist>-5)soon=true;if(dist<trig&&dist>-5){if(a.cross)warnT=1;trigger(a)}}
-   else{a.d+=a.vd*dt;const run=a.mode==='run';a.hop=run?Math.abs(Math.sin(a.t*(a.type==='deer'?11:14)))*(a.type==='deer'?.55:.32):0;a.lean=run?Math.sin(a.t*11)*.05:0;
+   if(a.mode==='idle'){a.lean=Math.sin(a.t*1.6+i)*.006;const dist=a.s-P.s,trig=a.cross?P.v*1.85+8:22+P.v*.8;if(a.cross&&dist<P.v*3.2+16&&dist>-5)soon=true;if(dist<trig&&dist>-5){if(a.cross)warnT=1;trigger(a)}}
+   else{
+    if(a.mode==='look'){a.lt-=dt;a.vd=0;if(a.lt<=0){a.mode='walk';a.lookDone=true;a.vd=a.ax*2.7;a.t=0;setSpr(a,'bear');play('bear',cx(a.s)+a.d,-a.s,.7)}}
+    else if(a.type==='bear'&&a.mode==='walk'&&a.look&&!a.lookDone&&a.cross&&Math.abs(a.d)<HW*.5&&a.s>P.s+6&&a.s-P.s<P.v*3+34){a.mode='look';a.lt=a.lookT;a.vd=0;setSpr(a,'bearL');play('bear',cx(a.s)+a.d,-a.s,.6)}
+    a.d+=a.vd*dt;const run=a.mode==='run';
+    /* animacja: sarna = galop na dwóch fazach (wyciągnięta, zebrana) + łuk skoku, niedźwiedź = krok na dwóch fazach z kołysaniem, w trybie 'look' stoi przodem do gracza i oddycha */
+    const fc=a.face||1;
+    if(a.type==='deer'&&run){const u=(a.t%.36)/.36;const w=u<.5?'deerR':'deerR2';if(a.spr!==w)setSpr(a,w);a.hop=Math.sin(Math.PI*u)*.5;a.lean=(u<.5?.07:-.09)*fc}
+    else if(a.type==='bear'&&a.mode==='walk'){const sp=Math.abs(a.vd)>2.3?.7:.95,u=(a.t%sp)/sp,w=u<.5?'bear':'bear2';if(a.spr!==w)setSpr(a,w);a.hop=.035*Math.abs(Math.sin(2*Math.PI*u));a.lean=Math.sin(2*Math.PI*u)*.02*fc}
+    else if(a.mode==='look'){a.hop=0;a.lean=Math.sin(a.t*1.3)*.012}
+    else{a.hop=run?Math.abs(Math.sin(a.t*(a.type==='deer'?11:14)))*(a.type==='deer'?.55:.32):0;a.lean=run?Math.sin(a.t*11)*.05:0}
     if(a.mode==='fly'){a.hop=Math.sin(a.t*3)*.3;a.s+=P.v*.35*dt;if(!a.cawed&&Math.abs(a.s-P.s)<45){a.cawed=true;play(Math.random()<.5?'bird1':'bird2',cx(a.s)+a.d,-a.s,.8)}}
     /* kolizja: tylko zwierzę na trasie */
     if(a.mode!=='fly'&&P.crashT<=0&&!a.hit){const dd=Math.abs((cx(P.s)+P.d)-(cx(a.s)+a.d)),ds=Math.abs(P.s-a.s),big=a.type==='bear'?1.1:.8;
