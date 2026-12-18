@@ -6,7 +6,7 @@ const UI=(()=>{
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};
  /* dźwięk */
  const applyAudio=()=>{$('bMute').textContent=SV.muted?'🔇':'🔊';if(au){au.out.gain.value=SV.muted?0:SV.sv/100;au.mus.gain.value=.2*SV.mv/100;if(au.mg)au.mg.gain.value=SV.muted?0:SV.mv/100;if(au.mel)musicCtl(0)}};
- const quality=()=>{renderer.setPixelRatio(SV.q==='low'?1:Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight)};
+ const quality=()=>FX.apply();
  $('bMute').onclick=()=>{SV.muted=!SV.muted;save();applyAudio();audioInit();au&&au.c.resume()};
  /* pauza */
  const pause=()=>{if(mode!=='play')return;paused=true;go('pause')};
@@ -76,11 +76,11 @@ const UI=(()=>{
   if(c&&c.err&&!c.a)el.innerHTML='<p>Lista globalna jest chwilowo niedostępna (brak internetu). Zakładki lokalne działają bez sieci, a Twoje wyniki zostaną wysłane później.</p>'}
  window.HS={submit,submitTrick,flush:flushQ};flushQ();
  /* ustawienia */
- function renderSet(){$('sMus').value=SV.mv;$('sSfx').value=SV.sv;$('sMute').textContent='Dźwięk: '+(SV.muted?'wył.':'wł.');$('sQ').textContent='Grafika: '+(SV.q==='low'?'niska (szybsza)':'wysoka')}
+ function renderSet(){$('sMus').value=SV.mv;$('sSfx').value=SV.sv;$('sMute').textContent='Dźwięk: '+(SV.muted?'wył.':'wł.');$('sQ').textContent='Grafika: '+({low:'niska (szybsza)',ultra:'ultra (bloom, SSAO, miękkie cienie)'}[SV.q]||'wysoka')}
  $('sMus').oninput=e=>{SV.mv=+e.target.value;save();applyAudio()};
  $('sSfx').oninput=e=>{SV.sv=+e.target.value;save();applyAudio()};
  $('sMute').onclick=()=>{SV.muted=!SV.muted;save();applyAudio();renderSet()};
- $('sQ').onclick=()=>{SV.q=SV.q==='low'?'high':'low';save();quality();renderSet()};
+ $('sQ').onclick=()=>{SV.q=SV.q==='low'?'high':SV.q==='ultra'?'low':'ultra';save();quality();renderSet()};
  /* kreator postaci */
  const PARTS=[
   ['tires','Opony','Decydują o przyczepności w zakrętach i o tym, jak łatwo rower się toczy.',['Miękkie','Dużo przyczepności w zakrętach, ale toczą się wolniej i szybciej tracą prędkość.'],['Twarde','Szybciej się toczą i lepiej trzymają prędkość, ale słabiej trzymają się ziemi w zakrętach.']],
