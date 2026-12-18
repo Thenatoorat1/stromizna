@@ -5,7 +5,7 @@ const FAUNA=(()=>{
  const SPR={ /* plik, wysokość lub szerokość w metrach */
   deerS:['deer_stand',{h:1.25}],deerR:['deer_run',{w:2.1}],hareR:['hare_run',{w:.95}],hareS:['hare_sit',{h:.56}],bear:['bear',{w:2.1}],deerR2:['deer_run2',{w:2.1}],bear2:['bear2',{w:2.1}],bearL:['bear_look',{h:1.6}],bird:['bird',{w:1.5}]};
  const mats={},geo=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
- const mat=k=>mats[k]||(mats[k]=(()=>{const t=ldTex('assets/fauna/'+SPR[k][0]+'.png',THREE.sRGBEncoding);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:0xe8e8e0})})());
+ const mat=k=>mats[k]||(mats[k]=(()=>{const t=ldTex('assets/fauna/'+SPR[k][0]+'.png',THREE.SRGBColorSpace);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:0xe8e8e0})})());
  const ASP={deerS:512/471,deerR:304/512,hareR:259/512,hareS:512/356,bear:295/512,deerR2:301/512,bear2:286/512,bearL:609/400,bird:352/512};
  let warnT=0,warnOn=false,grp=null,list=[],nextT=8,lastBear=-999,clock=0,snd=null,loading=false;
  const NAMES={deer:'sarna',hare:'zając',bear:'niedźwiedź',bird:'ptak'};
