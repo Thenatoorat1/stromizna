@@ -95,10 +95,24 @@ const UI=(()=>{
  function swatches(el,key,base){el.innerHTML='';const U=key==='hr'?HUEU.r:HUEU.f;HUES.forEach(h=>{const b=document.createElement('button');b.style.background=hueCss(h,base);b.title=h?`Odcień ${h}°`:'Oryginał';b.setAttribute('aria-pressed',SV[key]===h);b.onclick=()=>{SV[key]=h;U.value=h*Math.PI/180;save();swatches(el,key,base)};el.appendChild(b)})}
  function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,d,f,a,b])=>{const v=Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)));return `<div class="st2"><div class="sn"><span>${n}</span><span>${v}</span></div><div class="sd">${d}</div><i><b style="width:${v}%"></b></i></div>`}).join('')}
  const poleOn=(el,v)=>{const [l,r]=el.querySelectorAll('.poles div');l.classList.toggle('on',v<46);r.classList.toggle('on',v>54)};
- let cst=0;const TT=['Kim jesteś?','Wybierz kolory','Ustaw rower'];
+ let cst=0;const TT=['Kim jesteś?','Kask, strój i kolory','Ustaw rower'];
  function charStep(n){cst=Math.max(0,Math.min(2,n));for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
  window.charStep=charStep;
- function renderChar(){$('pname').value=SV.name;swatches($('swR'),'hr',50);swatches($('swF'),'hf',0);
+ /* kask i strój: wybór z katalogów w gear.js, zapis w SV.gear (indeksy) */
+ const hueOf=i=>{const h={};palCol(i).getHSL(h);return Math.round(h.h*360)};
+ function gearSet(k,v){SV.gear[k]=v;SV.hr=SV.gear.j>=0?(hueOf(SV.gear.j)-45+360)%360:0;if(HUEU)HUEU.r.value=SV.hr*Math.PI/180;save();if(riderModel)riderModel.setGear(SV.gear);renderGear()}
+ function chipRow(el,list,cur,k){el.innerHTML='';list.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===cur?'on':'';b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)})}
+ function palRow(el,cur,k,orig){el.innerHTML='';const add=(i,col,t)=>{const b=document.createElement('button');b.style.background=col;b.title=t;b.className=(i===cur?'on ':'')+(i<0?'orig':'');b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)};
+  if(orig)add(-1,'','Oryginał');GEAR_PAL.forEach((c,i)=>add(i,c[1],c[0]))}
+ function renderGear(){const G=SV.gear;
+  chipRow($('gHel'),HELMETS.map(h=>h.n),G.h,'h');$('gHelD').textContent=HELMETS[G.h].d;
+  palRow($('gHc'),G.hc,'hc');chipRow($('gHp'),HEL_PATTERNS,G.hp,'hp');
+  $('gHv').innerHTML='';HEL_VISORS.forEach((v,i)=>{const b=document.createElement('button');b.style.background=v[1];b.title=v[0];b.className=i===G.hv?'on':'';b.setAttribute('aria-pressed',i===G.hv);b.onclick=()=>gearSet('hv',i);$('gHv').appendChild(b)});
+  const o=$('gOut');o.innerHTML='';OUTFITS.forEach(f=>{const b=document.createElement('button');b.textContent=f.n;const on=f.j===G.j&&f.p===G.p&&f.a===G.a;b.className=on?'on':'';b.onclick=()=>{SV.gear.p=f.p;SV.gear.a=f.a;gearSet('j',f.j)};o.appendChild(b)});
+  palRow($('gJ'),G.j,'j',1);palRow($('gP'),G.p,'p',1);palRow($('gA'),G.a,'a',1)}
+ function gearTab(n){[...$('gtabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));document.querySelectorAll('#cs1 .gp').forEach(e=>e.hidden=+e.dataset.g!==n)}
+ function renderChar(){SV.gear=gearClean(SV.gear);$('pname').value=SV.name;swatches($('swF'),'hf',0);
+  $('gtabs').innerHTML='';['Kask','Strój','Rama'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>gearTab(i);$('gtabs').appendChild(b)});gearTab(0);renderGear();
   $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
   const GR=[['Koła i hamulce',['tires','brakes']],['Zawieszenie',['fork','shock']],['Rama i napęd',['frame','gear']]];
   $('parts').querySelectorAll('.pc').forEach(c=>{c.dataset.g=GR.findIndex(g=>g[1].includes(c.dataset.c))});

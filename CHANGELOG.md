@@ -2,6 +2,13 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.37.0
+- Kreator postaci: krok 2 to teraz „Kask, strój i kolory” z zakładkami Kask / Strój / Rama. Zmiany widać od razu na rowerzyście w tle, wybór zapisuje się w `SV.gear` (same indeksy).
+- Kaski: pięć nowych modeli 3D przypinanych do kości głowy (Full-face Klasyk, Full-face z daszkiem, Enduro otwarty z daszkiem i goglami, Półskorupa, Retro jet z goglami), każdy w 12 kolorach, z 5 wzorami (pazury, pasy, szachownica, fale, gładki) i 6 kolorami szyby lub gogli. Wszystkie projekty własne, bez logo marek. Wypalona w modelu głowa z kaskiem jest wycinana (zostaje szyja), a pod kaskiem jest prosta głowa, widoczna w kaskach otwartych.
+- Stroje: koszulkę, spodnie i akcenty przekolorowuje shader na oryginalnej teksturze (zachowuje cieniowanie i fałdy), do wyboru 12 kolorów lub oryginał, plus 9 gotowych zestawów. Stary wybór odcienia stroju zastąpiony; `SV.hr` jest wyliczany z koloru koszulki, więc lobby i minimapa multiplayer działają jak dotąd.
+- Multiplayer: profil gracza niesie wybór kasku i stroju (pole `g`, ignorowane przez starsze wersje), duchy mają ten sam kask i strój; przy konflikcie kolorów koszulki duch dostaje inny odcień.
+- Nowy plik `gear.js` z katalogami `HELMETS`, `GEAR_PAL`, `HEL_PATTERNS`, `HEL_VISORS`, `OUTFITS`. Nowy kask lub zestaw to jeden wpis w katalogu (nowy kształt: gałąź w `buildHelmet`).
+
 ## 0.36.0
 - Silnik: Three.js r128 -> r187 (WebGL2). Biblioteka jest teraz w repozytorium (`lib/three-fx.js`, zwykły skrypt z globalnym `THREE`, razem z GLTFLoaderem i postprocessingiem), więc gra nie zależy już od CDN. Paczkę buduje `tools/build-three.sh` (esbuild). Wygląd sceny zachowany jak w r128: wyłączone zarządzanie kolorami, wyjście liniowe, światła przemnożone przez π (zastępuje dawny tryb legacy); poprawiony własny shader podłoża (`vMapUv`, `tbn`) i tekstury próbkowane ręcznie bez dekodowania sRGB.
 - Grafika w Ustawieniach ma teraz 3 poziomy: niska (szybsza, mapa cieni 1024, pikselowanie 1), wysoka (jak dotąd) i ultra. Ultra dodaje bloom (poświata jasnych miejsc), SSAO w wersji GTAO (przyciemnienie w załamaniach i przy podstawach, bez kart roślin i nieba), miększe cienie (szerszy promień próbkowania PCF) oraz MSAA 4x w buforze postprocessingu; w menu głównym bloom jest wyłączony. Domyślnie nadal „wysoka”, żeby telefony działały płynnie, a ciężkie efekty są opcjonalne.

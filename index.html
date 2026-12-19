@@ -84,6 +84,8 @@ p{font-size:19px;margin:6px 0 14px;line-height:1.3}
 .st2{margin-bottom:8px}.st2 .sn{display:flex;justify-content:space-between;font-size:17px;font-weight:700}.st2 .sd{font-size:13px;opacity:.7;margin-bottom:3px}.st2 i{display:block;height:9px;background:rgba(255,255,255,.18)}.st2 i b{display:block;height:100%;background:var(--ok)}
 @media (max-width:520px){.sw button{width:40px;height:40px}.sw{gap:7px}.poles{grid-template-columns:1fr}.pc .ph{font-size:20px}}
 #ptabs{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{padding:8px 12px;font-size:15px;touch-action:manipulation}.chips button.on{background:var(--hot);border-color:var(--hot);color:#160800}.chips.tabs button{flex:1}
+.sw button.on{outline:3px solid #fff;outline-offset:1px}.sw button.orig{background:conic-gradient(#f0c419,#16b2bf,#1b2a4a,#f0c419)}.gp[hidden]{display:none}
 .pc[data-g]{}
 .statw{margin-bottom:10px}
 @media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10){
@@ -162,13 +164,21 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <div class="list"><button id="mStart" class="big1">Start</button><button id="mMulti">Multiplayer</button><button id="mLearn">Nauka trików</button><button id="mHi">Hiscore</button><button id="mSet">Ustawienia</button><button id="mCred">Credits</button></div>
 </div></div>
 <div id="char" class="layer scr" hidden><div class="box wide">
- <div class="steps" id="cSteps"><i>1 Zawodnik</i><i>2 Kolory</i><i>3 Rower</i></div>
+ <div class="steps" id="cSteps"><i>1 Zawodnik</i><i>2 Strój</i><i>3 Rower</i></div>
  <h2 id="cTitle"></h2>
  <div class="cstep" id="cs0"><p class="cdesc">Wpisz nazwę zawodnika. Pojawi się w tabeli wyników (Hiscore) przy każdym Twoim przejeździe.</p>
   <input id="pname" maxlength="14" placeholder="Kolarz" autocomplete="off"><p class="chint">Do 14 znaków. Możesz zostawić puste, wtedy będziesz „Kolarzem”.</p></div>
- <div class="cstep" id="cs1" hidden><p class="cdesc">Wybierz kolory. Zmiany widać od razu na rowerzyście i rowerze w tle.</p>
-  <div class="lbl">Strój rowerzysty</div><div class="row sw" id="swR"></div>
-  <div class="lbl">Rama roweru</div><div class="row sw" id="swF"></div></div>
+ <div class="cstep" id="cs1" hidden><p class="cdesc">Wybierz kask, strój i kolor ramy. Zmiany widać od razu na rowerzyście w tle.</p>
+  <div id="gtabs" class="chips tabs"></div>
+  <div class="gp" data-g="0"><div class="lbl">Model kasku</div><div class="chips" id="gHel"></div><p class="chint" id="gHelD"></p>
+   <div class="lbl">Kolor kasku</div><div class="row sw" id="gHc"></div>
+   <div class="lbl">Wzór</div><div class="chips" id="gHp"></div>
+   <div class="lbl">Szyba i gogle</div><div class="row sw" id="gHv"></div></div>
+  <div class="gp" data-g="1" hidden><div class="lbl">Gotowe zestawy</div><div class="chips" id="gOut"></div>
+   <div class="lbl">Koszulka</div><div class="row sw" id="gJ"></div>
+   <div class="lbl">Spodnie</div><div class="row sw" id="gP"></div>
+   <div class="lbl">Akcenty</div><div class="row sw" id="gA"></div></div>
+  <div class="gp" data-g="2" hidden><div class="lbl">Rama roweru</div><div class="row sw" id="swF"></div></div></div>
  <div class="cstep" id="cs2" hidden><p class="cdesc">Ustaw części roweru suwakami. Każda zmiana ma plusy i minusy, więc nie da się mieć wszystkiego naraz. Opisy pod suwakiem pokazują, co się dzieje po obu stronach.</p>
   <div class="statw"><div class="lbl">Wynik: jak jeździ Twój rower</div><div id="stats"></div></div><div id="ptabs"></div><div id="parts"></div></div>
  <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej</button></div>
@@ -229,6 +239,6 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <div class="row" id="goRow" hidden><button id="go">Zjeżdżaj</button></div>
  <div class="row"><button id="rBack">Wstecz</button></div>
 </div></div>
-<script>const VERSION="0.36.0";document.write('<script src="lib/three-fx.js?v='+VERSION+'"><\/script><script src="game.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.37.0";document.write('<script src="lib/three-fx.js?v='+VERSION+'"><\/script><script src="game.js?v='+VERSION+'"><\/script><script src="gear.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>

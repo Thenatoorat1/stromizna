@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const SAVE_KEY='stromizna.v1',BIKE0={tires:50,brakes:50,fork:50,shock:50,frame:50,gear:50};
-const SV=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){}return Object.assign({name:'',hr:0,hf:0,mv:100,sv:100,muted:false,q:'high',scores:[],tricks:[]},o,{bike:Object.assign({},BIKE0,o.bike)})})();
+const SV=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){}return Object.assign({name:'',hr:0,hf:0,gear:null,mv:100,sv:100,muted:false,q:'high',scores:[],tricks:[]},o,{bike:Object.assign({},BIKE0,o.bike)})})();
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}};
 const BS=()=>{const b=SV.bike,s=(b.fork+b.shock)/200,t=b.tires/100,f=b.frame/100,g=b.gear/100,k=b.brakes/100;return{grip:1.1-.2*t+.08*(f-.5)+.06*(s-.5),roll:1.2-.4*t,brk:.7+.6*k,cush:1.25-.5*s,acc:(.96+.08*s)*(1.1-.2*f)*(1.12-.24*g),vmax:27+6*g}};
 let BK=BS(),paused=false;
@@ -544,7 +544,7 @@ function aimB(bone,child,dir){
 const _cq=new THREE.Quaternion(),_cp=new THREE.Quaternion();
 function rotW(bone,axis,ang){bone.getWorldQuaternion(_cq);bone.parent.getWorldQuaternion(_cp).invert();
  _cq.premultiply(new THREE.Quaternion().setFromAxisAngle(axis,ang));bone.quaternion.copy(_cq.premultiply(_cp));bone.updateMatrixWorld(true)}
-function riderRig(gltf){
+function riderRig(gltf,gear,dh){
  const G=new THREE.Group(),S=2.0,sc=gltf.scene;G.scale.setScalar(S);G.rotation.y=Math.PI/2;G.add(sc);
  const by=n=>sc.getObjectByName(n),L=(a,b)=>`tripo0_${a}_Limb_${b}`;
  const N={pel:by('tripo1_Left_Limb_0'),ch:by('tripoHead_0'),hd:by('tripoHead_1'),hd2:by('tripoHead_2'),cl:by('bone_5'),
@@ -584,7 +584,9 @@ function riderRig(gltf){
    limb(N.hp[i],N.kn[i],N.an[i],toW(T.feet[i].clone().add(V(0,.065,.05))),V(x*.15,0,-1),len.leg[0],len.leg[1],
     ()=>aimB(N.an[i],N.to[i],dirW(V(0,-.3,-1).normalize())))}
  }
- return{G,drive};
+ const U=outfitUniforms(),HG=riderHead(sc,N);patchOutfit(sc,U);
+ function setGear(g){g=gearClean(g);applyOutfit(U,g,dh);setHelmet(HG,g)}setGear(gear);
+ return{G,drive,setGear};
 }
 
 /* ---------- kurz i dźwięk ---------- */
@@ -938,7 +940,7 @@ function menuBack(){if(curArea)menuArea(null);else{UI.go('char');charStep(2)}}
 {const ms=$('mtns');AREAS.forEach(A=>{const n=routeBtns[A.id].length,b=mk('mtn',`<span><b>${A.name}</b><small>${A.sub}</small></span><span class="n">${A.id==='rand'?'3 opcje':n===1?'1 trasa':n+' trasy'} ›</span>`);b.onclick=()=>{menuArea(A.id);if((RT?RT.area:'rand')!==A.id)routeBtns[A.id][0].click()};ms.appendChild(b)})}
 rebuild();
 loadMap('pascia-gora-access').then(r=>{RT=r;biome=0;rebuild();markSel()}).catch(()=>{});
-if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.r);riderModel=riderRig(g);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{riderModel=riderRig(g,SV.gear);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/frame.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.f);frameGltf=g;bike.useFrame(g)},undefined,e=>console.warn('rama nie wczytana',e));
 let last=performance.now();
 renderer.setAnimationLoop(now=>{const dt=clamp((now-last)/1000,0,.05);last=now;frame(dt)});
