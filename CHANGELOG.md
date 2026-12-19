@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.37.0
+- Zima: każda z 6 tras ma trzy zimowe warianty wg opadu: lekki (ok. 14 cm śniegu), średni (38 cm) i zawieje (75 cm). W menu tras nad listą jest przełącznik Lato / Lekki opad / Średni opad / Zawieje (zapamiętywany); to ta sama mapa, tylko z zimą. Każdy wariant to osobny wpis `MAPS` (id trasy + `-zima1..3`), więc ma własny Hiscore i działa w multiplayerze (wybór w liście tras hosta).
+- Śnieg w terenie: pokrywa poza szlakiem ma pełną głębokość, a na szlaku jest ubity (ok. 30%), wzdłuż trasy zaspy. Podłoże, drzewa (śnieg na świerkach, bukach), skały, góry, niebo, mgła (gęstsza przy zawiejach), padający śnieg (ilość i wiatr zależą od opadu), biały pył spod kół i jaśniejsze ślady opon. Niedźwiedzie śpią zimą (zamiast nich sarny na znakach), trawy i kamyki ukryte pod śniegiem.
+- Fizyka: opór śniegu rośnie z głębokością, mniej przyczepności i dłuższe hamowanie, nos słabiej skręca w głębokim śniegu, rowerek ślizga się bokiem (kąt tyłu widać też w multiplayerze), ślizg na hamulcu wchodzi od niższej prędkości. W głębokim śniegu poza szlakiem rower grzęźnie (prędkość spada prawie do zera, komunikat, przycisk T wraca na trasę). Rower zapada się w śnieg, lądowanie po skoku jest miększe.
+- Reguły Firestore (`docs/firestore.rules`) mają 18 nowych kolekcji `stromizna_<trasa>_zima1..3`: trzeba je ponownie opublikować w konsoli Firebase, żeby działał globalny Hiscore zimowych tras.
+
 ## 0.36.0
 - Silnik: Three.js r128 -> r187 (WebGL2). Biblioteka jest teraz w repozytorium (`lib/three-fx.js`, zwykły skrypt z globalnym `THREE`, razem z GLTFLoaderem i postprocessingiem), więc gra nie zależy już od CDN. Paczkę buduje `tools/build-three.sh` (esbuild). Wygląd sceny zachowany jak w r128: wyłączone zarządzanie kolorami, wyjście liniowe, światła przemnożone przez π (zastępuje dawny tryb legacy); poprawiony własny shader podłoża (`vMapUv`, `tbn`) i tekstury próbkowane ręcznie bez dekodowania sRGB.
 - Grafika w Ustawieniach ma teraz 3 poziomy: niska (szybsza, mapa cieni 1024, pikselowanie 1), wysoka (jak dotąd) i ultra. Ultra dodaje bloom (poświata jasnych miejsc), SSAO w wersji GTAO (przyciemnienie w załamaniach i przy podstawach, bez kart roślin i nieba), miększe cienie (szerszy promień próbkowania PCF) oraz MSAA 4x w buforze postprocessingu; w menu głównym bloom jest wyłączony. Domyślnie nadal „wysoka”, żeby telefony działały płynnie, a ciężkie efekty są opcjonalne.

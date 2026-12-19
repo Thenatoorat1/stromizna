@@ -6,7 +6,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function runColl(col) {
-      return col in ['stromizna_stary_singiel','stromizna_pascia_gora_access','stromizna_macicielka','stromizna_zazdrosnica','stromizna_wloczykij','stromizna_macicielka_2'];
+      return col in [
+        'stromizna_stary_singiel', 'stromizna_pascia_gora_access', 'stromizna_macicielka', 'stromizna_zazdrosnica', 'stromizna_wloczykij', 'stromizna_macicielka_2',
+        'stromizna_stary_singiel_zima1', 'stromizna_stary_singiel_zima2', 'stromizna_stary_singiel_zima3', 'stromizna_pascia_gora_access_zima1', 'stromizna_pascia_gora_access_zima2', 'stromizna_pascia_gora_access_zima3',
+        'stromizna_macicielka_zima1', 'stromizna_macicielka_zima2', 'stromizna_macicielka_zima3', 'stromizna_zazdrosnica_zima1', 'stromizna_zazdrosnica_zima2', 'stromizna_zazdrosnica_zima3', 'stromizna_wloczykij_zima1', 'stromizna_wloczykij_zima2', 'stromizna_wloczykij_zima3', 'stromizna_macicielka_2_zima1', 'stromizna_macicielka_2_zima2', 'stromizna_macicielka_2_zima3'];
     }
     function okTime(d) {
       return d.t is int && d.t * 1000 < request.time.toMillis() + 600000 && d.t * 1000 > request.time.toMillis() - 2592000000;
