@@ -182,20 +182,20 @@ function forestAssets(){if(forestA)return forestA;
  const T=(u,e)=>ldTex('assets/forest/'+u,e),rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},sRGB=THREE.SRGBColorSpace;
  const bark=rep(T('bark.jpg',sRGB)),spr=T('spruce.png',sRGB),bee=T('beech.png',sRGB),pl=T('plant.png',sRGB);[spr,bee,pl].forEach(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping});
  const fm=(map,color)=>new THREE.MeshStandardMaterial({map,color,alphaTest:.5,side:THREE.DoubleSide,roughness:1});
- const snowFol=(m,k,col)=>{const n=new THREE.MeshStandardMaterial({map:m.map,color:col,alphaTest:.5,side:THREE.DoubleSide,roughness:1});n.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.97,1.),clamp('+k+'+.3*sin(vMapUv.x*29.+vMapUv.y*13.)*sin(vMapUv.y*23.),0.,1.));')};return n};
+ const snowFol=(m,k,col)=>{const n=new THREE.MeshStandardMaterial({map:m.map,color:col,alphaTest:.5,side:THREE.DoubleSide,roughness:1});n.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.74,.8),clamp('+k+'+.3*sin(vMapUv.x*29.+vMapUv.y*13.)*sin(vMapUv.y*23.),0.,1.));')};return n};
  forestA={spruceTrunk:trunkGeo(17,.30,.05,8,2.2),beechTrunk:trunkGeo(11,.30,.08,9,2.5),spruceF:spruceFoliage(),beechF:beechFoliage(),plant:plantGeo(),
   barkM:new THREE.MeshStandardMaterial({map:bark,color:0xc8c0b4,roughness:1}),beechBarkM:new THREE.MeshStandardMaterial({map:bark,color:0x9a9a94,roughness:1}),
   spruceM:fm(spr,0xd6dccf),beechM:fm(bee,0xe3ead8),plantM:fm(pl,0xdfe6d6)};
  forestA.spruceW=snowFol(forestA.spruceM,'.5',0xd6dccf);forestA.beechW=snowFol(forestA.beechM,'.62',0xc9bfae);
  return forestA}
 
-const WINTER={sky:['#9fb0c0','#e4ebf1'],fog:0xdde5ec,sun:0xf2f5ff,ground:[.88,.92,.97],alt:[.82,.87,.95],mount:0xc2cdd8,hemi:1.6,sunI:.75,side:.16};
+const WINTER={sky:['#9fb0c0','#e4ebf1'],fog:0xdde5ec,sun:0xf2f5ff,ground:[.88,.92,.97],alt:[.82,.87,.95],mount:0xc2cdd8,hemi:.95,sunI:.65,side:.16};
 function buildWorld(){
  B=RT?Object.assign({},FOREST,{dirt:RT.surf==='gravel'?GRAVEL:RT.rabka?[.25,.18,.12]:FOREST.dirt}):BIOMES[biome];
- const WN=RT&&RT.winter||0;if(WN)Object.assign(B,WINTER,{far:[0,150,115,80][WN]});
+ const WN=RT&&RT.winter||0;if(WN)Object.assign(B,WINTER,{far:[0,190,150,115][WN]});
  makeTrack();
  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
- scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,WN?[0,16,11,7][WN]:RT?18:35,B.far);world=scene;SNF.init(WN);
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,WN?[0,26,20,14][WN]:RT?18:35,B.far);world=scene;SNF.init(WN);
  scene.add(new THREE.HemisphereLight(WN?0xdfe8f5:RT?0xe4f0ea:0xcfe0ff,biome?0x8a4a28:WN?0x8794a8:RT?0x38472a:0x4a5530,(B.hemi||1.05)*LP));
  sun=new THREE.DirectionalLight(B.sun,(B.sunI||1.6)*LP);sun.castShadow=true;FX.shadow(sun);
  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);menuSun=new THREE.DirectionalLight(0xffdfae,0);menuAmb=new THREE.AmbientLight(0xdfe8d8,0);scene.add(menuSun,menuSun.target,menuAmb);
@@ -211,7 +211,7 @@ function buildWorld(){
   sh.vertexShader='attribute float aL;varying float vL;varying vec2 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aL;vW=position.xz;');
   sh.fragmentShader='uniform sampler2D tL;uniform sampler2D tN;uniform float uW;varying float vL;varying vec2 vW;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
   vec4 t1=texture2D(map,vMapUv),t2=texture2D(map,vMapUv*.137+vec2(.31,.57));
-  diffuseColor*=vec4(mix(t1.rgb*clamp(t2.rgb*1.25,.55,1.35),vec3(.78+.5*dot(t1.rgb,vec3(.333))*dot(clamp(t2.rgb*1.25,.55,1.35),vec3(.333))),uW),1.);
+  diffuseColor*=vec4(mix(t1.rgb*clamp(t2.rgb*1.25,.55,1.35),vec3(.75+.4*dot(t1.rgb,vec3(.333))*dot(clamp(t2.rgb*1.25,.55,1.35),vec3(.333))),uW),1.);
   float fdist=length(vViewPosition),lf=vL*(1.-smoothstep(14.,46.,fdist))*(1.-.9*uW);
   vec3 lc=texture2D(tL,vW*1.05).rgb*.7+texture2D(tL,vW*.31+vec2(.4,.2)).rgb*.3;
   float cav=dot(t1.rgb,vec3(.333));
@@ -223,9 +223,9 @@ function buildWorld(){
   mapN.xy=(mapN.xy*normalScale+mN2.xy*.55)*(.7+.6*nf)+mN3.xy*lf*1.25;
   normal=normalize(tbn*mapN);`)};
  const veg=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.9});
- const rockM=mat(biome?0xd8805a:WN?0xe9eef4:0xb4b2aa,{flatShading:true,map:rockTex});
+ const rockM=mat(biome?0xd8805a:WN?0xaeb6c0:0xb4b2aa,{flatShading:true,map:rockTex});
  const rockMT=rockM.clone();
- const pebM=mat(biome?0xa8734f:WN?0xdfe6ee:0x86817a,{flatShading:true}),stkM=mat(0x5a4128);
+ const pebM=mat(biome?0xa8734f:WN?0xa8b0ba:0x86817a,{flatShading:true}),stkM=mat(0x5a4128);
  const tuftM=mat(biome?0xb59a4a:0x5c8a24,{side:THREE.DoubleSide});
  const treeG=biome?cactusGeo():pineGeo(), rockG=rockGeo(), tuftG=tuftGeo();
  const ds=[];for(let d=-48;d<=48;){ds.push(d);const a=Math.abs(d);d+=a<6?.36:a<14?.9:a<24?2.2:5}
@@ -242,7 +242,7 @@ function buildWorld(){
     let c=[0,1,2].map(k=>lerp(dc[k]*rut,lerp(B.ground[k],B.alt[k],gn)*(.8+.4*nz)*(.82+.36*noise(s*1.9+3,d*1.9)),t));
     if(RT&&RT.ditch&&d>0){const dz=Math.exp(-Math.pow((a-HW-1.1)/.9,2))*smooth(35,70,s)*(1-smooth(LEN-45,LEN-10,s));c=c.map((v,k)=>lerp(v,[.17,.13,.08][k],dz*.9))}
     if(WN){const sd=snowD(s,a),cov=smooth(.015,.09+.02*WN,sd),sh=.94+.07*noise(s*.6,d*.6)+.05*(nz-.5),rr=rut*.9+.1;
-     c=c.map((v,k)=>lerp(v,lerp([.74,.79,.87][k]*sh*rr,[.9,.94,1][k]*sh,t),cov))}
+     c=c.map((v,k)=>lerp(v,lerp([.5,.54,.6][k]*sh*rr,[.64,.68,.74][k]*sh,t),cov))}
     if(biome&&a>5){const band=.78+.34*hash(Math.floor(y*1.3+noise(s*.04,d)*2),2);c=c.map(v=>v*band)}
     if(s>LEN-.6&&s<LEN+.9&&a<HW){const k=(Math.floor(d*1.5)+Math.floor(s*1.5))&1;c=[k,k,k]}
     Col.push(...c);const tr=RT&&RT.surf==='gravel'?1:.6,of=RT&&RT.surf==='gravel'?.55:.85;AL.push(WN?.02:biome?lerp(.55,.5,t):lerp(tr,of,t))}}
@@ -608,7 +608,7 @@ const trk={M:2600,init(){this.k=0;this.last=null;this.brk=true;const M=this.M;th
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.pos,3).setUsage(THREE.DynamicDrawUsage));g.setIndex(idx);
   this.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:RT&&RT.winter?0x6d7a8a:RT?0x3a2c1c:biome?0x6b3f22:0x3a2a18,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));this.m.frustumCulled=false;this.m.renderOrder=1;scene.add(this.m);
   const N=70;this.sp=new Float32Array(N*3).fill(-9999);this.sv=[...Array(N)].map(()=>[0,0,0,0]);this.si=0;
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(this.sp,3));this.sm=new THREE.Points(sg,new THREE.PointsMaterial({color:RT&&RT.winter?0xeef3f8:RT&&RT.surf==='gravel'?0x8f8b84:0x6b5a46,size:RT&&RT.winter?.2:.14,sizeAttenuation:true}));this.sm.frustumCulled=false;scene.add(this.sm)},
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(this.sp,3));this.sm=new THREE.Points(sg,new THREE.PointsMaterial({color:RT&&RT.winter?0xc8d0da:RT&&RT.surf==='gravel'?0x8f8b84:0x6b5a46,size:RT&&RT.winter?.2:.14,sizeAttenuation:true}));this.sm.frustumCulled=false;scene.add(this.sm)},
  reset(){this.pos.fill(0);this.m.geometry.attributes.position.needsUpdate=true;this.brk=true;this.last=null;this.sp.fill(-9999);this.sv.forEach(v=>v[3]=0)},
  put(i,x,y,z,nx,nz,w){const o=(i%this.M)*6;this.pos[o]=x-nx*w;this.pos[o+1]=y;this.pos[o+2]=z-nz*w;this.pos[o+3]=x+nx*w;this.pos[o+4]=y;this.pos[o+5]=z+nz*w},
  step(dt,inp){if(!this.m)return;if(waterTex)waterTex.offset.y-=dt*.9;
@@ -624,14 +624,14 @@ const trk={M:2600,init(){this.k=0;this.last=null;this.brk=true;const M=this.M;th
   for(let i=0;i<70;i++){const v=this.sv[i];if(v[3]<=0){this.sp[i*3+1]=-9999;continue}v[3]-=dt;v[1]-=9.8*dt;let px=this.sp[i*3]+v[0]*dt,py=this.sp[i*3+1]+v[1]*dt,pz=this.sp[i*3+2]+v[2]*dt;const ss=-pz,g=ground(ss,px-cx(ss),1);if(py<g+.02){v[1]*=-.3;v[0]*=.5;v[2]*=.5;py=g+.02;if(Math.abs(v[1])<.5)v[3]=Math.min(v[3],.5)}this.sp[i*3]=px;this.sp[i*3+1]=py;this.sp[i*3+2]=pz}
   this.sm.geometry.attributes.position.needsUpdate=true}};
 const dust={N:220,init(){this.p=new Float32Array(this.N*3).fill(-9999);this.v=[...Array(this.N)].map(()=>[0,0,0,0]);this.i=0;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3));
-  this.m=new THREE.Points(g,new THREE.PointsMaterial({map:puff,color:RT&&RT.winter?0xf1f6fb:biome?0xd99460:0xb59a70,size:RT&&RT.winter?1.0:.8,transparent:true,opacity:RT&&RT.winter?.7:.5,depthWrite:false}));this.m.frustumCulled=false;scene.add(this.m)},
+  this.m=new THREE.Points(g,new THREE.PointsMaterial({map:puff,color:RT&&RT.winter?0xc8d0da:biome?0xd99460:0xb59a70,size:RT&&RT.winter?1.0:.8,transparent:true,opacity:RT&&RT.winter?.7:.5,depthWrite:false}));this.m.frustumCulled=false;scene.add(this.m)},
  emit(x,y,z,n,k=1){while(n-->0){const i=this.i=(this.i+1)%this.N;this.p.set([x+(Math.random()-.5)*.4,y+.1,z+Math.random()*.4],i*3);this.v[i]=[(Math.random()-.5)*2*k,Math.random()*1.6*k,(Math.random()-.2)*2*k,.7]}},
  step(dt){for(let i=0;i<this.N;i++){const v=this.v[i];if(v[3]<=0){this.p[i*3+1]=-9999;continue}v[3]-=dt;this.p[i*3]+=v[0]*dt;this.p[i*3+1]+=v[1]*dt;this.p[i*3+2]+=v[2]*dt;v[1]*=1-dt*2}this.m.geometry.attributes.position.needsUpdate=true}};
 /* padający śnieg: płatki w pudełku 40x18x40 wokół kamery, wiatr i prędkość opadania zależą od poziomu opadu (1 lekki, 2 średni, 3 zawieje) */
-const SNF={m:null,init(w){this.w=w;this.m=null;this.t=0;if(!w)return;const N=this.N=Math.round([0,550,1200,2100][w]*(SV.q==='low'?.5:1)),c=camera.position;
+const SNF={m:null,init(w){this.w=w;this.m=null;this.t=0;if(!w)return;const N=this.N=Math.round([0,250,550,900][w]*(SV.q==='low'?.5:1)*(matchMedia('(pointer:coarse)').matches?.6:1)),c=camera.position;
   this.p=new Float32Array(N*3);this.v=new Float32Array(N*2);for(let i=0;i<N;i++){this.p.set([c.x+(Math.random()-.5)*40,c.y-6+Math.random()*18,c.z+(Math.random()-.5)*40],i*3);this.v[i*2]=.65+Math.random()*.7;this.v[i*2+1]=Math.random()*6.3}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(THREE.DynamicDrawUsage));
-  this.m=new THREE.Points(g,new THREE.PointsMaterial({map:puff,color:0xffffff,size:[0,.11,.14,.19][w],transparent:true,opacity:.9,depthWrite:false}));this.m.frustumCulled=false;this.m.renderOrder=5;scene.add(this.m)},
+  this.m=new THREE.Points(g,new THREE.PointsMaterial({map:puff,color:0xdfe6ee,size:[0,.1,.12,.15][w],transparent:true,opacity:.75,depthWrite:false}));this.m.frustumCulled=false;this.m.renderOrder=5;scene.add(this.m)},
  step(dt){if(!this.m)return;this.t+=dt;const c=camera.position,w=this.w,fall=[0,1.1,1.8,2.9][w],wind=[0,.3,1.1,3.2][w],N=this.N,p=this.p,v=this.v,t=this.t,gy=c.y-6;
   for(let i=0;i<N;i++){const k=i*3;p[k]+=(wind*v[i*2]+Math.sin(t*1.3+v[i*2+1])*.35)*dt;p[k+1]-=fall*v[i*2]*dt;p[k+2]+=Math.cos(t*1.1+v[i*2+1])*.3*dt-wind*.15*dt;
    p[k]=c.x+((p[k]-c.x+20)%40+40)%40-20;p[k+2]=c.z+((p[k+2]-c.z+20)%40+40)%40-20;p[k+1]=gy+((p[k+1]-gy)%18+18)%18}

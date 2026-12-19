@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.37.1
+- Zima: poprawka przepalenia sceny na telefonie. Śnieg był zbyt jasny przy mocnym oświetleniu (wszystko wychodziło białe, artefakty na ziemi). Ściemniona biel śniegu, drzew i skał oraz słabsze światło zimowe, więc widać fakturę i cienie.
+- Mniejsza mgła zimą (dalej i rzadsza), mniej płatków śniegu (zwłaszcza na telefonie, gdzie jeszcze o 40% mniej) i mniejsze, bardziej przezroczyste, żeby jazda była płynna.
+
 ## 0.37.0
 - Zima: każda z 6 tras ma trzy zimowe warianty wg opadu: lekki (ok. 14 cm śniegu), średni (38 cm) i zawieje (75 cm). W menu tras nad listą jest przełącznik Lato / Lekki opad / Średni opad / Zawieje (zapamiętywany); to ta sama mapa, tylko z zimą. Każdy wariant to osobny wpis `MAPS` (id trasy + `-zima1..3`), więc ma własny Hiscore i działa w multiplayerze (wybór w liście tras hosta).
 - Śnieg w terenie: pokrywa poza szlakiem ma pełną głębokość, a na szlaku jest ubity (ok. 30%), wzdłuż trasy zaspy. Podłoże, drzewa (śnieg na świerkach, bukach), skały, góry, niebo, mgła (gęstsza przy zawiejach), padający śnieg (ilość i wiatr zależą od opadu), biały pył spod kół i jaśniejsze ślady opon. Niedźwiedzie śpią zimą (zamiast nich sarny na znakach), trawy i kamyki ukryte pod śniegiem.
