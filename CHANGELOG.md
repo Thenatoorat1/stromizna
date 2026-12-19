@@ -2,6 +2,12 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.38.0
+- Kreator postaci: krok 2 to teraz „Kask, strój i kolory” z zakładkami Kask / Strój / Rama. Zmiany widać od razu na rowerzyście w tle, wybór zapisuje się w `SV.gear` (same indeksy).
+- Kaski: pięć nowych modeli 3D przypinanych do kości głowy (Full-face Klasyk, Full-face z daszkiem, Enduro otwarty z daszkiem i goglami, Półskorupa, Retro jet z goglami), każdy w 12 kolorach, z 5 wzorami (pazury, pasy, szachownica, fale, gładki) i 6 kolorami szyby lub gogli. Wszystkie projekty własne, bez logo marek. Wypalona w modelu głowa z kaskiem jest wycinana (zostaje szyja), a pod kaskiem jest prosta głowa, widoczna w kaskach otwartych.
+- Stroje: koszulkę, spodnie i akcenty przekolorowuje shader na oryginalnej teksturze (zachowuje cieniowanie i fałdy), do wyboru 12 kolorów lub oryginał, plus 9 gotowych zestawów. Stary wybór odcienia stroju zastąpiony; `SV.hr` jest wyliczany z koloru koszulki, więc lobby i minimapa multiplayer działają jak dotąd.
+- Multiplayer: profil gracza niesie wybór kasku i stroju (pole `g`, ignorowane przez starsze wersje), duchy mają ten sam kask i strój; przy konflikcie kolorów koszulki duch dostaje inny odcień.
+- Nowy plik `gear.js` z katalogami `HELMETS`, `GEAR_PAL`, `HEL_PATTERNS`, `HEL_VISORS`, `OUTFITS`. Nowy kask lub zestaw to jeden wpis w katalogu (nowy kształt: gałąź w `buildHelmet`).
 ## 0.37.2
 - Wydajność: instancje terenu (drzewa, skały, trawa, kamyki) mają teraz obliczoną bryłę ograniczającą, więc karta graficzna pomija całe fragmenty trasy poza kadrem kamery i poza mapą cieni (wcześniej rysowało się i rzucało cień wszystko w zasięgu ok. 250 m).
 - Drobne kamyki mają 20 zamiast 80 trójkątów (ok. 100 tys. trójkątów mniej na klatkę). Łącznie ok. 22% mniej trójkątów w scenie leśnej, a w pomiarze zasięg cieni z ok. 613 tys. do ok. 476 tys. trójkątów.

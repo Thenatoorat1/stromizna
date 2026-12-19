@@ -12,7 +12,7 @@ const MP=(()=>{
  const $$=id=>document.getElementById(id);
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=(v,a,b,d=0)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
- const myProf=()=>({n:(SV.name||'Kolarz').slice(0,14),hr:SV.hr||0,hf:SV.hf||0});
+ const myProf=()=>({n:(SV.name||'Kolarz').slice(0,14),hr:SV.hr||0,hf:SV.hf||0,g:gearClean(SV.gear)});
  const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
  const nameOf=id=>id===self?(SV.name||'Kolarz'):(pl[id]&&pl[id].n)||'Gracz';
  const mapName=m=>m.k==='rand'?(m.b?'Kanion (losowa góra)':'Las (losowa góra)'):((MAPS.find(x=>x.id===m.k)||{}).name||m.k);
@@ -95,7 +95,7 @@ function uiMap(sd){const v=$$('mpMap').value,lv=$$('mpLv').value==='0'?0:1,mx=+$
  function onMsg(m,from){
   if(!m||typeof m!=='object'||!tr)return;
   switch(m.t){
-   case 'hi':{const p=pl[from]=Object.assign(pl[from]||{},{n:String(m.n||'Gracz').slice(0,14),hr:num(m.hr,-720,720),hf:num(m.hf,-720,720)});
+   case 'hi':{const p=pl[from]=Object.assign(pl[from]||{},{n:String(m.n||'Gracz').slice(0,14),hr:num(m.hr,-720,720),hf:num(m.hf,-720,720),g:gearClean(m.g)});
     if(host){if(order.indexOf(from)<0){
       if(st!=='lobby'){tr.send({t:'busy'},from);return}
       if(order.length>=maxP){tr.send({t:'full'},from);return}
@@ -146,7 +146,8 @@ function uiMap(sd){const v=$$('mpMap').value,lv=$$('mpLv').value==='0'?0:1,mx=+$
   const p=pl[id]||{n:'Gracz',hr:0,hf:0},gb=makeBike();scene.add(gb.root,gb.pivot);
   let hr=p.hr||0;{const idx=raceIds.indexOf(id),others=raceIds.filter(x=>x!==id).map(x=>x===self?SV.hr||0:(pl[x]||{}).hr||0);if(others.some(o=>Math.abs(((hr-o+900)%360)-180)<30))hr+=70*(idx+1);p.hrx=hr}
   const u={r:{value:hr*Math.PI/180},f:{value:(p.hf||0)*Math.PI/180}},L=new THREE.GLTFLoader();
-  try{L.parse(bufs[0].slice(0),'',g=>{patchHue(g.scene,u.r);gb.useModel(riderRig(g))},e=>console.warn(e));
+  const gg=gearClean(p.g),dh=hr-(p.hr||0);if(gg.j<0&&dh)gg.j=(2+3*(raceIds.indexOf(id)+1))%12;
+  try{L.parse(bufs[0].slice(0),'',g=>{gb.useModel(riderRig(g,gg,gg.j>=0&&p.g&&p.g.j>=0?dh:0))},e=>console.warn(e));
    L.parse(bufs[1].slice(0),'',g=>{patchHue(g.scene,u.f);gb.useFrame(g)},e=>console.warn(e))}catch(e){console.warn('duch',e)}
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;const c=cv.getContext('2d');c.font='800 34px sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeStyle='rgba(0,0,0,.8)';c.strokeText(p.n,128,44);c.fillStyle='#fff';c.fillText(p.n,128,44);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true,opacity:.55}));sp.scale.set(1.5,.375,1);sp.position.set(0,2.3,0);sp.renderOrder=20;gb.root.add(sp);
