@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.37.2
+- Wydajność: instancje terenu (drzewa, skały, trawa, kamyki) mają teraz obliczoną bryłę ograniczającą, więc karta graficzna pomija całe fragmenty trasy poza kadrem kamery i poza mapą cieni (wcześniej rysowało się i rzucało cień wszystko w zasięgu ok. 250 m).
+- Drobne kamyki mają 20 zamiast 80 trójkątów (ok. 100 tys. trójkątów mniej na klatkę). Łącznie ok. 22% mniej trójkątów w scenie leśnej, a w pomiarze zasięg cieni z ok. 613 tys. do ok. 476 tys. trójkątów.
+- Adaptacyjna rozdzielczość: jeśli w czasie jazdy gra spada poniżej ok. 45 klatek/s, skala renderu zmniejsza się stopniowo (minimum 60%), a gdy jest zapas, wraca powoli do pełnej. Działa we wszystkich trybach jakości.
+
 ## 0.37.1
 - Zima: poprawka przepalenia sceny na telefonie. Śnieg był zbyt jasny przy mocnym oświetleniu (wszystko wychodziło białe, artefakty na ziemi). Ściemniona biel śniegu, drzew i skał oraz słabsze światło zimowe, więc widać fakturę i cienie.
 - Mniejsza mgła zimą (dalej i rzadsza), mniej płatków śniegu (zwłaszcza na telefonie, gdzie jeszcze o 40% mniej) i mniejsze, bardziej przezroczyste, żeby jazda była płynna.
