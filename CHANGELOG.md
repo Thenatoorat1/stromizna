@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.38.2
+- Pod numerem wersji w prawym dolnym rogu jest pomarańczowy pasek, który płynnie zanika ku lewej stronie.
+
 ## 0.38.1
 - Telefon (pion): kreator Kask / Strój / Rama jest teraz zwarty, rowerzysta w tle zostaje widoczny, a opcje przewijają się w osobnym polu. Gdy przeglądarka (np. Safari) trzyma starą stronę `index.html` razem z nowym kodem, gra raz sama przeładowuje się z nowym adresem, zamiast pokazać puste nagłówki.
 
