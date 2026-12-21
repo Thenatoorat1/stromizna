@@ -1,4 +1,6 @@
 /* Ekrany: tytuł, kreator postaci, hiscore, ustawienia, credits, pauza. Wczytywany po game.js (współdzieli globalne). */
+/* przestarzały index.html z pamięci podręcznej (np. Safari): przeładuj raz z nowym adresem */
+if(!document.getElementById('gtabs')&&!/[?&]r=/.test(location.search)){location.replace(location.pathname+'?r='+Date.now()+location.hash);throw new Error('reload')}
 const UI=(()=>{
  const SCR=['title','char','scores','settings','credits','pause','menu','learn','mp'];
  let ret='title',bikeEdit=false,bikeRet='pause';const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
@@ -96,7 +98,7 @@ const UI=(()=>{
  function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,d,f,a,b])=>{const v=Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)));return `<div class="st2"><div class="sn"><span>${n}</span><span>${v}</span></div><div class="sd">${d}</div><i><b style="width:${v}%"></b></i></div>`}).join('')}
  const poleOn=(el,v)=>{const [l,r]=el.querySelectorAll('.poles div');l.classList.toggle('on',v<46);r.classList.toggle('on',v>54)};
  let cst=0;const TT=['Kim jesteś?','Kask, strój i kolory','Ustaw rower'];
- function charStep(n){cst=Math.max(0,Math.min(2,n));for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
+ function charStep(n){cst=Math.max(0,Math.min(2,n));$('char').classList.toggle('g1',cst===1);for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
  window.charStep=charStep;
  /* kask i strój: wybór z katalogów w gear.js, zapis w SV.gear (indeksy) */
  const hueOf=i=>{const h={};palCol(i).getHSL(h);return Math.round(h.h*360)};

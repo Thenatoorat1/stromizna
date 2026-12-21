@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.38.1
+- Telefon (pion): kreator Kask / Strój / Rama jest teraz zwarty, rowerzysta w tle zostaje widoczny, a opcje przewijają się w osobnym polu. Gdy przeglądarka (np. Safari) trzyma starą stronę `index.html` razem z nowym kodem, gra raz sama przeładowuje się z nowym adresem, zamiast pokazać puste nagłówki.
+
 ## 0.38.0
 - Kreator postaci: krok 2 to teraz „Kask, strój i kolory” z zakładkami Kask / Strój / Rama. Zmiany widać od razu na rowerzyście w tle, wybór zapisuje się w `SV.gear` (same indeksy).
 - Kaski: pięć nowych modeli 3D przypinanych do kości głowy (Full-face Klasyk, Full-face z daszkiem, Enduro otwarty z daszkiem i goglami, Półskorupa, Retro jet z goglami), każdy w 12 kolorach, z 5 wzorami (pazury, pasy, szachownica, fale, gładki) i 6 kolorami szyby lub gogli. Wszystkie projekty własne, bez logo marek. Wypalona w modelu głowa z kaskiem jest wycinana (zostaje szyja), a pod kaskiem jest prosta głowa, widoczna w kaskach otwartych.
