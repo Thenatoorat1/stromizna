@@ -66,7 +66,9 @@ const fillRibbon=(mb,Sy,list)=>{for(const v of list)ventLine(mb,Sy,v[0],v[1])};
 /* linia przez dwa punkty z N próbkami; conv = zbieżność do tyłu (kask szosowy) */
 const vline=(x0,z0,x1,z1,w,n=7)=>{const P=[];for(let i=0;i<n;i++){const t=i/(n-1);P.push([x0+(x1-x0)*t,z0+(z1-z0)*t])}return[P,w]};
 /* daszek: wachlarz od brwi, górna strona w kolorze kasku, spód w kolorze wkładki; rise = uniesienie ku przodowi */
-function peakMesh(grp,o,topM,botM){const {y,z,hw,len,rise,tip}=o,nu=16,nv=6,P=(u,v,dy)=>{const x=(u*2-1)*hw,r=Math.abs(u*2-1),zz=z-len*v*(1-tip*r*r*(.5+.5*v))*(1-.18*r),yy=y+rise*v*len*.9-.35*(x*x)*(.6+v)+dy;return[x,yy,zz]};
+function peakMesh(grp,o,topM,botM){const {y,z,hw,len,rise,tip}=o,nu=22,nv=6,am=Math.min(1.1,hw*7.4),Bz=-z+.004,Bx=Bz*.93,
+ P=(u,v,dy)=>{const A=(u*2-1)*am,r=Math.abs(A/am),lf=len*(1-(tip+.3)*r*r*(.55+.45*v)),R=1+lf*v/Bz;
+  return[Bx*R*Math.sin(A),y+rise*v*len*.9-.05*r*r*(.4+v)+dy,-Bz*R*Math.cos(A)]};
  const top=new MB().grid(nu,nv,(u,v)=>P(u,v,0),null,false),bot=new MB().grid(nu,nv,(u,v)=>P(u,v,-.004),null,true);
  for(const [mb,m] of [[top,topM],[bot,botM]]){const me=new THREE.Mesh(mb.geo(),m);me.castShadow=true;grp.add(me)}}
 function strapTube(grp,pts,m,r){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const me=new THREE.Mesh(new THREE.TubeGeometry(c,24,r||.0045,5,false),m);grp.add(me)}
@@ -147,7 +149,7 @@ function buildHelmet(G){
   /* odpinana szczęka: zawiasy po bokach i wyraźna przerwa */
   if(en)for(const s of [-1,1]){add(new THREE.CylinderGeometry(.014,.014,.008,12),metal,[s*(Rx+.002),-.045,.0]).rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(.008,.008,.01,10),mat(0x1b1d21,{metalness:.4}),[s*(Rx+.006),-.045,.0]).rotation.z=Math.PI/2}
   else for(const s of [-1,1])add(new THREE.SphereGeometry(.011,10,8),metal,[s*(Rx-.006),.07,-.115]);
-  if(en)peakMesh(grp,{y:.066,z:-.146,hw:.126,len:.16,rise:.38,tip:.55},solid,lining);
+  if(en)peakMesh(grp,{y:.066,z:-.146,hw:.126,len:.14,rise:.38,tip:.55},solid,lining);
   else peakMesh(grp,{y:.062,z:-.146,hw:.118,len:.1,rise:.2,tip:.45},solid,lining);
   if(!en){/* gogle na oczach: ramka, szkło w kolorze „szyby” i pasek wokół kopuły */
    const pv=new THREE.Group(),fr=new THREE.Mesh(new THREE.BoxGeometry(.17,.062,.04),mat(0x23262b,{roughness:.6})),ln=new THREE.Mesh(new THREE.BoxGeometry(.15,.044,.044),mat(vis,{roughness:.15,metalness:.4}));
