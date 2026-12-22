@@ -2,6 +2,8 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.39.0
+- Kaski przerobione od nowa na wzór prawdziwych typów: Full-face zjazdowy (daszek, szczęka z kratką, gogle na oczach), Enduro z odpinaną szczęką (duży daszek, zawiasy po bokach, wentylacja), MTB z daszkiem (długie szczeliny wentylacyjne, odsłonięte uszy, osłonięty tył głowy), Szosowy (niski, opływowy, zbiegające się otwory) i Miejski (gładka skorupa, krótki daszek, tylna lampka). Skorupy mają grubość z wyściółką, otwory wentylacyjne ułożone na powierzchni, paski pod brodą i daszki z ciemnym spodem. Kolory, wzory i kreator bez zmian; kolor „szyby” to teraz gogle (full-face) albo spód daszka. Stare zapisy z indeksem kasku zostają ważne (zmienia się tylko wygląd).
 ## 0.38.2
 - Pod numerem wersji w prawym dolnym rogu jest pomarańczowy pasek, który płynnie zanika ku lewej stronie.
 

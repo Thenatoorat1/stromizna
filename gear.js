@@ -1,13 +1,13 @@
 /* Kaski i stroje rowerzysty: katalog (rozszerzalny) + budowa modeli. Wczytywany po game.js (używa jego globalnych: THREE, mat, canvasTex, rng, smooth, clamp, V).
-   Aby dodać kask: dopisz wpis do HELMETS (shape: full | open | shell | jet) i ewentualnie nową gałąź w buildHelmet.
+   Aby dodać kask: dopisz wpis do HELMETS (shape: full | enduro | mtb | road | city) i ewentualnie nową gałąź w buildHelmet.
    Aby dodać kolor lub wzór: dopisz do GEAR_PAL / HEL_PATTERNS / HEL_VISORS. Zapis gracza trzyma tylko indeksy (SV.gear). */
 const GEAR_PAL=[['Biały','#f2f3f5'],['Czarny','#1b1d21'],['Czerwony','#d8281e'],['Pomarańczowy','#f26a14'],['Żółty','#f0c419'],['Limonka','#8fd81f'],['Zielony','#1f9a52'],['Turkusowy','#16b2bf'],['Niebieski','#2457d6'],['Fioletowy','#7b2fd0'],['Różowy','#e0309c'],['Grafitowy','#4a4f58']];
 const HELMETS=[
- {id:'full',n:'Full-face Klasyk',d:'Pełna ochrona twarzy, jak na zjeździe. Bez daszka, z dużym otworem na gogle.',shape:'full',peak:0},
- {id:'mx',n:'Full-face z daszkiem',d:'Pełny kask z daszkiem i wydłużoną szczęką, styl enduro i motocross.',shape:'full',peak:1},
- {id:'trail',n:'Enduro otwarty',d:'Otwarta twarz, długi daszek i gogle na czole. Lżejszy, ale bez osłony szczęki.',shape:'open',peak:1,gog:1},
- {id:'shell',n:'Półskorupa',d:'Niski kask na trasy trail i do skate parku. Bez daszka, z rzędem otworów.',shape:'shell',peak:0},
- {id:'jet',n:'Retro jet z goglami',d:'Zaokrąglony kask osłaniający uszy, z goglami na twarzy.',shape:'jet',peak:0,gog:2}];
+ {id:'full',n:'Full-face zjazdowy',d:'Pełny kask z daszkiem i szczęką, jak na zjeździe i w bike parku. Gogle na oczach.',shape:'full'},
+ {id:'enduro',n:'Enduro, odpinana szczęka',d:'Kask enduro z dużym daszkiem i wentylacją, ze szczęką, którą można odpiąć na podjazdach.',shape:'enduro'},
+ {id:'mtb',n:'MTB z daszkiem',d:'Otwarty kask trail i freeride: daszek, długie otwory wentylacyjne, osłonięty tył głowy.',shape:'mtb'},
+ {id:'road',n:'Szosowy',d:'Lekki, niski i opływowy, z wieloma otworami. Na szosę, gravel i dłuższe wyprawy.',shape:'road'},
+ {id:'city',n:'Miejski',d:'Gładka, zaokrąglona skorupa z krótkim daszkiem i tylną lampką. Na miasto i trekking.',shape:'city'}];
 const HEL_PATTERNS=['Pazury','Pasy','Szachownica','Fale','Gładki'];
 const HEL_VISORS=[['Dymione','#2a2d33'],['Lustrzane złote','#c9a227'],['Lustrzane niebieskie','#2c6fb8'],['Przezroczyste','#9fc4d4'],['Pomarańczowe','#e0701a'],['Czerwone','#b3262a']];
 const OUTFITS=[
@@ -42,65 +42,121 @@ function helmTex(base,acc,pat){return canvasTex(512,(g,n)=>{
  else{g.fillRect(0,n*.9,n,n*.04)}
  g.fillStyle='rgba(20,22,26,.9)';g.fillRect(0,n-n*.035,n,n*.035)})}
 
-/* ---------- budowa kasku (układ jak dawny makeHelmet: przód = -z, środek kuli = środek głowy) ---------- */
+/* ---------- budowa kasku: skorupa parametryczna (azymut + kąt od czubka), wewnętrzna wyściółka, krawędź, otwory, daszek i paski ---------- */
+const DEG=Math.PI/180;
+/* tabela [|azymut°, kąt°]: gdzie kończy się skorupa (kąt od czubka głowy), wygładzona; azymut 0 = przód */
+function rimFn(t){return A=>{A=Math.abs(A)/DEG;for(let i=1;i<t.length;i++)if(A<=t[i][0]){const a=t[i-1],b=t[i],k=smooth(a[0],b[0],A);return(a[1]+(b[1]-a[1])*k)*DEG}return t[t.length-1][1]*DEG}}
+/* siatka punktów -> geometria (jedna część = jeden materiał); normalne uśredniane po położeniu, bez szwów i biegunów */
+function MB(){return{p:[],uv:[],ix:[],
+ grid(nu,nv,P,UV,flip){const o=this.p.length/3;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=P(i/nu,j/nv),w=UV?UV(i/nu,j/nv):[i/nu,1-j/nv];this.p.push(q[0],q[1],q[2]);this.uv.push(w[0],w[1])}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=o+i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;if(flip)this.ix.push(a,c,b,b,c,d);else this.ix.push(a,b,c,b,d,c)}return this},
+ strip(A,B,flip){const o=this.p.length/3,n=A.length;for(const q of A)this.p.push(q[0],q[1],q[2]),this.uv.push(0,0);for(const q of B)this.p.push(q[0],q[1],q[2]),this.uv.push(0,0);
+  for(let i=0;i<n-1;i++){const a=o+i,b=a+1,c=o+n+i,d=c+1;if(flip)this.ix.push(a,c,b,b,c,d);else this.ix.push(a,b,c,b,d,c)}return this},
+ geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));g.setIndex(this.ix);g.computeVertexNormals();
+  const nr=g.attributes.normal,p=g.attributes.position,m=new Map(),key=i=>Math.round(p.getX(i)*4e4)+','+Math.round(p.getY(i)*4e4)+','+Math.round(p.getZ(i)*4e4);
+  for(let i=0;i<p.count;i++){const k=key(i),e=m.get(k)||[0,0,0];e[0]+=nr.getX(i);e[1]+=nr.getY(i);e[2]+=nr.getZ(i);m.set(k,e)}
+  for(let i=0;i<p.count;i++){const e=m.get(key(i)),l=Math.hypot(e[0],e[1],e[2])||1;nr.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)}return g}}}
+/* otwór wentylacyjny: wstęga po powierzchni kopuły (Sy = wysokość kopuły w punkcie x,z), pts = [[x,z],...] od przodu do tyłu, w = szerokość */
+function ventLine(mb,Sy,pts,w){const N=pts.length,L=[],Rr=[];
+ for(let k=0;k<N;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(N-1,k+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+  const hw=w*.5*Math.pow(Math.sin(Math.PI*(k+.5)/N),.45),x=pts[k][0],z=pts[k][1];
+  for(const [sg,out] of [[-1,L],[1,Rr]]){const px=x+dz*hw*sg,pz=z-dx*hw*sg;out.push([px,Sy(px,pz)+.0016,pz])}}
+ mb.strip(L,Rr)}
+const fillRibbon=(mb,Sy,list)=>{for(const v of list)ventLine(mb,Sy,v[0],v[1])};
+/* linia przez dwa punkty z N próbkami; conv = zbieżność do tyłu (kask szosowy) */
+const vline=(x0,z0,x1,z1,w,n=7)=>{const P=[];for(let i=0;i<n;i++){const t=i/(n-1);P.push([x0+(x1-x0)*t,z0+(z1-z0)*t])}return[P,w]};
+/* daszek: wachlarz od brwi, górna strona w kolorze kasku, spód w kolorze wkładki; rise = uniesienie ku przodowi */
+function peakMesh(grp,o,topM,botM){const {y,z,hw,len,rise,tip}=o,nu=16,nv=6,P=(u,v,dy)=>{const x=(u*2-1)*hw,r=Math.abs(u*2-1),zz=z-len*v*(1-tip*r*r*(.5+.5*v))*(1-.18*r),yy=y+rise*v*len*.9-.35*(x*x)*(.6+v)+dy;return[x,yy,zz]};
+ const top=new MB().grid(nu,nv,(u,v)=>P(u,v,0),null,false),bot=new MB().grid(nu,nv,(u,v)=>P(u,v,-.004),null,true);
+ for(const [mb,m] of [[top,topM],[bot,botM]]){const me=new THREE.Mesh(mb.geo(),m);me.castShadow=true;grp.add(me)}}
+function strapTube(grp,pts,m,r){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const me=new THREE.Mesh(new THREE.TubeGeometry(c,24,r||.0045,5,false),m);grp.add(me)}
+/* kopuła: spec {Rx,Ry,Rz,rim:[[|A|°,θ°],...],tw(x,y,z,A,th)->[x,y,z]} -> {outer,inner,rim geometrie, Sy} */
+function domeParts(sp){const rimF=rimFn(sp.rim),tw=sp.tw||((x,y,z)=>[x,y,z]),NU=72,NV=26;
+ const outer=(u,v)=>{const A=u*2*Math.PI-Math.PI,th=v*rimF(A),st=Math.sin(th);return tw(sp.Rx*st*Math.sin(A),sp.Ry*Math.cos(th),-sp.Rz*st*Math.cos(A),A,th)};
+ const kin=sp.thick||.9,inner=(u,v)=>{const q=outer(u,v);return[q[0]*kin,q[1]*(1-(1-kin)*.7)-.003*v,q[2]*kin]};
+ const uvf=(u,v)=>[.75-(u*2*Math.PI-Math.PI)/(2*Math.PI),1-v];
+ const ring=f=>{const r=[];for(let i=0;i<=NU;i++)r.push(f(i/NU,1));return r};
+ return{outer:new MB().grid(NU,NV,outer,uvf,true).geo(),inner:new MB().grid(NU,NV,inner,uvf,false).geo(),rim:new MB().strip(ring(outer),ring(inner),false).geo(),
+  Sy:(x,z)=>sp.Ry*Math.sqrt(Math.max(0,1-(x/sp.Rx)*(x/sp.Rx)-(z/sp.Rz)*(z/sp.Rz))),outerAt:outer}}
 function buildHelmet(G){
  const H=HELMETS[G.h]||HELMETS[0],base=GEAR_PAL[G.hc][1],acc=(()=>{const c=palCol(G.hc),l=c.r*.3+c.g*.59+c.b*.11;return l>.55?'#1d1f24':'#f2f3f5'})(),vis=new THREE.Color(HEL_VISORS[G.hv][1]);
- const grp=new THREE.Group(),R=.15,F=Math.PI*1.5;
- const shell=mat(0xffffff,{map:helmTex(base,acc,G.hp),roughness:.32,metalness:.05,side:THREE.DoubleSide});
- const trim=mat(0x1a1c20,{roughness:.6,side:THREE.DoubleSide});
+ const grp=new THREE.Group();
+ const shell=mat(0xffffff,{map:helmTex(base,acc,G.hp),roughness:.38,metalness:.04,side:THREE.DoubleSide});
+ const solid=mat(base,{roughness:.42,metalness:.04,side:THREE.DoubleSide});
+ const foam=mat(0x22252a,{roughness:.85,side:THREE.DoubleSide}),vent=mat(0x0b0c0f,{roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
+ const strapM=mat(0x16171a,{roughness:.8}),lining=mat(vis,{roughness:.6,side:THREE.DoubleSide}),metal=mat(0x9aa1ab,{metalness:.7,roughness:.3});
  const add=(geo,m,pos)=>{const o=new THREE.Mesh(geo,m);if(pos)o.position.set(...pos);o.castShadow=true;grp.add(o);return o};
- const fin=(geo,sc,fn)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const l=Math.hypot(x,y,z)||1,nx=x/l,ny=y/l,nz=z/l,o=fn?fn(x,y,z,nx,ny,nz,l):[x,y,z];p.setXYZ(i,o[0]*sc[0]*R,o[1]*sc[1]*R,o[2]*sc[2]*R)}geo.computeVertexNormals();return geo};
  /* głowa pod kaskiem */
  {const skin=mat(SKIN,{roughness:.7}),hair=mat(0x2a1d14,{roughness:.9});
   const hd=add(new THREE.SphereGeometry(.098,24,18),skin,[0,-.012,.004]);hd.scale.set(.95,1.08,1.02);
   add(new THREE.SphereGeometry(.02,10,8),skin,[0,-.03,-.098]);
   for(const s of [-1,1]){add(new THREE.SphereGeometry(.012,8,6),mat(0x1b1613),[s*.04,.012,-.088]);add(new THREE.SphereGeometry(.022,10,8),skin,[s*.098,-.02,.01]).scale.set(.5,1,.8)}
   const hr=add(new THREE.SphereGeometry(.1,20,14,0,Math.PI*2,0,Math.PI*.62),hair,[0,-.005,.012]);hr.scale.set(.98,1.1,1.06)}
- if(H.shape==='full'){
-  const SC=[1,1.08,1.18];
-  const def=(x,y,z,nx,ny,nz,l)=>{const f=smooth(-.2,-.8,ny)*smooth(.2,-.8,nz);y-=.24*f*l;z-=.55*f*l;x*=1-.3*f*smooth(-.4,-.95,nz);x*=1-.08*smooth(.3,.9,ny);y+=.14*smooth(-.35,-.85,ny)*smooth(-.1,.6,nz)*l;return[x,y,z]};
-  add(fin(new THREE.SphereGeometry(1,48,34,0,Math.PI*2,0,Math.PI*.8),SC,def),shell);
-  const port=(rad,m,lift)=>{const g=new THREE.SphereGeometry(rad,32,8,F-.85,1.7,Math.PI*.22,Math.PI*.17),p=g.attributes.position;
-   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),th=Math.acos(clamp(y/rad,-1,1)),u=smooth(Math.PI*.22,Math.PI*.39,th),fr=smooth(.2,.95,-z/rad);p.setXYZ(i,x*(1+.15*u*fr),y+(.1+lift)*u*fr*rad,z*(1+.6*u*fr))}
-   add(fin(g,SC,def),m)};
-  port(1.03,shell,0);port(1.015,mat(vis,{roughness:.2,metalness:.35,side:THREE.DoubleSide}),-.03);
-  /* wentylacja i nity */
-  for(const s of [-1,1])add(new THREE.SphereGeometry(.011,10,8),mat(0x9aa1ab,{metalness:.7,roughness:.3}),[s*.105,.09,-.115]);
-  if(H.peak)peak(grp,R,.14,1.0,.2,shell,.115);
+ const sh=(sp)=>{const d=domeParts(sp);add(d.outer,shell);add(d.inner,foam);add(d.rim,foam);return d};
+ /* paski pod brodę: z przodu i z tyłu skorupy do klamry pod brodą */
+ const straps=(fz,bz,fy,by)=>{for(const s of [-1,1]){strapTube(grp,[[s*.118,fy,fz],[s*.098,-.03,fz*.2],[s*.06,-.1,-.075],[0,-.122,-.09]],strapM);strapTube(grp,[[s*.1,by,bz],[s*.1,-.03,bz*.3],[s*.098,-.035,fz*.2]],strapM)}
+  add(new THREE.BoxGeometry(.024,.012,.014),mat(0x2a2d33,{metalness:.5,roughness:.4}),[0,-.124,-.093])};
+ if(H.shape==='mtb'){
+  /* MTB z daszkiem (Fox/POC): wydłużona kopuła, nisko z tyłu, uszy odsłonięte, długie szczeliny */
+  const d=sh({Rx:.153,Ry:.13,Rz:.17,rim:[[0,63],[28,66],[58,82],[84,91],[100,93],[122,113],[150,122],[180,124]],tw:(x,y,z,A,th)=>[x*(1-.05*smooth(0,1,z/.17)),y,z]});
+  const m=new MB();fillRibbon(m,d.Sy,[vline(0,-.125,0,-.045,.024),vline(0,-.02,0,.06,.02),vline(0,.085,0,.13,.016),
+   ...[-1,1].flatMap(s=>[vline(s*.05,-.1,s*.062,-.03,.02),vline(s*.085,-.085,s*.105,.0,.022),vline(s*.07,.02,s*.085,.1,.02),vline(s*.122,-.05,s*.128,.03,.018)])]);
+  add(m.geo(),vent);
+  peakMesh(grp,{y:.062,z:-.14,hw:.12,len:.13,rise:.34,tip:.5},solid,lining);
+  add(new THREE.BoxGeometry(.05,.016,.012),metal,[0,.075,-.148]);
+  straps(-.1,.06,.05,.03);
+  for(const s of [-1,1])add(new THREE.SphereGeometry(.009,8,6),metal,[s*.148,.032,-.03]);
+ }else if(H.shape==='road'){
+  /* szosowy: niski, aerodynamiczny, z wydłużonym tyłem i wieloma otworami zbiegającymi się do tyłu */
+  const d=sh({Rx:.147,Ry:.118,Rz:.175,thick:.91,rim:[[0,70],[34,75],[66,90],[100,103],[132,111],[180,113]],tw:(x,y,z,A,th)=>{const t=smooth(.0,1,z/.175);return[x*(1-.2*t*t),y-.012*t,z*(1+.07*t)]}});
+  const m=new MB(),cv=(x0,z0,x1,z1,w)=>vline(x0,z0,x1,z1,w,8);
+  fillRibbon(m,d.Sy,[cv(0,-.11,0,-.05,.03),cv(0,-.02,0,.13,.026),
+   ...[-1,1].flatMap(s=>[cv(s*.05,-.1,s*.04,.0,.03),cv(s*.05,.03,s*.03,.145,.022),cv(s*.095,-.08,s*.08,.04,.03),cv(s*.1,.07,s*.065,.13,.02),cv(s*.128,-.04,s*.118,.03,.022)])]);
+  add(m.geo(),vent);
+  straps(-.1,.07,.045,.0);
+ }else if(H.shape==='city'){
+  /* miejski: gładka, zaokrąglona skorupa, kilka otworów, krótki daszek i tylna lampka */
+  const d=sh({Rx:.152,Ry:.13,Rz:.158,thick:.91,rim:[[0,69],[36,74],[66,90],[100,104],[130,113],[180,116]]});
+  const m=new MB();fillRibbon(m,d.Sy,[vline(0,-.1,0,-.04,.026),...[-1,1].flatMap(s=>[vline(s*.062,-.09,s*.07,-.02,.02),vline(s*.105,-.05,s*.112,.03,.016)])]);
+  add(m.geo(),vent);
+  peakMesh(grp,{y:.058,z:-.142,hw:.1,len:.07,rise:.2,tip:.35},solid,foam);
+  const lamp=add(new THREE.BoxGeometry(.05,.012,.012),mat(0xd8281e,{emissive:0x5a0c08,roughness:.4}),[0,-.012,.152]);
+  straps(-.1,.06,.05,.0);
  }else{
-  /* kopuły otwarte: shell (niska), open (enduro), jet (zaokrąglona z osłoną uszu) */
-  const tm=H.shape==='shell'?.56:H.shape==='jet'?.66:.6,SC=H.shape==='shell'?[1.02,.95,1.1]:H.shape==='jet'?[1.06,1.05,1.12]:[1.04,1.0,1.12];
-  const ear=H.shape==='jet'?.18:.06,back=H.shape==='shell'?.12:.26;
-  const def=(x,y,z,nx,ny,nz)=>{const f=smooth(0,-.65,nz);if(ny<.16){y=y*(1-f)+Math.max(y,.16)*f}
-   y-=back*smooth(.15,.85,nz)*smooth(.2,-.3,ny)*1.2;
-   y-=ear*smooth(.45,.95,Math.abs(nx))*smooth(.3,-.2,ny)*(1-f);
-   return[x,y,z]};
-  add(fin(new THREE.SphereGeometry(1,44,26,0,Math.PI*2,0,Math.PI*tm),SC,def),shell);
-  /* obrzeże */
-  if(H.peak)peak(grp,R,.04,1.05,.3,shell,.13);
-  if(H.gog===1){goggles(grp,R,vis,trim,true)}
-  if(H.gog===2){goggles(grp,R,vis,trim,false)}
-  if(H.shape==='jet'){for(const s of [-1,1])add(new THREE.CylinderGeometry(.014,.014,.012,10),mat(0xb8bcc4,{metalness:.7,roughness:.3}),[s*.158,.015,-.01]).rotation.z=Math.PI/2}
+  /* full-face: kopuła z dużym otworem na oczy + oddzielna szczęka; shape 'full' = zjazdowy z goglami, 'enduro' = z daszkiem i odpinaną szczęką */
+  const en=H.shape==='enduro',Rx=.156,Ry=.134,Rz=.172;
+  const d=sh({Rx,Ry,Rz,thick:.92,rim:[[0,61],[34,62],[54,88],[72,106],[96,109],[130,117],[180,123]]});
+  const m=new MB();fillRibbon(m,d.Sy,[vline(0,-.12,0,-.05,.026),vline(0,-.01,0,.08,.02),
+   ...[-1,1].flatMap(s=>[vline(s*.05,-.11,s*.07,-.035,.022),vline(s*.095,-.07,s*.115,.02,.022),vline(s*.07,.03,s*.085,.1,.02)])]);
+  add(m.geo(),vent);
+  /* szczęka: pas wokół brody od policzka do policzka; góra łączy się z krawędzią kopuły, dół z wystającym podbródkiem */
+  const rimF=rimFn([[0,61],[34,62],[54,88],[72,106],[96,109],[130,117],[180,123]]);
+  const chin=(u,t,off)=>{const A=(u*2-1)*100*DEG,aa=Math.abs(A)/DEG,k=smooth(28,72,aa),th=rimF(A),rimY=Ry*Math.cos(th),
+   yt=(-.042*(1-k)+rimY*k),yb=-.138+.07*smooth(15,100,aa),y=yt+(yb-yt)*t,
+   fw=1+.1*Math.sin(Math.PI*t)*(1-.5*k)-.1*t*k,px=(.118*(1-k)+Rx*k)*fw,pz=(.15*(1-k)+Rz*k)*fw*(1+.1*t*(1-k)+.05*Math.exp(-(aa/22)*(aa/22))*t);
+   return[(px+off)*Math.sin(A),y,-(pz+off)*Math.cos(A)]};
+  const cu=(u,v)=>[.75-(u*2-1)*.2,1-(.8+.2*v)];
+  add(new MB().grid(40,10,(u,t)=>chin(u,t,0),cu,true).geo(),shell);
+  add(new MB().grid(40,10,(u,t)=>chin(u,t,-.012),cu,false).geo(),foam);
+  const eT=[],eB=[],iT=[],iB=[];for(let i=0;i<=40;i++){eT.push(chin(i/40,0,0));iT.push(chin(i/40,0,-.012));eB.push(chin(i/40,1,0));iB.push(chin(i/40,1,-.012))}
+  add(new MB().strip(eT,iT).geo(),en?mat(0x2b2e34,{roughness:.6,side:THREE.DoubleSide}):foam);add(new MB().strip(eB,iB).geo(),foam);
+  /* wlot powietrza na brodzie: kratka z pionowych szczelin */
+  for(let i=-2;i<=2;i++){const x=i*.0155,rb=new MB(),L=[],R=[];
+   for(let j=0;j<6;j++){const hw=.0055*Math.pow(Math.sin(Math.PI*(j+.5)/6),.5),q=chin(.5+x/.36,.38+j*.09,.0022);L.push([x-hw,q[1],q[2]]);R.push([x+hw,q[1],q[2]])}
+   add(rb.strip(L,R).geo(),vent)}
+  /* odpinana szczęka: zawiasy po bokach i wyraźna przerwa */
+  if(en)for(const s of [-1,1]){add(new THREE.CylinderGeometry(.014,.014,.008,12),metal,[s*(Rx+.002),-.045,.0]).rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(.008,.008,.01,10),mat(0x1b1d21,{metalness:.4}),[s*(Rx+.006),-.045,.0]).rotation.z=Math.PI/2}
+  else for(const s of [-1,1])add(new THREE.SphereGeometry(.011,10,8),metal,[s*(Rx-.006),.07,-.115]);
+  if(en)peakMesh(grp,{y:.066,z:-.146,hw:.126,len:.16,rise:.38,tip:.55},solid,lining);
+  else peakMesh(grp,{y:.062,z:-.146,hw:.118,len:.1,rise:.2,tip:.45},solid,lining);
+  if(!en){/* gogle na oczach: ramka, szkło w kolorze „szyby” i pasek wokół kopuły */
+   const pv=new THREE.Group(),fr=new THREE.Mesh(new THREE.BoxGeometry(.17,.062,.04),mat(0x23262b,{roughness:.6})),ln=new THREE.Mesh(new THREE.BoxGeometry(.15,.044,.044),mat(vis,{roughness:.15,metalness:.4}));
+   ln.position.z=-.006;pv.add(fr,ln);pv.position.set(0,.022,-.128);pv.rotation.x=.08;grp.add(pv);
+   const pts=[];for(let k=0;k<=24;k++){const A=(50+k*(260/24))*DEG;pts.push([Math.sin(A)*(Rx*.985)*1.02,.03,-Math.cos(A)*(Rz*.985)*1.02])}
+   strapTube(grp,pts,mat(0x23262b,{roughness:.8}),.0055)}
  }
  return grp;
 }
-/* daszek: wachlarz na brwi kasku */
-function peak(grp,R,y,len,rise,m,z0){
- const N=14,pos=[],idx=[];
- for(let i=0;i<=N;i++){const a=-1.15+2.3*i/N,c=Math.cos(a),s=Math.sin(a);
-  pos.push(s*R*1.0,y*1,-c*R*1.12);
-  pos.push(s*R*1.18*(1+.1*len),y*1+rise*R*.5*c,-c*R*(1.12+len*.42*(.4+.6*c)))}
- for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
- const o=new THREE.Mesh(g,mat(0x24272c,{roughness:.55,side:THREE.DoubleSide}));o.castShadow=true;grp.add(o)}
-/* gogle: pasek wokół głowy + ramka i szkło; up=true na czole, false na oczach */
-function goggles(grp,R,vis,frameM,up){
- const y=up?.1:.02,z=up?-.125:-.118;
- const band=new THREE.Mesh(new THREE.TorusGeometry(R*1.0,.012,6,40),mat(0x23262b,{roughness:.8}));band.rotation.x=Math.PI/2;band.position.y=y;band.scale.set(1.02,1.12,.98);grp.add(band);
- const pv=new THREE.Group();
- const fr=new THREE.Mesh(new THREE.BoxGeometry(.19,.07,.04),mat(0x23262b,{roughness:.6}));
- const ln=new THREE.Mesh(new THREE.BoxGeometry(.165,.05,.044),mat(vis,{roughness:.15,metalness:.4}));ln.position.z=-.004;
- pv.add(fr,ln);pv.position.set(0,y,z);if(up)pv.rotation.x=-.5;pv.castShadow=true;grp.add(pv)}
 /* ---------- strój: przekolorowanie oryginalnej tekstury w shaderze (koszulka = żółć, spodnie = granat, akcenty = turkus) ---------- */
 function outfitUniforms(){return{uJ:{value:new THREE.Color()},uP:{value:new THREE.Color()},uA:{value:new THREE.Color()},uF:{value:new THREE.Vector3()}}}
 function patchOutfit(root,U){root.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material)){if(m.__outfit)continue;m.__outfit=1;
