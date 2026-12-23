@@ -570,7 +570,7 @@ function useFrame(gl){
   if(model)model.drive(rider,{hip:tv(0,hip.y,hip.z),sh,feet,hands})}
  function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- const parts={stan,spring:springM,rim:rimMat,tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},grip:gripM,rotors,cal:cals,pedals};
+ const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},grip:gripM,rotors,cal:cals,pedals};
  return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts};
 }
 

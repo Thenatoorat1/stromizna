@@ -44,29 +44,29 @@ const BIKE_CATS=[
   {n:'Lock XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Srebrny z blokadą, sztywny i szybki.',col:0xc8ccd2,set:{shock:88}},
   {n:'Gold 165',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Złota sprężyna, miękki na zjazdach i żwawy.',col:0xc9a227,set:{shock:36}}]},
  {k:'brakes',n:'Hamulce',foc:'brakes',list:[
-  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Zwykłe hamulce tarczowe.',rot:1,cal:0x141414,set:{brakes:50}},
-  {n:'Quad DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Cztery tłoczki i duże tarcze. Najmocniejsze hamowanie.',rot:1.2,cal:0xd8281e,set:{brakes:92}},
-  {n:'Duo Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Dwa tłoczki, czarne, równe i przewidywalne.',rot:1,cal:0x15161a,set:{brakes:66}},
-  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Małe tarcze i niska waga. Słabsze hamowanie.',rot:.84,cal:0xc8ccd2,set:{brakes:34}},
-  {n:'Endurak 4',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Cztery tłoczki, pomarańczowe zaciski, duże tarcze.',rot:1.12,cal:0xe0701a,set:{brakes:82}}]},
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Zwykłe hamulce tarczowe.',cs:1,rot:1,cal:0x141414,set:{brakes:50}},
+  {n:'Quad DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Cztery tłoczki i duże tarcze. Najmocniejsze hamowanie.',cs:1.35,rot:1.2,cal:0xd8281e,set:{brakes:92}},
+  {n:'Duo Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Dwa tłoczki, czarne, równe i przewidywalne.',cs:1.05,rot:1,cal:0x15161a,set:{brakes:66}},
+  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Małe tarcze i niska waga. Słabsze hamowanie.',cs:0.8,rot:.84,cal:0xc8ccd2,set:{brakes:34}},
+  {n:'Endurak 4',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Cztery tłoczki, pomarańczowe zaciski, duże tarcze.',cs:1.25,rot:1.12,cal:0xe0701a,set:{brakes:82}}]},
  {k:'wheels',n:'Koła i opony',foc:'wheelF',list:[
-  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne obręcze, zwykłe opony.',rim:0x1b1c1f,tyre:0x101010,set:{tires:50}},
-  {n:'Grip DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Czerwone obręcze, miękka mieszanka. Maksimum przyczepności.',rim:0xd8281e,tyre:0x0c0c0c,set:{tires:12}},
-  {n:'Trailmaster',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Niebieskie obręcze, uniwersalny bieżnik.',rim:0x2457d6,tyre:0x101010,set:{tires:45}},
-  {n:'Szybkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Karbonowe obręcze i twarde opony. Toczą się lekko, gorzej trzymają w zakręcie.',rim:0x2a2c30,tyre:0x242424,set:{tires:90}},
-  {n:'Złote Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Złote obręcze i miękkie opony na dobry chwyt.',rim:0xc9a227,tyre:0x0e0e0e,set:{tires:28}}]},
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne obręcze, zwykłe opony.',tw:1,rw:1,rim:0x1b1c1f,tyre:0x101010,set:{tires:50}},
+  {n:'Grip DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Czerwone obręcze, miękka mieszanka. Maksimum przyczepności.',tw:1.3,rw:1.35,rim:0xd8281e,tyre:0x0c0c0c,set:{tires:12}},
+  {n:'Trailmaster',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Niebieskie obręcze, uniwersalny bieżnik.',tw:1.1,rw:1.15,rim:0x2457d6,tyre:0x101010,set:{tires:45}},
+  {n:'Szybkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Karbonowe obręcze i twarde opony. Toczą się lekko, gorzej trzymają w zakręcie.',tw:0.8,rw:0.8,rim:0x2a2c30,tyre:0x242424,set:{tires:90}},
+  {n:'Złote Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Złote obręcze i miękkie opony na dobry chwyt.',tw:1.2,rw:1.25,rim:0xc9a227,tyre:0x0e0e0e,set:{tires:28}}]},
  {k:'saddle',n:'Siodełko i chwyty',foc:'saddle',list:[
-  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne siodło, czarne chwyty.',sad:0x16171a,len:1,w:1,grip:0x0d0d0e},
-  {n:'Gravity',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Krótkie, płaskie siodło i czerwone chwyty.',sad:0x1d1d20,len:.82,w:1.05,grip:0xd8281e},
-  {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
-  {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie, białe siodło i białe chwyty.',sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
-  {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne siodło, czarne chwyty.',th:1,sad:0x16171a,len:1,w:1,grip:0x0d0d0e},
+  {n:'Gravity',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Krótkie, płaskie siodło i czerwone chwyty.',th:0.85,sad:0x1d1d20,len:.82,w:1.05,grip:0xd8281e},
+  {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',th:1.4,sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
+  {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie, białe siodło i białe chwyty.',th:0.8,sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
+  {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',th:1,sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
  {k:'pedals',n:'Pedały',foc:'drive',list:[
-  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne, płaskie pedały.',col:0x141414,sx:1,sz:1},
-  {n:'Flat DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Szerokie, płaskie, czerwone pedały z dużym oparciem.',col:0xd8281e,sx:1.3,sz:1.2},
-  {n:'Clip Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Małe pedały zatrzaskowe, grafitowe.',col:0x4a4f58,sx:.65,sz:.75},
-  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Bardzo małe, srebrne pedały zatrzaskowe.',col:0xc8ccd2,sx:.55,sz:.65},
-  {n:'Flat Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe, płaskie, ze średnią platformą.',col:0xe0701a,sx:1.15,sz:1.1}]}];
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne, płaskie pedały.',sy:1,col:0x141414,sx:1,sz:1},
+  {n:'Flat DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Szerokie, płaskie, czerwone pedały z dużym oparciem.',sy:0.8,col:0xd8281e,sx:1.3,sz:1.2},
+  {n:'Clip Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Małe pedały zatrzaskowe, grafitowe.',sy:1.8,col:0x4a4f58,sx:.65,sz:.75},
+  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Bardzo małe, srebrne pedały zatrzaskowe.',sy:1.6,col:0xc8ccd2,sx:.55,sz:.65},
+  {n:'Flat Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe, płaskie, ze średnią platformą.',sy:0.9,col:0xe0701a,sx:1.15,sz:1.1}]}];
 /* ochraniacze: kategoria + rodzaj (lekkie/enduro/zjazd) */
 const PROT_CATS=[{k:'chest',n:'Klatka i plecy',foc:'body'},{k:'shoulder',n:'Ramiona',foc:'body'},{k:'elbow',n:'Łokcie',foc:'arms'},{k:'knee',n:'Kolana',foc:'legs'},{k:'shin',n:'Piszczele',foc:'legs'}];
 const PROT_LIST=[{n:'Bez dodatkowych',b:'',sp:'',st:'',d:'Tylko to, co jest już w stroju.',k:0},
@@ -78,9 +78,9 @@ const bikeSel=(G,k)=>{const i=BIKE_CATS.findIndex(c=>c.k===k);return BIKE_CATS[i
 function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
  const f=bikeSel(G,'fork'),s=bikeSel(G,'shock'),br=bikeSel(G,'brakes'),w=bikeSel(G,'wheels'),sd=bikeSel(G,'saddle'),pd=bikeSel(G,'pedals');
  P.stan.color.setHex(f.col);P.spring.color.setHex(s.col);P.rim.color.setHex(w.rim);P.tire.color.setHex(w.tyre);
- P.sad.color.setHex(sd.sad);P.sadMesh.scale.set(.068*sd.w,.03,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
- P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>c.material.color.setHex(br.cal));
- P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,1,pd.sz)})}
+ P.sad.color.setHex(sd.sad);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
+ P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>{c.material.color.setHex(br.cal);c.scale.setScalar(br.cs)});P.wheelG.forEach(g=>{g.children[0].scale.x=w.tw;g.children[1].scale.x=w.tw;g.children[2].scale.x=w.rw});
+ P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,pd.sy,pd.sz)})}
 /* sprzężenie z suwakami: wybór części ustawia suwaki z jej wpisu set */
 function bikeSetSliders(G){const out={};BIKE_CATS.forEach((c,i)=>Object.assign(out,c.list[G.b[i]].set||{}));return out}
 const palCol=i=>new THREE.Color(GEAR_PAL[i][1]);
@@ -288,7 +288,7 @@ function protectorsApply(sc,N,G,st){
   /* bryły mają wymiary w metrach świata, kość jest w skali modelu */
   const k=1/new THREE.Vector3().setFromMatrixScale(bone.matrixWorld).x;me.scale.setScalar(k);
   bone.add(me);st.m.push(me);return me};
- const box=(w,h,d,r)=>{const g=new THREE.BoxGeometry(w,h,d,1,1,1);return g};
+ const box=(w,h,d,bend)=>{const g=new THREE.BoxGeometry(w,h,d,8,2,1);if(bend){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,p.getZ(i)-bend*x*x*2.5)}g.computeVertexNormals()}return g};
  const cap=(rx,ry,rz)=>{const g=new THREE.SphereGeometry(1,14,10);g.scale(rx,ry,rz);return g};
  const lvl=G.pr,K=i=>PROT_LIST[lvl[i]].k;
  const mk=k=>[null,bm(col,.85),bm(col,.55),bm(col,.35)][k];
@@ -309,8 +309,8 @@ function protectorsApply(sc,N,G,st){
    put(N.sh[i],A,dir,cap(.055+k*.005,.028+k*.006,.055+k*.005),mk(k),Up.clone().multiplyScalar(.04))})}
  /* klatka i plecy: dwie płyty między miednicą a głową */
  if(K(0)){const A=wp(N.pel),B=wp(N.hd),mid=A.clone().lerp(B,.74),dir=B.clone().sub(A),L=dir.length(),k=K(0);
-   put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008),mk(k),F.clone().multiplyScalar(.108));
-   put(N.ch,mid,dir,box(.28+k*.02,L*(.34+k*.05),.04+k*.012),mk(k),F.clone().multiplyScalar(-.11));
+   put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008,1),mk(k),F.clone().multiplyScalar(.108));
+   put(N.ch,mid,dir,box(.28+k*.02,L*(.34+k*.05),.04+k*.012,-1),mk(k),F.clone().multiplyScalar(-.11));
    if(k>1)put(N.ch,mid,dir,box(.16,L*.2,.012),mkDark(),F.clone().multiplyScalar(.1))}}
 /* przypięcie kasku do kości głowy i usunięcie wypalonej w modelu głowy (zostaje szyja) */
 function riderHead(sc,N,G){

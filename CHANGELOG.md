@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.45.2
+- Płyta ochraniacza klatki jest wygięta wokół tułowia i przylega do piersi (z przodu i z tyłu) zamiast płaskiej tablicy.
+- Części roweru różnią się też kształtem: szerokość opon i obręczy (od wąskich XC do szerokich zjazdowych), grubość siodła, rozmiar zacisków hamulców i grubość pedałów (cienkie płaskie kontra grubsze zatrzaskowe).
+
 ## 0.45.1
 - Płyta ochraniacza na klatce wyżej, na wysokości piersi zamiast brzucha. Ochraniacze łokci, kolan i piszczeli sprawdzone pod kątem nakładania się z tymi z modelu rowerzysty: nie przenikają się.
 
