@@ -120,6 +120,7 @@ const UI=(()=>{
  function renderProt(){const G=SV.gear,set=$('gPrSet');set.innerHTML='';PROT_LIST.forEach((p,i)=>{const b=document.createElement('button');b.textContent=PSHORT[i];b.className=G.pr.every(v=>v===i)?'on':'';b.onclick=()=>{CAMF.set('body');protSet(PROT_CATS.map(()=>i))};set.appendChild(b)});
   const box=$('gPr');box.innerHTML='';PROT_CATS.forEach((c,ci)=>{const r=document.createElement('div');r.className='prow';r.innerHTML='<i>'+c.n+'</i>';const ch=document.createElement('div');ch.className='chips';
    PROT_LIST.forEach((p,i)=>{const b=document.createElement('button');b.textContent=PSHORT[i];b.title=p.d;b.className=G.pr[ci]===i?'on':'';b.onclick=()=>{CAMF.set(c.foc);const a=G.pr.slice();a[ci]=i;protSet(a)};ch.appendChild(b)});r.appendChild(ch);box.appendChild(r)});
+  const sh=$('gSh');sh.innerHTML='';SHOES.forEach((p,i)=>{const b=document.createElement('button');b.className=G.sh===i?'on':'';b.innerHTML=`<b>${p.n}</b>${p.b?`<small>${p.b} · ${p.sp} · ${p.st}</small>`:''}<span>${p.d}</span>`;b.onclick=()=>{CAMF.set('feet');SV.gear.sh=i;save();if(riderModel)riderModel.setGear(SV.gear);renderGear()};sh.appendChild(b)});
   palRow($('gPc'),G.pc,'pc');const used=[...new Set(G.pr)].filter(i=>i>0).map(i=>PROT_LIST[i]);$('gPrD').textContent=used.length?used.map(p=>p.n+' ('+p.b+', '+p.sp+', '+p.st+'): '+p.d).join(' '):'Dodatkowe ochraniacze nakładają się na to, co rowerzysta ma już w stroju.'}
  let bcat=0,bsp='';
  function renderParts(){const G=SV.gear,cat=BIKE_CATS[bcat];

@@ -20,11 +20,11 @@ const OUTFITS=[
  {n:'Leśny zielony',j:6,p:11,a:5},
  {n:'Biała koszulka',j:0,p:8,a:2},
  {n:'Fiolet i turkus',j:9,p:1,a:7}];
-const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1,b:[0,0,0,0,0,0],pr:[0,0,0,0,0],pc:1};
+const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1,b:[0,0,0,0,0,0],pr:[0,0,0,0,0],pc:1,sh:0};
 /* wartości z zapisu lub z sieci -> bezpieczny obiekt z indeksami w zakresie */
 function gearClean(g){g=g||{};const n=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)&&v>=a&&v<=b?v:d},P=GEAR_PAL.length-1;
  const arr=(v,len,maxs)=>{v=Array.isArray(v)?v:[];return Array.from({length:len},(_,i)=>n(v[i],0,maxs(i),0))};
- return{b:arr(g.b,BIKE_CATS.length,i=>BIKE_CATS[i].list.length-1),pr:arr(g.pr,PROT_CATS.length,i=>PROT_LIST.length-1),pc:n(g.pc,0,P,1),h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
+ return{b:arr(g.b,BIKE_CATS.length,i=>BIKE_CATS[i].list.length-1),pr:arr(g.pr,PROT_CATS.length,i=>PROT_LIST.length-1),pc:n(g.pc,0,P,1),sh:n(g.sh,0,SHOES.length-1,0),h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
 
 /* ---------- części roweru i ochraniacze: katalog (wymyśleni producenci, bez prawdziwych logo) ----------
    sp = sport, st = styl jazdy; set = wartości suwaków roweru (0-100), które wybór ustawia; reszta pól to wygląd. Zapis: SV.gear.b[kategoria] = indeks. */
@@ -312,6 +312,42 @@ function protectorsApply(sc,N,G,st){
    put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008,1),mk(k),F.clone().multiplyScalar(.108));
    put(N.ch,mid,dir,box(.28+k*.02,L*(.34+k*.05),.04+k*.012,-1),mk(k),F.clone().multiplyScalar(-.11));
    if(k>1)put(N.ch,mid,dir,box(.16,L*.2,.012),mkDark(),F.clone().multiplyScalar(.1))}}
+
+/* ---------- buty: modele 3D (assets/gear/shoe-*.glb), wczytywane dopiero po wyborze; wypalone w modelu stopy są wycinane ---------- */
+const SHOES=[
+ {n:'Seryjne (z modelu)',b:'',sp:'',st:'',d:'Buty narysowane na rowerzyście.',glb:null},
+ {n:'Płaskie trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Niskie buty z grubą, przyczepną podeszwą do pedałów płaskich.',glb:'shoe-flat',L:.30,HY:.082,HX:.085,rot:-Math.PI/2},
+ {n:'Zatrzaskowe XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Lekkie buty na pedały zatrzaskowe, z rzepami i czerwonymi akcentami.',glb:'shoe-clip',L:.30,HY:.082,HX:.085,rot:-Math.PI/2},
+ {n:'Wysokie enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Wysokie buty z paskiem na kostce i wzmocnionym czubkiem. Chronią kostkę.',glb:'shoe-enduro',L:.31,HY:.1,HX:.088,rot:-Math.PI/2},
+ {n:'Szosowe',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Białe, płaskie, ze sztywną podeszwą i pokrętłem zapięcia.',glb:'shoe-road',L:.29,HY:.075,HX:.082,rot:-Math.PI/2}];
+const SHOE_CACHE={},SHOE_WAIT={};
+function shoeLoad(sp,cb){const id=sp.glb;if(SHOE_CACHE[id])return cb&&cb();(SHOE_WAIT[id]=SHOE_WAIT[id]||[]).push(cb);if(SHOE_WAIT[id].length>1||!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('assets/gear/'+id+'.glb?v='+(typeof VERSION!=='undefined'?VERSION:0),gl=>{
+  const R=new THREE.Matrix4().makeRotationY(sp.rot),parts=[];gl.scene.updateMatrixWorld(true);
+  gl.scene.traverse(o=>{if(o.isMesh){const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(R,o.matrixWorld));parts.push({g,map:o.material.map})}});
+  const b=new THREE.Box3();parts.forEach(p=>{p.g.computeBoundingBox();b.union(p.g.boundingBox)});
+  const sz=b.getSize(new THREE.Vector3()),sc=sp.L/sz.x,M=new THREE.Matrix4().makeTranslation(-sp.HX,-sp.HY,0).multiply(new THREE.Matrix4().makeScale(sc,sc,sc)).multiply(new THREE.Matrix4().makeTranslation(-b.min.x,-b.min.y,-(b.min.z+b.max.z)/2));
+  parts.forEach(p=>{p.g.applyMatrix4(M);p.g.computeBoundingSphere();p.g.userData.keep=1;if(p.map)p.map.colorSpace=THREE.SRGBColorSpace});
+  SHOE_CACHE[id]=parts;SHOE_WAIT[id].forEach(f=>f&&f());SHOE_WAIT[id]=[]},undefined,e=>console.warn('but nie wczytany',id,e))}
+function shoesApply(sc,N,G,st,redo){G=gearClean(G);(st.m||[]).forEach(m=>{m.parent&&m.parent.remove(m)});st.m=[];
+ const sp=SHOES[G.sh];
+ const bi=new Set([...N.an,...N.to].map(b=>b));
+ sc.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;if(!g.userData.idx0)g.userData.idx0=g.index.array.slice();
+  if(!sp||!sp.glb){g.setIndex(new THREE.BufferAttribute(g.userData.idx0,1));return}
+  if(g.userData.shoeCut)return g.setIndex(new THREE.BufferAttribute(g.userData.shoeCut,1));
+  const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=o.skeleton.bones.map(b=>bi.has(b)),hw=new Float32Array(si.count);
+  for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if(bn[si.getComponent(i,k)])w+=sw.getComponent(i,k);hw[i]=w}
+  const ix=g.userData.idx0,out=[];for(let t=0;t<ix.length;t+=3)if(!(hw[ix[t]]>.5&&hw[ix[t+1]]>.5&&hw[ix[t+2]]>.5))out.push(ix[t],ix[t+1],ix[t+2]);
+  g.userData.shoeCut=new Uint32Array(out);g.setIndex(new THREE.BufferAttribute(g.userData.shoeCut,1))});
+ if(!sp||!sp.glb)return;
+ if(!SHOE_CACHE[sp.glb]){shoeLoad(sp,redo);return}
+ (sc.parent||sc).updateMatrixWorld(true);
+ const Up=new THREE.Vector3(0,1,0),F0=new THREE.Vector3(1,0,0).transformDirection(sc.matrixWorld);
+ [0,1].forEach(i=>{const A=N.an[i].getWorldPosition(new THREE.Vector3()),T=N.to[i].getWorldPosition(new THREE.Vector3());
+  let f=T.clone().sub(A);f.y=0;if(f.length()<.03)f=F0.clone();f.normalize();
+  const inv=new THREE.Matrix4().copy(N.an[i].matrixWorld).invert(),xl=f.clone().transformDirection(inv),yl=Up.clone().transformDirection(inv),zl=new THREE.Vector3().crossVectors(xl,yl).normalize();
+  const k=1/new THREE.Vector3().setFromMatrixScale(N.an[i].matrixWorld).x,q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xl,yl,zl));
+  SHOE_CACHE[sp.glb].forEach(p=>{const m=new THREE.Mesh(p.g,new THREE.MeshStandardMaterial({map:p.map,roughness:.85,metalness:0}));m.castShadow=true;m.position.copy(A.clone().applyMatrix4(inv));m.quaternion.copy(q);m.scale.setScalar(k);N.an[i].add(m);st.m.push(m)})})}
 /* przypięcie kasku do kości głowy i usunięcie wypalonej w modelu głowy (zostaje szyja) */
 function riderHead(sc,N,G){
  sc.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=o.skeleton.bones.map(b=>/Head_1$/.test(b.name));

@@ -626,8 +626,8 @@ function riderRig(gltf,gear,dh){
     ()=>aimB(N.an[i],N.to[i],dirW(tv(0,-.3,-1).normalize())))}
  }
  const U=outfitUniforms(),HG=riderHead(sc,N);patchOutfit(sc,U);
- const PS={m:[]};
- function setGear(g){g=gearClean(g);applyOutfit(U,g,dh);setHelmet(HG,g);try{for(const [b,q] of bind)b.quaternion.copy(q);protectorsApply(sc,N,g,PS)}catch(e){console.warn('ochraniacze',e)}}setGear(gear);
+ const PS={m:[]},SS={m:[]};
+ function setGear(g){g=gearClean(g);applyOutfit(U,g,dh);setHelmet(HG,g);try{for(const [b,q] of bind)b.quaternion.copy(q);protectorsApply(sc,N,g,PS);shoesApply(sc,N,g,SS,()=>{if(HG.userData.G===g||1)setGear(g)})}catch(e){console.warn('ochraniacze',e)}}setGear(gear);
  return{G,drive,setGear};
 }
 
