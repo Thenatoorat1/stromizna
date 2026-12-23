@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.46.1
+- Paski na koronach drzew: karty listowia przestały odbierać cienie (własny cień nakładał się na nie w prążki). Dalej rzucają cień na ziemię i rower. Nie umiałem odtworzyć prążków w przeglądarce na komputerze, więc daj znać, czy zniknęły na telefonie.
+
 ## 0.46.0
 - Buty jako prawdziwe modele 3D (Magnific): płaskie trail, zatrzaskowe XC, wysokie enduro i szosowe. Wybierasz je w kreatorze, w zakładce Ochrona, sekcja Buty; kamera pokazuje wtedy stopy. Model wczytuje się dopiero po wyborze, a po założeniu wycina się but narysowany na rowerzyście i nowy dopasowuje się do stopy i obraca się razem z nią.
 
