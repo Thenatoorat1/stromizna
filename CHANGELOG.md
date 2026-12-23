@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.44.1
+- Gogle w full-face: zamiast płaskiego ciemnego pudełka wystającego z boku kasku to teraz wąska, zakrzywiona ramka ze szkłem w otworze na oczy, z paskiem wokół kopuły. Kolor szkła nadal wybierasz w kreatorze.
+
 ## 0.44.0
 - Kreator z podglądem zbliżenia: kamera sama podjeżdża do wybranego elementu i wolno wokół niego krąży. Kask (model, kolor, wzór, gogle) pokazuje głowę, koszulka tułów, spodnie nogi, akcenty ręce, zakładka Rama cały rower. W kroku „Rower” suwaki mają własne ujęcia: opony (koło), hamulce (klamki i tarcza), widelec, amortyzator, rama i przełożenie (napęd).
 - Wybór szkła gogli nie chowa się już pod przyciskami na telefonie (wyższy obszar przewijania).

@@ -128,8 +128,12 @@ function buildHelmet(G){
   if(H.id==='mtb'||H.id==='road'||H.id==='city'){const strapM=mat(0x16171a,{roughness:.8});
    for(const s of [-1,1]){strapTube(grp,[[s*.094,-.03,-.06],[s*.098,-.04,-.02],[s*.06,-.1,-.075],[0,-.122,-.09]],strapM);strapTube(grp,[[s*.097,-.03,.04],[s*.1,-.04,.02],[s*.098,-.035,-.02]],strapM)}
    add(new THREE.BoxGeometry(.024,.012,.014),mat(0x2a2d33,{metalness:.5,roughness:.4}),[0,-.124,-.093])}
-  if(H.id==='full'){const pv=new THREE.Group(),fr=new THREE.Mesh(new THREE.BoxGeometry(.15,.052,.03),mat(0x23262b,{roughness:.6})),ln=new THREE.Mesh(new THREE.BoxGeometry(.132,.037,.033),mat(vis,{roughness:.15,metalness:.4}));
-   ln.position.z=-.005;pv.add(fr,ln);pv.position.set(0,.018,-.098);pv.rotation.x=.08;grp.add(pv)}
+  if(H.id==='full'){/* gogle: zakrzywiona ramka i szkło wzdłuż łuku twarzy, pasek wokół kopuły */
+   const gy=.018,gr=.103,arc=(r,h,a0,dy)=>new MB().grid(20,2,(u,v)=>{const A=(-a0+2*a0*u)*DEG;return[Math.sin(A)*r*1.04,gy+dy+(v-.5)*h,-Math.cos(A)*r]},null,false).geo();
+   const fm=mat(0x23262b,{roughness:.6,side:THREE.DoubleSide}),lm=mat(vis,{roughness:.15,metalness:.4,side:THREE.DoubleSide});
+   add(arc(gr,.046,44,0),fm);add(arc(gr+.003,.034,41,0),lm);
+   const pts=[];for(let k=0;k<=24;k++){const A=(50+k*(260/24))*DEG;pts.push([Math.sin(A)*gr*1.04,gy,-Math.cos(A)*gr*1.0])}
+   strapTube(grp,pts,fm,.006)}
   return grp}
  const sh=(sp)=>{const d=domeParts(sp);add(d.outer,shell);add(d.inner,foam);add(d.rim,foam);return d};
  /* paski pod brodę: z przodu i z tyłu skorupy do klamry pod brodą */

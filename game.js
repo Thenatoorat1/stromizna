@@ -935,7 +935,7 @@ const CAMF={id:null,on:false,t:0,pos:new THREE.Vector3(),look:new THREE.Vector3(
   saddle:[.98,-.25,1.3,.1],brakes:[1.05,.45,1.0,.15],drive:[.3,0,1.4,.2]},
  set(id){this.id=id&&this.T[id]?id:null;this.on=!!this.id;this.init=0;this.ph=-.6},
  step(dt,x,y,z,por){const t=this.T[this.id];this.t+=dt;const a=this.ph+this.t*.45,r=t[2]*(por?1.12:1);
-  const tx=x,tz=z+t[1],ty=y+t[0];
+  const tx=x,tz=z-t[1],ty=y+t[0];
   const px=tx+Math.sin(a)*r,pz=tz+Math.cos(a)*r,py=ty+t[3]*r;
   const k=Math.min(1,dt*6);
   if(!this.init){this.pos.set(px,py,pz);this.look.set(tx,ty,tz);this.init=1}
