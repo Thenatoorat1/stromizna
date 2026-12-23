@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.45.1
+- Płyta ochraniacza na klatce wyżej, na wysokości piersi zamiast brzucha. Ochraniacze łokci, kolan i piszczeli sprawdzone pod kątem nakładania się z tymi z modelu rowerzysty: nie przenikają się.
+
 ## 0.45.0
 - Kreator ma dwie nowe zakładki. **Części** (widelec, amortyzator, hamulce, koła i opony, siodełko i chwyty, pedały): każda część ma kilka wariantów wymyślonych producentów (Halny, Kornik, Wicher, Orlik, Stromizna) z opisem sportu (zjazd, enduro, trail, XC / szosa) i stylu jazdy, a filtr „Sport” zawęża listę. Wybór zmienia wygląd roweru (kolor goleni, sprężyny, obręczy, zacisków, siodła, chwytów, rozmiar tarcz hamulcowych i pedałów) i ustawia suwaki w kroku „Rower”, więc wpływa też na jazdę. **Ochrona**: klatka i plecy, ramiona, łokcie, kolana i piszczele w trzech rodzajach (lekkie, enduro, zjazd) z gotowymi zestawami i kolorem.
 - Każdy wybór ma swoje ujęcie kamery. Kamera krąży teraz łukiem wokół wybranej części, więc nie wchodzi już w rowerzystę.

@@ -308,7 +308,7 @@ function protectorsApply(sc,N,G,st){
  if(K(1)){[0,1].forEach(i=>{const A=wp(N.sh[i]),B=wp(N.el[i]),dir=B.clone().sub(A),k=K(1);
    put(N.sh[i],A,dir,cap(.055+k*.005,.028+k*.006,.055+k*.005),mk(k),Up.clone().multiplyScalar(.04))})}
  /* klatka i plecy: dwie płyty między miednicą a głową */
- if(K(0)){const A=wp(N.pel),B=wp(N.hd),mid=A.clone().lerp(B,.68),dir=B.clone().sub(A),L=dir.length(),k=K(0);
+ if(K(0)){const A=wp(N.pel),B=wp(N.hd),mid=A.clone().lerp(B,.74),dir=B.clone().sub(A),L=dir.length(),k=K(0);
    put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008),mk(k),F.clone().multiplyScalar(.108));
    put(N.ch,mid,dir,box(.28+k*.02,L*(.34+k*.05),.04+k*.012),mk(k),F.clone().multiplyScalar(-.11));
    if(k>1)put(N.ch,mid,dir,box(.16,L*.2,.012),mkDark(),F.clone().multiplyScalar(.1))}}
