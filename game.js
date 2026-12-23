@@ -361,7 +361,7 @@ function buildWorld(){
   const piles=[];for(let s=60;s<LEN-40;s+=130+lr()*120)piles.push([s,lr()<.5?-1:1]);piles.push([MENU_S+6,-1],[MENU_S+20,-1],[MENU_S-16,-1]);
   for(const [s,sd] of piles){const d=sd*(HW+1.6)*dm(s),lg=new THREE.Group();for(let a=0;a<3;a++)for(let b=0;b<3-a;b++){const c=new THREE.Mesh(cyl,lm);c.rotation.x=Math.PI/2;c.position.set((b+a*.5)*.34,.2+a*.3,0);lg.add(c)}
    lg.position.set(cx(s)+d,ground(s,d),-s);lg.rotation.y=lr()*.5;scene.add(lg)}}
- bike=makeBike();scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);bikeShine(bike.root);
+ bike=makeBike();typeof applyBikeParts!=='undefined'&&applyBikeParts(bike,SV.gear);scene.add(bike.root,bike.pivot);if(riderModel)bike.useModel(riderModel);if(frameGltf)bike.useFrame(frameGltf);bikeShine(bike.root);
  dust.init();trk.init();buildMini();
 }
 
@@ -484,39 +484,40 @@ function makeBike(){
  box(.21,.045,.07,stan,C,PHI);
  for(const sx of [-1,1]){const a=V(sx*.09,C.y,C.z).addScaledVector(UPF,.02);bar(a,V(sx*.09,C.y,C.z).addScaledVector(DIR,.30),.017,stan)}
  const fork=new THREE.Group();fork.position.copy(A0);frame.add(fork);
- const fw=makeWheel(.335,.04,.245,tireM,carbon,metal);fork.add(fw);
- cyl(.1,.004,metal,V(-.085,0,0),fw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ const rimMat=mat(0x1b1c1f,{roughness:.4,metalness:.25}),calM=mat(0x141414),pedM=mat(0x141414),sadM=mat(0x16171a,{roughness:.8}),gripM=mat(0x0d0d0e,{roughness:.9}),rotors=[],cals=[];
+ const fw=makeWheel(.335,.04,.245,tireM,rimMat,metal);fork.add(fw);
+ rotors.push(cyl(.1,.004,metal,V(-.085,0,0),fw));rotors[0].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  for(const sx of [-1,1])bar(V(sx*.095,0,0),V(sx*.095,0,0).addScaledVector(UPF,.25),.025,alloy,fork);
- box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);box(.035,.07,.05,black,V(-.12,.05,.085),0,fork);
+ box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);cals.push(box(.035,.07,.05,calM,V(-.12,.05,.085),0,fork));
  /* kierownica */
  bar(H1,V(0,1.03,-.34),.03,black);bar(V(-.34,1.03,-.34),V(.34,1.03,-.34),.02,black);
  for(const sx of [-1,1]){bar(V(sx*.26,1.03,-.34),V(sx*.37,1.03,-.34),.024,black);bar(V(sx*.30,1.04,-.36),V(sx*.27,1.035,-.46),.008,metal)}
  /* wahacz */
  const swing=new THREE.Group();swing.position.copy(PIV);frame.add(swing);
  const R=R0.clone().sub(PIV),S1l=S1.clone().sub(PIV);
- const rw=makeWheel(.31,.04,.225,tireM,carbon,metal);rw.position.copy(R);swing.add(rw);
- cyl(.1,.004,metal,V(-.095,0,0),rw).geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ const rw=makeWheel(.31,.04,.225,tireM,rimMat,metal);rw.position.copy(R);swing.add(rw);
+ rotors.push(cyl(.1,.004,metal,V(-.095,0,0),rw));rotors[1].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  cyl(.055,.05,metal,V(.075,0,0),rw);
  for(const sx of [-1,1]){
   bar(V(sx*.055,0,0),V(sx*.075,R.y,R.z),.02,carbon,swing);
   bar(V(sx*.095,R.y,R.z),V(sx*.05,S1l.y,S1l.z),.017,paint,swing);
   bar(V(sx*.045,0,0),V(sx*.05,S1l.y,S1l.z),.02,alloy,swing)}
  cyl(.03,.15,alloy,V(0,0,0),swing);cyl(.018,.13,alloy,S1l,swing);
- box(.03,.12,.05,alloy,V(.09,R.y-.08,R.z+.03),0,swing);box(.04,.06,.045,black,V(-.11,-.03,.36),0,swing);
+ box(.03,.12,.05,alloy,V(.09,R.y-.08,R.z+.03),0,swing);cals.push(box(.04,.06,.045,calM,V(-.11,-.03,.36),0,swing));
  /* amortyzator */
  const shBody=tube(.03,alloy,frame),shShaft=tube(.012,metal,frame),shRes=tube(.02,paint,frame);
  const shock=[shBody,shShaft,shRes];
  const rings=[...Array(9)].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.036,.008,6,16),springM);frame.add(m);return m});
  /* napęd */
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),metal);ring.rotation.y=Math.PI/2;ring.position.set(.05,.36,.08);frame.add(ring);
- const cranks=[0,1].map(()=>tube(.02,alloy,frame)),pedals=[0,1].map(()=>box(.1,.02,.1,black,V(0,0,0)));
+ const cranks=[0,1].map(()=>tube(.02,alloy,frame)),pedals=[0,1].map(()=>box(.1,.02,.1,pedM,V(0,0,0)));
  const chT=tube(.007,black,frame),chB=tube(.007,black,frame);
  /* detale: siodło, mostek, manetki, dźwignie, wspornik wspornika, łańcuchowa prowadnica */
- {const rub=mat(0x0d0d0e,{roughness:.9}),sad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),mat(0x16171a,{roughness:.8}));sad.scale.set(.068,.03,.16);sad.position.set(0,.885,.30);sad.rotation.x=-.06;sad.castShadow=true;frame.add(sad);
-  const nose=new THREE.Mesh(new THREE.CylinderGeometry(.018,.05,.17,10),rub.clone());nose.rotation.x=Math.PI/2-.04;nose.position.set(0,.88,.14);nose.scale.set(1,1,.55);nose.castShadow=true;frame.add(nose);
+ let sadMesh;{const rub=mat(0x0d0d0e,{roughness:.9}),sad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),sadM);sadMesh=sad;sad.scale.set(.068,.03,.16);sad.position.set(0,.885,.30);sad.rotation.x=-.06;sad.castShadow=true;frame.add(sad);
+  const nose=new THREE.Mesh(new THREE.CylinderGeometry(.018,.05,.17,10),sadM);nose.rotation.x=Math.PI/2-.04;nose.position.set(0,.88,.14);nose.scale.set(1,1,.55);nose.castShadow=true;frame.add(nose);
   for(const sx of [-1,1])bar(V(sx*.035,.86,.40),V(sx*.02,.86,.17),.007,metal);
   box(.1,.045,.07,alloy,V(0,1.03,-.34),0);
-  for(const sx of [-1,1]){cyl(.027,.012,alloy,V(sx*.255,1.03,-.34));const g=cyl(.03,.1,rub,V(sx*.32,1.03,-.34));
+  for(const sx of [-1,1]){cyl(.027,.012,alloy,V(sx*.255,1.03,-.34));const g=cyl(.03,.1,gripM,V(sx*.32,1.03,-.34));
    bar(V(sx*.29,1.045,-.37),V(sx*.275,1.04,-.50),.008,alloy);box(.012,.018,.05,alloy,V(sx*.27,1.036,-.41),0)}
   const bash=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.008,20),alloy);bash.rotation.z=Math.PI/2;bash.position.set(.07,.36,.08);frame.add(bash)}
  function suspend(fc,rc){
@@ -569,7 +570,8 @@ function useFrame(gl){
   if(model)model.drive(rider,{hip:tv(0,hip.y,hip.z),sh,feet,hands})}
  function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame};
+ const parts={stan,spring:springM,rim:rimMat,tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},grip:gripM,rotors,cal:cals,pedals};
+ return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts};
 }
 
 /* ---------- model rowerzysty (GLB ze szkieletem) sterowany kośćmi ---------- */
@@ -624,7 +626,8 @@ function riderRig(gltf,gear,dh){
     ()=>aimB(N.an[i],N.to[i],dirW(tv(0,-.3,-1).normalize())))}
  }
  const U=outfitUniforms(),HG=riderHead(sc,N);patchOutfit(sc,U);
- function setGear(g){g=gearClean(g);applyOutfit(U,g,dh);setHelmet(HG,g)}setGear(gear);
+ const PS={m:[]};
+ function setGear(g){g=gearClean(g);applyOutfit(U,g,dh);setHelmet(HG,g);try{for(const [b,q] of bind)b.quaternion.copy(q);protectorsApply(sc,N,g,PS)}catch(e){console.warn('ochraniacze',e)}}setGear(gear);
  return{G,drive,setGear};
 }
 
@@ -930,11 +933,11 @@ function poseBike(b,Q,dt,brake,isMe){
 /* Kamera zbliżenia w kreatorze: orbituje wolno wokół wybranej części rowerzysty lub roweru (CAMF.set('head') itd.).
    Tabela: [wysokość celu nad ziemią, przesunięcie do przodu roweru (m), odległość kamery, wysokość kamery względem celu] */
 const CAMF={id:null,on:false,t:0,pos:new THREE.Vector3(),look:new THREE.Vector3(),ph:.6,sh:.22,sh:.22,
- T:{head:[1.64,.1,.85,.05],body:[1.28,0,1.85,.1],arms:[1.2,.3,1.55,.05],legs:[.62,0,1.8,.2],feet:[.2,0,1.25,.25],
-  bike:[.62,0,2.9,.3],frame:[.7,0,2.2,.25],fork:[.65,.62,1.5,.12],shock:[.62,-.2,1.6,.15],wheelF:[.34,.62,1.5,.1],wheelR:[.34,-.62,1.5,.1],
-  saddle:[.98,-.25,1.3,.1],brakes:[1.05,.45,1.0,.15],drive:[.3,0,1.4,.2]},
+ T:{head:[1.64,.1,.85,.05,3.14],body:[1.28,0,1.85,.1,3.14],arms:[1.2,.3,1.5,.05,3.14],legs:[.62,0,1.8,.2,3.3],feet:[.2,0,1.25,.25,1.57],
+  bike:[.62,0,2.9,.3,2.4],frame:[.7,0,2.2,.25,1.57],fork:[.65,.62,1.5,.12,3.14],shock:[.62,-.2,1.6,.15,.6],wheelF:[.34,.62,1.5,.1,3.0],wheelR:[.34,-.62,1.5,.1,.4],
+  saddle:[.98,-.25,1.3,.1,.5],brakes:[1.05,.45,1.25,.15,2.7],drive:[.3,0,1.4,.2,1.57]},
  set(id){this.id=id&&this.T[id]?id:null;this.on=!!this.id;this.init=0;this.ph=-.6},
- step(dt,x,y,z,por){const t=this.T[this.id];this.t+=dt;const a=this.ph+this.t*.45,r=t[2]*(por?1.12:1);
+ step(dt,x,y,z,por){const t=this.T[this.id];this.t+=dt;const a=t[4]+.9*Math.sin(this.t*.55+this.ph),r=t[2]*(por?1.12:1);
   const tx=x,tz=z-t[1],ty=y+t[0];
   const px=tx+Math.sin(a)*r,pz=tz+Math.cos(a)*r,py=ty+t[3]*r;
   const k=Math.min(1,dt*6);

@@ -107,17 +107,31 @@ const UI=(()=>{
  function chipRow(el,list,cur,k){el.innerHTML='';list.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===cur?'on':'';b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)})}
  function palRow(el,cur,k,orig){el.innerHTML='';const add=(i,col,t)=>{const b=document.createElement('button');b.style.background=col;b.title=t;b.className=(i===cur?'on ':'')+(i<0?'orig':'');b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)};
   if(orig)add(-1,'','Oryginał');GEAR_PAL.forEach((c,i)=>add(i,c[1],c[0]))}
- const FROW={gHc:'head',gHp:'head',gHv:'head',gHel:'head',gJ:'body',gP:'legs',gA:'arms',gOut:'body'};
+ const FROW={gPc:'body',swF:'frame',gHc:'head',gHp:'head',gHv:'head',gHel:'head',gJ:'body',gP:'legs',gA:'arms',gOut:'body'};
  function renderGear(){const G=SV.gear;
   chipRow($('gHel'),HELMETS.map(h=>h.n),G.h,'h');$('gHelD').textContent=HELMETS[G.h].d;
   palRow($('gHc'),G.hc,'hc');{const on=!!HELMETS[G.h].gog;$('gHv').hidden=!on;$('gHv').previousElementSibling.hidden=!on}chipRow($('gHp'),HEL_PATTERNS,G.hp,'hp');
   $('gHv').innerHTML='';HEL_VISORS.forEach((v,i)=>{const b=document.createElement('button');b.style.background=v[1];b.title=v[0];b.className=i===G.hv?'on':'';b.setAttribute('aria-pressed',i===G.hv);b.onclick=()=>gearSet('hv',i);$('gHv').appendChild(b)});
   const o=$('gOut');o.innerHTML='';OUTFITS.forEach(f=>{const b=document.createElement('button');b.textContent=f.n;const on=f.j===G.j&&f.p===G.p&&f.a===G.a;b.className=on?'on':'';b.onclick=()=>{SV.gear.p=f.p;SV.gear.a=f.a;gearSet('j',f.j)};o.appendChild(b)});
-  palRow($('gJ'),G.j,'j',1);palRow($('gP'),G.p,'p',1);palRow($('gA'),G.a,'a',1)}
- const GFOC=['head','body','frame'];
+  palRow($('gJ'),G.j,'j',1);palRow($('gP'),G.p,'p',1);palRow($('gA'),G.a,'a',1);renderProt();renderParts()}
+
+ const PSHORT=['Brak','Lekkie','Enduro','Zjazd'];
+ function protSet(arr){SV.gear.pr=arr;save();if(riderModel)riderModel.setGear(SV.gear);renderGear()}
+ function renderProt(){const G=SV.gear,set=$('gPrSet');set.innerHTML='';PROT_LIST.forEach((p,i)=>{const b=document.createElement('button');b.textContent=PSHORT[i];b.className=G.pr.every(v=>v===i)?'on':'';b.onclick=()=>{CAMF.set('body');protSet(PROT_CATS.map(()=>i))};set.appendChild(b)});
+  const box=$('gPr');box.innerHTML='';PROT_CATS.forEach((c,ci)=>{const r=document.createElement('div');r.className='prow';r.innerHTML='<i>'+c.n+'</i>';const ch=document.createElement('div');ch.className='chips';
+   PROT_LIST.forEach((p,i)=>{const b=document.createElement('button');b.textContent=PSHORT[i];b.title=p.d;b.className=G.pr[ci]===i?'on':'';b.onclick=()=>{CAMF.set(c.foc);const a=G.pr.slice();a[ci]=i;protSet(a)};ch.appendChild(b)});r.appendChild(ch);box.appendChild(r)});
+  palRow($('gPc'),G.pc,'pc');const used=[...new Set(G.pr)].filter(i=>i>0).map(i=>PROT_LIST[i]);$('gPrD').textContent=used.length?used.map(p=>p.n+' ('+p.b+', '+p.sp+', '+p.st+'): '+p.d).join(' '):'Dodatkowe ochraniacze nakładają się na to, co rowerzysta ma już w stroju.'}
+ let bcat=0,bsp='';
+ function renderParts(){const G=SV.gear,cat=BIKE_CATS[bcat];
+  chipRow($('bCat'),BIKE_CATS.map(c=>c.n),bcat,'__');$('bCat').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{bcat=i;CAMF.set(BIKE_CATS[i].foc);renderParts()});
+  const sp=$('bSp');sp.innerHTML='';['Wszystkie',...SPORTS].forEach(n=>{const b=document.createElement('button');b.textContent=n;const on=(n==='Wszystkie'?'':n)===bsp;b.className=on?'on':'';b.onclick=()=>{bsp=n==='Wszystkie'?'':n;renderParts()};sp.appendChild(b)});
+  const L=$('bList');L.innerHTML='';cat.list.forEach((p,i)=>{if(bsp&&p.sp!==bsp&&i!==G.b[bcat])return;const b=document.createElement('button');b.className=G.b[bcat]===i?'on':'';b.innerHTML=`<b>${p.n}</b><small>${p.b} · ${p.sp} · ${p.st}</small><span>${p.d}</span>`;
+   b.onclick=()=>{CAMF.set(cat.foc);const a=G.b.slice();a[bcat]=i;SV.gear.b=a;Object.assign(SV.bike,bikeSetSliders(SV.gear));save();applyBikeParts(bike,SV.gear);$('parts').querySelectorAll('input').forEach(i=>{i.value=SV.bike[i.dataset.k];const c=i.closest('.pc');c.querySelector('[data-v]').textContent=i.value;poleOn(c,+i.value)});renderStats();renderParts()};L.appendChild(b)})}
+
+ const GFOC=['head','body','body','frame','bike'];
  function gearTab(n){CAMF.set(GFOC[n]);[...$('gtabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));document.querySelectorAll('#cs1 .gp').forEach(e=>e.hidden=+e.dataset.g!==n)}
  function renderChar(){SV.gear=gearClean(SV.gear);$('pname').value=SV.name;swatches($('swF'),'hf',0);
-  $('gtabs').innerHTML='';['Kask','Strój','Rama'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>gearTab(i);$('gtabs').appendChild(b)});gearTab(0);renderGear();
+  $('gtabs').innerHTML='';['Kask','Strój','Ochrona','Rama','Części'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>gearTab(i);$('gtabs').appendChild(b)});gearTab(0);renderGear();
   $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
   const GR=[['Koła i hamulce',['tires','brakes']],['Zawieszenie',['fork','shock']],['Rama i napęd',['frame','gear']]];
   $('parts').querySelectorAll('.pc').forEach(c=>{c.dataset.g=GR.findIndex(g=>g[1].includes(c.dataset.c))});
@@ -127,10 +141,10 @@ const UI=(()=>{
   const PF={tires:'wheelF',brakes:'brakes',fork:'fork',shock:'shock',frame:'frame',gear:'drive'};
   $('parts').querySelectorAll('.pc').forEach(c=>{const f=()=>CAMF.set(PF[c.dataset.c]);c.addEventListener('pointerdown',f);c.addEventListener('focusin',f)});
   $('parts').querySelectorAll('input').forEach(i=>i.oninput=()=>{SV.bike[i.dataset.k]=+i.value;const c=i.closest('.pc');c.querySelector('[data-v]').textContent=i.value;poleOn(c,+i.value);save();renderStats()});renderStats();charStep(0)}
- ['gHel','gHc','gHp','gHv','gOut','gJ','gP','gA'].forEach(id=>$(id).addEventListener('pointerdown',()=>CAMF.set(FROW[id])));
+ ['gHel','gHc','gHp','gHv','gOut','gJ','gP','gA','gPc','swF'].forEach(id=>$(id).addEventListener('pointerdown',()=>CAMF.set(FROW[id])));
  $('pname').oninput=()=>{SV.name=$('pname').value.slice(0,14);save()};
  /* start */
- applyAudio();quality();
+ applyAudio();quality();try{applyBikeParts(bike,SV.gear)}catch(e){}
  return{show,go,pause,resume};
 })();
 

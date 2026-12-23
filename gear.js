@@ -20,10 +20,69 @@ const OUTFITS=[
  {n:'Leśny zielony',j:6,p:11,a:5},
  {n:'Biała koszulka',j:0,p:8,a:2},
  {n:'Fiolet i turkus',j:9,p:1,a:7}];
-const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1};
+const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1,b:[0,0,0,0,0,0],pr:[0,0,0,0,0],pc:1};
 /* wartości z zapisu lub z sieci -> bezpieczny obiekt z indeksami w zakresie */
 function gearClean(g){g=g||{};const n=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)&&v>=a&&v<=b?v:d},P=GEAR_PAL.length-1;
- return{h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
+ const arr=(v,len,maxs)=>{v=Array.isArray(v)?v:[];return Array.from({length:len},(_,i)=>n(v[i],0,maxs(i),0))};
+ return{b:arr(g.b,BIKE_CATS.length,i=>BIKE_CATS[i].list.length-1),pr:arr(g.pr,PROT_CATS.length,i=>PROT_LIST.length-1),pc:n(g.pc,0,P,1),h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
+
+/* ---------- części roweru i ochraniacze: katalog (wymyśleni producenci, bez prawdziwych logo) ----------
+   sp = sport, st = styl jazdy; set = wartości suwaków roweru (0-100), które wybór ustawia; reszta pól to wygląd. Zapis: SV.gear.b[kategoria] = indeks. */
+const BRANDS=[['Halny','góry i bike park'],['Kornik','trail i enduro'],['Wicher','wyścigi i XC'],['Orlik','enduro'],['Stromizna','seria podstawowa']];
+const SPORTS=['Zjazd','Enduro','Trail','XC / szosa'];
+const BIKE_CATS=[
+ {k:'fork',n:'Widelec',foc:'fork',list:[
+  {n:'Seryjny',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Zwykły widelec, nic specjalnego.',col:0x2b2c30,set:{fork:50}},
+  {n:'Spire 200',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Długi skok i złote golenie. Połyka lądowania, mniej żwawy.',col:0xc9a227,set:{fork:22}},
+  {n:'Trailer 150',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Czarny, uniwersalny. Dobrze trzyma tor i dobrze tłumi.',col:0x15161a,set:{fork:48}},
+  {n:'Rakieta XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Lekki, srebrny i sztywny. Szybki, ale twardy na nierównościach.',col:0xc8ccd2,set:{fork:86}},
+  {n:'Endurak 170',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe golenie, duży skok i żwawe prowadzenie.',col:0xe0701a,set:{fork:38}}]},
+ {k:'shock',n:'Amortyzator',foc:'shock',list:[
+  {n:'Seryjny',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Standardowa sprężyna.',col:0xff6a1f,set:{shock:50}},
+  {n:'Coil DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Czerwona sprężyna stalowa, bardzo miękka i stabilna.',col:0xd8281e,set:{shock:20}},
+  {n:'Air Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Niebieski, powietrzny, uniwersalny.',col:0x2457d6,set:{shock:50}},
+  {n:'Lock XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Srebrny z blokadą, sztywny i szybki.',col:0xc8ccd2,set:{shock:88}},
+  {n:'Gold 165',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Złota sprężyna, miękki na zjazdach i żwawy.',col:0xc9a227,set:{shock:36}}]},
+ {k:'brakes',n:'Hamulce',foc:'brakes',list:[
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Zwykłe hamulce tarczowe.',rot:1,cal:0x141414,set:{brakes:50}},
+  {n:'Quad DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Cztery tłoczki i duże tarcze. Najmocniejsze hamowanie.',rot:1.2,cal:0xd8281e,set:{brakes:92}},
+  {n:'Duo Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Dwa tłoczki, czarne, równe i przewidywalne.',rot:1,cal:0x15161a,set:{brakes:66}},
+  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Małe tarcze i niska waga. Słabsze hamowanie.',rot:.84,cal:0xc8ccd2,set:{brakes:34}},
+  {n:'Endurak 4',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Cztery tłoczki, pomarańczowe zaciski, duże tarcze.',rot:1.12,cal:0xe0701a,set:{brakes:82}}]},
+ {k:'wheels',n:'Koła i opony',foc:'wheelF',list:[
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne obręcze, zwykłe opony.',rim:0x1b1c1f,tyre:0x101010,set:{tires:50}},
+  {n:'Grip DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Czerwone obręcze, miękka mieszanka. Maksimum przyczepności.',rim:0xd8281e,tyre:0x0c0c0c,set:{tires:12}},
+  {n:'Trailmaster',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Niebieskie obręcze, uniwersalny bieżnik.',rim:0x2457d6,tyre:0x101010,set:{tires:45}},
+  {n:'Szybkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Karbonowe obręcze i twarde opony. Toczą się lekko, gorzej trzymają w zakręcie.',rim:0x2a2c30,tyre:0x242424,set:{tires:90}},
+  {n:'Złote Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Złote obręcze i miękkie opony na dobry chwyt.',rim:0xc9a227,tyre:0x0e0e0e,set:{tires:28}}]},
+ {k:'saddle',n:'Siodełko i chwyty',foc:'saddle',list:[
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne siodło, czarne chwyty.',sad:0x16171a,len:1,w:1,grip:0x0d0d0e},
+  {n:'Gravity',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Krótkie, płaskie siodło i czerwone chwyty.',sad:0x1d1d20,len:.82,w:1.05,grip:0xd8281e},
+  {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
+  {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie, białe siodło i białe chwyty.',sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
+  {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
+ {k:'pedals',n:'Pedały',foc:'drive',list:[
+  {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne, płaskie pedały.',col:0x141414,sx:1,sz:1},
+  {n:'Flat DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Szerokie, płaskie, czerwone pedały z dużym oparciem.',col:0xd8281e,sx:1.3,sz:1.2},
+  {n:'Clip Trail',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Małe pedały zatrzaskowe, grafitowe.',col:0x4a4f58,sx:.65,sz:.75},
+  {n:'Lekkie XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Bardzo małe, srebrne pedały zatrzaskowe.',col:0xc8ccd2,sx:.55,sz:.65},
+  {n:'Flat Enduro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe, płaskie, ze średnią platformą.',col:0xe0701a,sx:1.15,sz:1.1}]}];
+/* ochraniacze: kategoria + rodzaj (lekkie/enduro/zjazd) */
+const PROT_CATS=[{k:'chest',n:'Klatka i plecy',foc:'body'},{k:'shoulder',n:'Ramiona',foc:'body'},{k:'elbow',n:'Łokcie',foc:'arms'},{k:'knee',n:'Kolana',foc:'legs'},{k:'shin',n:'Piszczele',foc:'legs'}];
+const PROT_LIST=[{n:'Bez dodatkowych',b:'',sp:'',st:'',d:'Tylko to, co jest już w stroju.',k:0},
+ {n:'Lekkie miękkie',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Cienka, elastyczna osłona. Prawie jej nie czuć.',k:1},
+ {n:'Enduro, półtwarde',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Twarda skorupa na miękkiej wyściółce, na długie zjazdy.',k:2},
+ {n:'Zjazd, twarda skorupa',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Duża twarda skorupa z pasami. Maksymalna ochrona w bike parku.',k:3}];
+const bikeSel=(G,k)=>{const i=BIKE_CATS.findIndex(c=>c.k===k);return BIKE_CATS[i].list[G.b[i]]};
+/* wygląd części roweru na modelu (bike.parts z makeBike) */
+function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
+ const f=bikeSel(G,'fork'),s=bikeSel(G,'shock'),br=bikeSel(G,'brakes'),w=bikeSel(G,'wheels'),sd=bikeSel(G,'saddle'),pd=bikeSel(G,'pedals');
+ P.stan.color.setHex(f.col);P.spring.color.setHex(s.col);P.rim.color.setHex(w.rim);P.tire.color.setHex(w.tyre);
+ P.sad.color.setHex(sd.sad);P.sadMesh.scale.set(.068*sd.w,.03,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
+ P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>c.material.color.setHex(br.cal));
+ P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,1,pd.sz)})}
+/* sprzężenie z suwakami: wybór części ustawia suwaki z jej wpisu set */
+function bikeSetSliders(G){const out={};BIKE_CATS.forEach((c,i)=>Object.assign(out,c.list[G.b[i]].set||{}));return out}
 const palCol=i=>new THREE.Color(GEAR_PAL[i][1]);
 const SKIN='#e8b99c';
 
@@ -122,7 +181,7 @@ function buildHelmet(G){
   const hd=add(new THREE.SphereGeometry(.098,24,18),skin,[0,-.012,.004]);hd.scale.set(.95,1.08,1.02);
   add(new THREE.SphereGeometry(.02,10,8),skin,[0,-.03,-.098]);
   for(const s of [-1,1]){add(new THREE.SphereGeometry(.012,8,6),mat(0x1b1613),[s*.04,.012,-.088]);add(new THREE.SphereGeometry(.022,10,8),skin,[s*.098,-.02,.01]).scale.set(.5,1,.8)}
-  const hr=add(new THREE.SphereGeometry(.1,20,14,0,Math.PI*2,0,Math.PI*.62),hair,[0,-.005,.012]);hr.scale.set(.98,1.1,1.06)}
+  const hr=add(new THREE.SphereGeometry(.1,20,14,0,Math.PI*2,0,Math.PI*.43),hair,[0,-.005,.012]);hr.scale.set(.98,1.1,1.06)}
  if(H.glb&&HELM_CACHE[H.id]){const c=HELM_CACHE[H.id];
   for(const p of c.parts)add(p.g,helmGlbMat(p.map,c.ref,base,acc,G.hp));
   if(H.id==='mtb'||H.id==='road'||H.id==='city'){const strapM=mat(0x16171a,{roughness:.8});
@@ -213,6 +272,46 @@ function patchOutfit(root,U){root.traverse(o=>{if(!o.isMesh)return;for(const m o
 function applyOutfit(U,G,dh){const set=(c,i,f,k)=>{if(i>=0){c.copy(palCol(i));U.uF.value[k]=1}else U.uF.value[k]=0};
  set(U.uJ.value,G.j,1,'x');set(U.uP.value,G.p,1,'y');set(U.uA.value,G.a,1,'z');
  if(dh&&G.j>=0){const h={};U.uJ.value.getHSL(h);U.uJ.value.setHSL((h.h+dh/360+1)%1,h.s,h.l)}}
+
+/* ---------- ochraniacze na kościach rowerzysty: bryły przypięte do kości (pozycje liczone raz w pozie wyjściowej) ---------- */
+function protectorsApply(sc,N,G,st){
+ G=gearClean(G);(st.m||[]).forEach(m=>{m.parent&&m.parent.remove(m)});st.m=[];
+ (sc.parent||sc).updateMatrixWorld(true);
+ const F=new THREE.Vector3(1,0,0).transformDirection(sc.matrixWorld),Up=new THREE.Vector3(0,1,0),col=palCol(G.pc),dark=new THREE.Color(0x15161a);
+ const wp=b=>b.getWorldPosition(new THREE.Vector3());
+ const bm=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r||.6,metalness:.05});
+ const put=(bone,wpos,wdir,geo,m,off)=>{/* wpos: punkt świata, wdir: kierunek osi Y bryły (świat) */
+  const me=new THREE.Mesh(geo,m);me.castShadow=true;
+  const inv=new THREE.Matrix4().copy(bone.matrixWorld).invert(),p=wpos.clone();if(off)p.add(off);me.position.copy(p.applyMatrix4(inv));
+  const y=wdir.clone().transformDirection(inv).normalize(),f=F.clone().transformDirection(inv),z=f.sub(y.clone().multiplyScalar(f.dot(y))).normalize(),x=new THREE.Vector3().crossVectors(y,z);
+  me.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+  /* bryły mają wymiary w metrach świata, kość jest w skali modelu */
+  const k=1/new THREE.Vector3().setFromMatrixScale(bone.matrixWorld).x;me.scale.setScalar(k);
+  bone.add(me);st.m.push(me);return me};
+ const box=(w,h,d,r)=>{const g=new THREE.BoxGeometry(w,h,d,1,1,1);return g};
+ const cap=(rx,ry,rz)=>{const g=new THREE.SphereGeometry(1,14,10);g.scale(rx,ry,rz);return g};
+ const lvl=G.pr,K=i=>PROT_LIST[lvl[i]].k;
+ const mk=k=>[null,bm(col,.85),bm(col,.55),bm(col,.35)][k];
+ const mkDark=()=>bm(dark,.8);
+ /* piszczele: płyta po przedniej stronie goleni */
+ if(K(4)){const a=wp(N.kn[0]),b=wp(N.an[0]);[0,1].forEach(i=>{const A=wp(N.kn[i]),B=wp(N.an[i]),mid=A.clone().lerp(B,.5),dir=B.clone().sub(A),L=dir.length(),k=K(4);
+   put(N.kn[i],mid,dir,box(.085+k*.008,L*(.55+k*.08),.022+k*.012),mk(k),F.clone().multiplyScalar(.045));
+   if(k>1)put(N.kn[i],mid,dir,box(.06,L*.4,.012),mkDark(),F.clone().multiplyScalar(.06+k*.004))})}
+ /* kolana: skorupa na rzepce */
+ if(K(3)){[0,1].forEach(i=>{const A=wp(N.kn[i]),B=wp(N.an[i]),dir=B.clone().sub(A),k=K(3);
+   put(N.kn[i],A,dir,cap(.055+k*.006,.065+k*.008,.035+k*.01),mk(k),F.clone().multiplyScalar(.055));
+   put(N.kn[i],A,dir,new THREE.TorusGeometry(.07,.01,6,16).rotateX(Math.PI/2).rotateZ(0),mkDark(),new THREE.Vector3())})}
+ /* łokcie: osłona z tyłu łokcia */
+ if(K(2)){[0,1].forEach(i=>{const A=wp(N.el[i]),B=wp(N.wr[i]),dir=B.clone().sub(A),k=K(2);
+   put(N.el[i],A,dir,cap(.045+k*.005,.06+k*.008,.03+k*.008),mk(k),F.clone().multiplyScalar(-.045))})}
+ /* ramiona: nakładka na barku */
+ if(K(1)){[0,1].forEach(i=>{const A=wp(N.sh[i]),B=wp(N.el[i]),dir=B.clone().sub(A),k=K(1);
+   put(N.sh[i],A,dir,cap(.055+k*.005,.028+k*.006,.055+k*.005),mk(k),Up.clone().multiplyScalar(.04))})}
+ /* klatka i plecy: dwie płyty między miednicą a głową */
+ if(K(0)){const A=wp(N.pel),B=wp(N.hd),mid=A.clone().lerp(B,.68),dir=B.clone().sub(A),L=dir.length(),k=K(0);
+   put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008),mk(k),F.clone().multiplyScalar(.108));
+   put(N.ch,mid,dir,box(.28+k*.02,L*(.34+k*.05),.04+k*.012),mk(k),F.clone().multiplyScalar(-.11));
+   if(k>1)put(N.ch,mid,dir,box(.16,L*.2,.012),mkDark(),F.clone().multiplyScalar(.1))}}
 /* przypięcie kasku do kości głowy i usunięcie wypalonej w modelu głowy (zostaje szyja) */
 function riderHead(sc,N,G){
  sc.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=o.skeleton.bones.map(b=>/Head_1$/.test(b.name));

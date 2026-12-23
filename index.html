@@ -86,7 +86,7 @@ p{font-size:19px;margin:6px 0 14px;line-height:1.3}
 @media (max-width:520px){.sw button{width:40px;height:40px}.sw{gap:7px}.poles{grid-template-columns:1fr}.pc .ph{font-size:20px}}
 #ptabs{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{padding:8px 12px;font-size:15px;touch-action:manipulation}.chips button.on{background:var(--hot);border-color:var(--hot);color:#160800}.chips.tabs button{flex:1}
-.gp{margin-bottom:6px}
+.gp{margin-bottom:6px}.pl button{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;touch-action:manipulation}.pl button b{font-size:16px}.pl small{display:block;opacity:.7;font-size:12.5px;margin:1px 0 2px}.pl span{font-size:13.5px;opacity:.85;line-height:1.25}.pl button.on{background:var(--hot);border-color:var(--hot);color:#160800}.prow{display:flex;align-items:center;gap:6px;margin-bottom:6px}.prow>i{font-style:normal;font-size:14px;min-width:92px;opacity:.85}.prow .chips{margin:0;flex:1}.prow .chips button{flex:1;padding:7px 4px}
 @media (max-width:520px){#char.g1 #cTitle,#char.g1 .cdesc,#char.g1 .chint{display:none}#cs1 .gp{max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch}.chips button{padding:7px 10px;font-size:14px}.sw button{width:34px;height:34px}}
 .sw button.on{outline:3px solid #fff;outline-offset:1px}.sw button.orig{background:conic-gradient(#f0c419,#16b2bf,#1b2a4a,#f0c419)}.gp[hidden]{display:none}
 .pc[data-g]{}
@@ -181,7 +181,10 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
    <div class="lbl">Koszulka</div><div class="row sw" id="gJ"></div>
    <div class="lbl">Spodnie</div><div class="row sw" id="gP"></div>
    <div class="lbl">Akcenty</div><div class="row sw" id="gA"></div></div>
-  <div class="gp" data-g="2" hidden><div class="lbl">Rama roweru</div><div class="row sw" id="swF"></div></div></div>
+  <div class="gp" data-g="2" hidden><div class="lbl">Zestaw ochraniaczy</div><div class="chips" id="gPrSet"></div>
+   <div id="gPr"></div><div class="lbl">Kolor ochraniaczy</div><div class="row sw" id="gPc"></div><p class="chint" id="gPrD"></p></div>
+  <div class="gp" data-g="3" hidden><div class="lbl">Rama roweru</div><div class="row sw" id="swF"></div></div>
+  <div class="gp" data-g="4" hidden><div class="lbl">Część</div><div class="chips" id="bCat"></div><div class="lbl">Sport</div><div class="chips" id="bSp"></div><div class="pl" id="bList"></div></div></div>
  <div class="cstep" id="cs2" hidden><p class="cdesc">Ustaw części roweru suwakami. Każda zmiana ma plusy i minusy, więc nie da się mieć wszystkiego naraz. Opisy pod suwakiem pokazują, co się dzieje po obu stronach.</p>
   <div class="statw"><div class="lbl">Wynik: jak jeździ Twój rower</div><div id="stats"></div></div><div id="ptabs"></div><div id="parts"></div></div>
  <div class="row"><button id="cBack">Wstecz</button><button id="cNext" class="big1">Dalej</button></div>
@@ -242,6 +245,6 @@ body.mpon #pRoute,body.mpon #pBike,body.mpon #pSet,body.mpon #pRestart{display:n
  <div class="row" id="goRow" hidden><button id="go">Zjeżdżaj</button></div>
  <div class="row"><button id="rBack">Wstecz</button></div>
 </div></div>
-<script>const VERSION="0.44.1";document.write('<script src="lib/three-fx.js?v='+VERSION+'"><\/script><script src="game.js?v='+VERSION+'"><\/script><script src="gear.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
+<script>const VERSION="0.45.0";document.write('<script src="lib/three-fx.js?v='+VERSION+'"><\/script><script src="game.js?v='+VERSION+'"><\/script><script src="gear.js?v='+VERSION+'"><\/script><script src="fauna.js?v='+VERSION+'"><\/script><script src="ui.js?v='+VERSION+'"><\/script><script src="mp.js?v='+VERSION+'"><\/script>')</script>
 </body>
 </html>
