@@ -481,14 +481,17 @@ function makeBike(){
  box(.11,.05,.28,black,V(0,.86,.27)).visible=false;
  const fr1=frame.children.length;
  /* widelec */
+ const nf0=frame.children.length;
  box(.21,.045,.07,stan,C,PHI);
  for(const sx of [-1,1]){const a=V(sx*.09,C.y,C.z).addScaledVector(UPF,.02);bar(a,V(sx*.09,C.y,C.z).addScaledVector(DIR,.30),.017,stan)}
+ const forkUp=frame.children.slice(nf0);
  const fork=new THREE.Group();fork.position.copy(A0);frame.add(fork);
  const rimMat=mat(0x1b1c1f,{roughness:.4,metalness:.25}),calM=mat(0x141414),pedM=mat(0x141414),sadM=mat(0x16171a,{roughness:.8}),gripM=mat(0x0d0d0e,{roughness:.9}),rotors=[],cals=[];
  const fw=makeWheel(.335,.04,.245,tireM,rimMat,metal);fork.add(fw);
  rotors.push(cyl(.1,.004,metal,V(-.085,0,0),fw));rotors[0].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ const nk0=fork.children.length;
  for(const sx of [-1,1])bar(V(sx*.095,0,0),V(sx*.095,0,0).addScaledVector(UPF,.25),.025,alloy,fork);
- box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);cals.push(box(.035,.07,.05,calM,V(-.12,.05,.085),0,fork));
+ box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);cals.push(box(.035,.07,.05,calM,V(-.12,.05,.085),0,fork));const forkLo=fork.children.slice(nk0).filter(o=>!cals.includes(o));
  /* kierownica */
  bar(H1,V(0,1.03,-.34),.03,black);bar(V(-.34,1.03,-.34),V(.34,1.03,-.34),.02,black);
  for(const sx of [-1,1]){bar(V(sx*.26,1.03,-.34),V(sx*.37,1.03,-.34),.024,black);bar(V(sx*.30,1.04,-.36),V(sx*.27,1.035,-.46),.008,metal)}
@@ -574,7 +577,7 @@ let frameObj=null;
   if(model)model.drive(rider,{hip:tv(0,hip.y,hip.z),sh,feet,hands})}
  function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},noseMesh,rails,grip:gripM,rotors,cal:cals,pedals};
+ const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},noseMesh,rails,forkUp,forkLo,fork,fG:{C,DIR,UPF,A0},grip:gripM,rotors,cal:cals,pedals};
  return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts};
 }
 

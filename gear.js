@@ -33,9 +33,9 @@ const SPORTS=['Zjazd','Enduro','Trail','XC / szosa'];
 const BIKE_CATS=[
  {k:'fork',n:'Widelec',foc:'fork',list:[
   {n:'Seryjny',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Zwykły widelec, nic specjalnego.',col:0x2b2c30,set:{fork:50}},
-  {n:'Spire 200',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Długi skok i złote golenie. Połyka lądowania, mniej żwawy.',col:0xc9a227,set:{fork:22}},
-  {n:'Trailer 150',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Czarny, uniwersalny. Dobrze trzyma tor i dobrze tłumi.',col:0x15161a,set:{fork:48}},
-  {n:'Rakieta XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Lekki, srebrny i sztywny. Szybki, ale twardy na nierównościach.',col:0xc8ccd2,set:{fork:86}},
+  {n:'Spire 200',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Długi skok i złote golenie. Połyka lądowania, mniej żwawy.',glb:'fork-dh',cr:.5,len:.48,col:0xc9a227,set:{fork:22}},
+  {n:'Trailer 150',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Czarny, uniwersalny. Dobrze trzyma tor i dobrze tłumi.',glb:'fork-trail',cr:.5,len:.48,col:0x15161a,set:{fork:48}},
+  {n:'Rakieta XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Lekki, srebrny i sztywny. Szybki, ale twardy na nierównościach.',glb:'fork-xc',cr:.5,len:.48,col:0xc8ccd2,set:{fork:86}},
   {n:'Endurak 170',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe golenie, duży skok i żwawe prowadzenie.',col:0xe0701a,set:{fork:38}}]},
  {k:'shock',n:'Amortyzator',foc:'shock',list:[
   {n:'Seryjny',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Standardowa sprężyna.',col:0xff6a1f,set:{shock:50}},
@@ -58,9 +58,9 @@ const BIKE_CATS=[
  {k:'saddle',n:'Siodełko i chwyty',foc:'saddle',list:[
   {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne siodło, czarne chwyty.',th:1,sad:0x16171a,len:1,w:1,grip:0x0d0d0e},
   {n:'Gravity',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Krótkie, płaskie siodło i czerwone chwyty.',th:0.85,sad:0x1d1d20,len:.82,w:1.05,grip:0xd8281e},
-  {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',th:1.4,sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
+  {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',glb:'saddle-comfort',th:1.4,sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
   {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie siodło z czerwonym pasem. Białe chwyty.',glb:'saddle-race',th:0.8,sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
-  {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',th:1,sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
+  {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',glb:'saddle-enduro',th:1,sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
  {k:'pedals',n:'Pedały',foc:'drive',list:[
   {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne, płaskie pedały.',sy:1,col:0x141414,sx:1,sz:1},
   {n:'Flat DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Szerokie, płaskie, czerwone pedały z dużym oparciem.',sy:0.8,col:0xd8281e,sx:1.3,sz:1.2},
@@ -78,10 +78,31 @@ const bikeSel=(G,k)=>{const i=BIKE_CATS.findIndex(c=>c.k===k);return BIKE_CATS[i
 function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
  const f=bikeSel(G,'fork'),s=bikeSel(G,'shock'),br=bikeSel(G,'brakes'),w=bikeSel(G,'wheels'),sd=bikeSel(G,'saddle'),pd=bikeSel(G,'pedals');
  P.stan.color.setHex(f.col);P.spring.color.setHex(s.col);P.rim.color.setHex(w.rim);P.tire.color.setHex(w.tyre);
- P.sad.color.setHex(sd.sad);saddleApply(bike,G);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
+ P.sad.color.setHex(sd.sad);saddleApply(bike,G);forkApply(bike,G);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
  P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>{c.material.color.setHex(br.cal);c.scale.setScalar(br.cs)});P.wheelG.forEach(g=>{g.children[0].scale.x=w.tw;g.children[1].scale.x=w.tw;g.children[2].scale.x=w.rw});
  P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,pd.sy,pd.sz)})}
 
+
+/* widelec jako model 3D: korona i goleń górna zostają w ramie, dolne golenie jadą z kołem (model cięty na dwie części) */
+const FORK_CACHE={};
+function forkApply(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);const fk=bikeSel(G,'fork');
+ (P.forkGlb||[]).forEach(o=>o.parent&&o.parent.remove(o));P.forkGlb=null;
+ const on=!!fk.glb;P.forkUp.concat(P.forkLo).forEach(o=>o&&(o.visible=!on));if(!on)return;
+ const put=gl=>{const {C,DIR,UPF,A0}=P.fG,sc=gl.scene.clone(true);sc.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(sc),H=b.max.y-b.min.y,crown=b.min.y+H*(fk.cr||.5),k=(fk.len||.48)/(crown-b.min.y);
+  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),UPF),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
+  const cut=.26,U=[],D=[],v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
+  sc.traverse(o=>{if(!o.isMesh)return;const gm=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(),pa=gm.attributes.position,na=gm.attributes.normal,ua=gm.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
+   const up=[],un=[],uu=[],lp=[],ln=[],lu=[];
+   for(let i=0;i<pa.count;i+=3){const P3=[];let dsum=0;
+    for(let j=0;j<3;j++){v.fromBufferAttribute(pa,i+j).applyMatrix4(o.matrixWorld);v.set(v.x-cx,v.y-crown,v.z-cz).multiplyScalar(k).applyQuaternion(q).add(C);P3.push(v.clone());dsum+=v.clone().sub(C).dot(DIR)}
+    if(dsum/3<-.13)continue;const low=dsum/3>cut,Pp=low?lp:up,Nn=low?ln:un,Uu=low?lu:uu;
+    for(let j=0;j<3;j++){const p=P3[j];if(low)p.sub(A0);Pp.push(p.x,p.y,p.z);n.fromBufferAttribute(na,i+j).applyMatrix3(nm).applyQuaternion(q).normalize();Nn.push(n.x,n.y,n.z);if(ua)Uu.push(ua.getX(i+j),ua.getY(i+j))}}
+   const mk=(p,nn,uv,list)=>{if(!p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));if(uv.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const m=new THREE.Mesh(g,o.material);m.castShadow=true;list.push(m)};
+   mk(up,un,uu,U);mk(lp,ln,lu,D)});
+  U.forEach(m=>bike.frame.add(m));D.forEach(m=>P.fork.add(m));P.forkGlb=U.concat(D);if(typeof bikeShine==='function')bikeShine(bike.root)};
+ if(FORK_CACHE[fk.glb])return put(FORK_CACHE[fk.glb]);
+ if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('assets/gear/'+fk.glb+'.glb?v='+(typeof VERSION!=='undefined'?VERSION:0),gl=>{FORK_CACHE[fk.glb]=gl;if(bikeSel(gearClean(SV.gear),'fork')===fk)forkApply(bike,SV.gear)},undefined,e=>console.warn('widelec nie wczytany',e))}
 /* siodło jako model 3D (assets/gear/saddle-*.glb): zastępuje siodło z kodu, długi bok modelu = oś roweru, nos do przodu (-z) */
 const SADDLE_CACHE={};
 function saddleApply(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);const sd=bikeSel(G,'saddle');
