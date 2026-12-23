@@ -927,6 +927,21 @@ function poseBike(b,Q,dt,brake,isMe){
  if(down)b.pose(1.2,.45+.35*Math.sin(Q.roll*1.3),Q.roll*.7,0,0);else b.pose(clamp(Q.crouch+Q.charge*.9+clamp((Q.fc+Q.rc)*.5-.25,-.25,.75)*.35+(Q.air?.15:.35*clamp(Q.v/25,0,1)),0,1.2),Q.tk[0],Q.crank,shift,rise,{tk:Q.tk,F:TF,RO,kick:Q.kick||0});
  isMe&&typeof TRN!=='undefined'&&TRN.post(b);
 }
+/* Kamera zbliżenia w kreatorze: orbituje wolno wokół wybranej części rowerzysty lub roweru (CAMF.set('head') itd.).
+   Tabela: [wysokość celu nad ziemią, przesunięcie do przodu roweru (m), odległość kamery, wysokość kamery względem celu] */
+const CAMF={id:null,on:false,t:0,pos:new THREE.Vector3(),look:new THREE.Vector3(),ph:.6,sh:.22,sh:.22,
+ T:{head:[1.64,.1,.85,.05],body:[1.28,0,1.85,.1],arms:[1.2,.3,1.55,.05],legs:[.62,0,1.8,.2],feet:[.2,0,1.25,.25],
+  bike:[.62,0,2.9,.3],frame:[.7,0,2.2,.25],fork:[.65,.62,1.5,.12],shock:[.62,-.2,1.6,.15],wheelF:[.34,.62,1.5,.1],wheelR:[.34,-.62,1.5,.1],
+  saddle:[.98,-.25,1.3,.1],brakes:[1.05,.45,1.0,.15],drive:[.3,0,1.4,.2]},
+ set(id){this.id=id&&this.T[id]?id:null;this.on=!!this.id;this.init=0;this.ph=-.6},
+ step(dt,x,y,z,por){const t=this.T[this.id];this.t+=dt;const a=this.ph+this.t*.45,r=t[2]*(por?1.12:1);
+  const tx=x,tz=z+t[1],ty=y+t[0];
+  const px=tx+Math.sin(a)*r,pz=tz+Math.cos(a)*r,py=ty+t[3]*r;
+  const k=Math.min(1,dt*6);
+  if(!this.init){this.pos.set(px,py,pz);this.look.set(tx,ty,tz);this.init=1}
+  this.pos.x+=(px-this.pos.x)*k;this.pos.y+=(py-this.pos.y)*k;this.pos.z+=(pz-this.pos.z)*k;
+  /* w pionie obiekt wyżej na ekranie, bo panel kreatora zasłania dół */
+  const ly=ty-(por?r*this.sh:r*.05);this.look.x+=(tx-this.look.x)*k;this.look.y+=(ly-this.look.y)*k;this.look.z+=(tz-this.look.z)*k}};
 function frame(dt){
  const hold=typeof MP!=='undefined'&&MP.hold,inp=mode==='play'&&!paused&&!hold?input():{x:0,y:0};
  typeof TUT!=='undefined'&&TUT.tick(inp,dt);
@@ -949,6 +964,7 @@ function frame(dt){
  if(mode==='menu')look.set(...(RT?(por?[x+.4,P.y+.35,z+.3]:[x-1.8,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
  const sh=(P.v>18?(P.v-18)*.0035:0)+hurt*.006;
  camera.position.x+=(Math.random()-.5)*sh;camera.position.y+=(Math.random()-.5)*sh;
+ if(mode==='menu'&&CAMF.id&&CAMF.on){CAMF.step(dt,x,P.y,z,por);camera.position.copy(CAMF.pos);look.copy(CAMF.look)}else CAMF.t=0;
  camera.lookAt(look);
  const fov=62+clamp(P.v-8,0,20)*1.1;if(Math.abs(camera.fov-fov)>.1){camera.fov=lerp(camera.fov,fov,Math.min(1,dt*4));camera.updateProjectionMatrix()}
  skyMesh.position.copy(camera.position);mounts.position.copy(camera.position);

@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.44.0
+- Kreator z podglądem zbliżenia: kamera sama podjeżdża do wybranego elementu i wolno wokół niego krąży. Kask (model, kolor, wzór, gogle) pokazuje głowę, koszulka tułów, spodnie nogi, akcenty ręce, zakładka Rama cały rower. W kroku „Rower” suwaki mają własne ujęcia: opony (koło), hamulce (klamki i tarcza), widelec, amortyzator, rama i przełożenie (napęd).
+- Wybór szkła gogli nie chowa się już pod przyciskami na telefonie (wyższy obszar przewijania).
+- Kolejne etapy (części roweru i ochraniacze jako osobne wybierane elementy, producenci i style jazdy) dojdą osobno.
+
 ## 0.43.0
 - Kaski to teraz prawdziwe modele 3D (assets/helmets/*.glb, wygenerowane w Magnific z Twoich zdjęć jako wzoru): full-face zjazdowy, enduro z odpinaną szczęką, MTB z daszkiem, szosowy i miejski. Wczytują się raz, są dopasowywane do głowy, a kolor kasku i wzór (pazury, pasy, szachownica, fale) liczy shader na ich teksturze, więc kreator działa jak wcześniej. Gogle (kolor szkła) ma full-face; paski pod brodą mają kaski otwarte. Zanim model się wczyta, widać wcześniejszy kask z kodu, który zostaje też jako zapas.
 

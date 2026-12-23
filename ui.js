@@ -4,7 +4,7 @@ if(!document.getElementById('gtabs')&&!/[?&]r=/.test(location.search)){location.
 const UI=(()=>{
  const SCR=['title','char','scores','settings','credits','pause','menu','learn','mp'];
  let ret='title',bikeEdit=false,bikeRet='pause';const DESK=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:11/10)');
- const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char')document.body.classList.remove('lower');$('bMenu').hidden=!(mode==='play'&&id===null)};
+ const show=id=>{for(const s of SCR)$(s).hidden=s!==id;if(id!=='char'){document.body.classList.remove('lower');CAMF.set(null)}$('bMenu').hidden=!(mode==='play'&&id===null)};
  const go=id=>{show(id);if(id==='scores')renderScores();if(id==='char')renderChar();if(id==='settings')renderSet();if(id==='credits')$('credVer').textContent='Wersja '+VERSION};
  /* dźwięk */
  const applyAudio=()=>{$('bMute').textContent=SV.muted?'🔇':'🔊';if(au){au.out.gain.value=SV.muted?0:SV.sv/100;au.mus.gain.value=.2*SV.mv/100;if(au.mg)au.mg.gain.value=SV.muted?0:SV.mv/100;if(au.mel)musicCtl(0)}};
@@ -99,7 +99,7 @@ const UI=(()=>{
  function renderStats(){BK=BS();$('stats').innerHTML=STATS.map(([n,d,f,a,b])=>{const v=Math.round(Math.max(4,Math.min(100,(f()-a)/(b-a)*100)));return `<div class="st2"><div class="sn"><span>${n}</span><span>${v}</span></div><div class="sd">${d}</div><i><b style="width:${v}%"></b></i></div>`}).join('')}
  const poleOn=(el,v)=>{const [l,r]=el.querySelectorAll('.poles div');l.classList.toggle('on',v<46);r.classList.toggle('on',v>54)};
  let cst=0;const TT=['Kim jesteś?','Kask, strój i kolory','Ustaw rower'];
- function charStep(n){cst=Math.max(0,Math.min(2,n));$('char').classList.toggle('g1',cst===1);for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
+ function charStep(n){cst=Math.max(0,Math.min(2,n));$('char').classList.toggle('g1',cst===1);for(let i=0;i<3;i++)$('cs'+i).hidden=i!==cst;[...$('cSteps').children].forEach((e,i)=>{e.className=i===cst?'on':i<cst?'done':''});$('cTitle').textContent=TT[cst];$('char').classList.toggle('tall',cst===2);$('cNext').textContent=cst<2?'Dalej':bikeEdit?'Zatwierdź i zacznij zjazd od nowa':'Dalej: wybierz trasę';$('cBack').textContent=bikeEdit?'Wróć do pauzy':cst?'Wstecz':'Menu główne';document.body.classList.toggle('lower',cst===2&&DESK.matches);if(cst===0)CAMF.set(null);else if(cst===1)CAMF.set(GFOC[[...$('gtabs').children].findIndex(e=>e.classList.contains('on'))]||'head');else CAMF.set('bike');CAMF.sh=cst===2?.09:.22;const b=document.querySelector('#char .box');if(b)b.parentElement.scrollTop=0}
  window.charStep=charStep;
  /* kask i strój: wybór z katalogów w gear.js, zapis w SV.gear (indeksy) */
  const hueOf=i=>{const h={};palCol(i).getHSL(h);return Math.round(h.h*360)};
@@ -107,13 +107,15 @@ const UI=(()=>{
  function chipRow(el,list,cur,k){el.innerHTML='';list.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===cur?'on':'';b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)})}
  function palRow(el,cur,k,orig){el.innerHTML='';const add=(i,col,t)=>{const b=document.createElement('button');b.style.background=col;b.title=t;b.className=(i===cur?'on ':'')+(i<0?'orig':'');b.setAttribute('aria-pressed',i===cur);b.onclick=()=>gearSet(k,i);el.appendChild(b)};
   if(orig)add(-1,'','Oryginał');GEAR_PAL.forEach((c,i)=>add(i,c[1],c[0]))}
+ const FROW={gHc:'head',gHp:'head',gHv:'head',gHel:'head',gJ:'body',gP:'legs',gA:'arms',gOut:'body'};
  function renderGear(){const G=SV.gear;
   chipRow($('gHel'),HELMETS.map(h=>h.n),G.h,'h');$('gHelD').textContent=HELMETS[G.h].d;
   palRow($('gHc'),G.hc,'hc');{const on=!!HELMETS[G.h].gog;$('gHv').hidden=!on;$('gHv').previousElementSibling.hidden=!on}chipRow($('gHp'),HEL_PATTERNS,G.hp,'hp');
   $('gHv').innerHTML='';HEL_VISORS.forEach((v,i)=>{const b=document.createElement('button');b.style.background=v[1];b.title=v[0];b.className=i===G.hv?'on':'';b.setAttribute('aria-pressed',i===G.hv);b.onclick=()=>gearSet('hv',i);$('gHv').appendChild(b)});
   const o=$('gOut');o.innerHTML='';OUTFITS.forEach(f=>{const b=document.createElement('button');b.textContent=f.n;const on=f.j===G.j&&f.p===G.p&&f.a===G.a;b.className=on?'on':'';b.onclick=()=>{SV.gear.p=f.p;SV.gear.a=f.a;gearSet('j',f.j)};o.appendChild(b)});
   palRow($('gJ'),G.j,'j',1);palRow($('gP'),G.p,'p',1);palRow($('gA'),G.a,'a',1)}
- function gearTab(n){[...$('gtabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));document.querySelectorAll('#cs1 .gp').forEach(e=>e.hidden=+e.dataset.g!==n)}
+ const GFOC=['head','body','frame'];
+ function gearTab(n){CAMF.set(GFOC[n]);[...$('gtabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));document.querySelectorAll('#cs1 .gp').forEach(e=>e.hidden=+e.dataset.g!==n)}
  function renderChar(){SV.gear=gearClean(SV.gear);$('pname').value=SV.name;swatches($('swF'),'hf',0);
   $('gtabs').innerHTML='';['Kask','Strój','Rama'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>gearTab(i);$('gtabs').appendChild(b)});gearTab(0);renderGear();
   $('parts').innerHTML=PARTS.map(([k,n,w,l,r])=>`<div class="pc" data-c="${k}"><div class="ph"><span>${n}</span><em data-v="${k}">${SV.bike[k]}</em></div><div class="pw">${w}</div><input type="range" min="0" max="100" data-k="${k}" value="${SV.bike[k]}"><div class="poles"><div><b>◀ ${l[0]}</b>${l[1]}</div><div><b>${r[0]} ▶</b>${r[1]}</div></div></div>`).join('');
@@ -122,7 +124,10 @@ const UI=(()=>{
   const tab=n=>{[...$('ptabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));$('parts').querySelectorAll('.pc').forEach(c=>c.classList.toggle('hid',+c.dataset.g!==n))};
   $('ptabs').innerHTML='';GR.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>tab(i);$('ptabs').appendChild(b)});tab(0);
   $('parts').querySelectorAll('.pc').forEach(c=>poleOn(c,SV.bike[c.dataset.c]));
+  const PF={tires:'wheelF',brakes:'brakes',fork:'fork',shock:'shock',frame:'frame',gear:'drive'};
+  $('parts').querySelectorAll('.pc').forEach(c=>{const f=()=>CAMF.set(PF[c.dataset.c]);c.addEventListener('pointerdown',f);c.addEventListener('focusin',f)});
   $('parts').querySelectorAll('input').forEach(i=>i.oninput=()=>{SV.bike[i.dataset.k]=+i.value;const c=i.closest('.pc');c.querySelector('[data-v]').textContent=i.value;poleOn(c,+i.value);save();renderStats()});renderStats();charStep(0)}
+ ['gHel','gHc','gHp','gHv','gOut','gJ','gP','gA'].forEach(id=>$(id).addEventListener('pointerdown',()=>CAMF.set(FROW[id])));
  $('pname').oninput=()=>{SV.name=$('pname').value.slice(0,14);save()};
  /* start */
  applyAudio();quality();
