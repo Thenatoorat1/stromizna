@@ -582,19 +582,20 @@ function rotW(bone,axis,ang){bone.getWorldQuaternion(_cq);bone.parent.getWorldQu
 function riderRig(gltf,gear,dh){
  const G=new THREE.Group(),S=2.0,sc=gltf.scene;G.scale.setScalar(S);G.rotation.y=Math.PI/2;G.add(sc);
  const by=n=>sc.getObjectByName(n),L=(a,b)=>`tripo0_${a}_Limb_${b}`;
- const N={pel:by('tripo1_Left_Limb_0'),ch:by('tripoHead_0'),hd:by('tripoHead_1'),hd2:by('tripoHead_2'),cl:by('bone_5'),
-  sh:[by('bone_26'),by('bone_6')],el:[by('bone_27'),by('bone_7')],wr:[by('bone_28'),by('bone_8')],
-  hp:[by(L('Left',0)),by(L('Right',0))],kn:[by(L('Left',1)),by(L('Right',1))],an:[by(L('Left',2)),by(L('Right',2))],to:[by(L('Left',3)),by(L('Right',3))],fg:[by('bone_29'),by('bone_9')]};
- const bones=[N.pel,N.ch,N.hd,...N.wr,...N.sh,...N.el,...N.hp,...N.kn,...N.an];
- for(let k=9;k<=44;k++){const fb=by('bone_'+k);if(fb)bones.push(fb)}
+ const N={pel:by('tripo1_Left_Limb_0'),ch:by('tripo1_Left_Limb_2'),hd:by('tripoHead_0'),hd2:by('tripoHead_1'),
+  sh:[by('tripo1_Left_Limb_4'),by('bone_26')],el:[by('tripo1_Left_Limb_5'),by('bone_27')],wr:[by('tripo1_Left_Limb_6'),by('bone_28')],
+  hp:[by(L('Left',0)),by(L('Right',0))],kn:[by(L('Left',1)),by(L('Right',1))],an:[by(L('Left',2)),by(L('Right',2))],to:[by(L('Left',3)),by(L('Right',3))],fg:[by('tripo1_Left_Limb_7'),by('bone_29')]};
+ /* palce: [kciuk, 4 palce] x 3 kości, lewa i prawa ręka */
+ const FB=[[['tripo1_Left_Limb_7',11,12],[13,14,15],[16,17,18],[19,20,21],[22,23,24]],[[29,30,31],[32,33,34],[35,36,37],[38,39,40],[41,42,43]]].map(h=>h.map(c=>c.map(n=>by(typeof n==='number'?'bone_'+n:n))));
+ const bones=[N.pel,N.ch,N.hd,N.hd2,by('tripo1_Left_Limb_1'),...N.wr,...N.sh,...N.el,...N.hp,...N.kn,...N.an];
+ for(let k=9;k<=44;k++){const fb=by('bone_'+k);if(fb)bones.push(fb)}bones.push(by('tripo1_Left_Limb_7'));
  const bind=bones.map(b=>[b,b.quaternion.clone()]);
  sc.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=true;const m=o.material;m.metalness=0;m.roughness=.75;if(m.map){m.map.colorSpace=THREE.LinearSRGBColorSpace;m.map.anisotropy=4;m.map.needsUpdate=true}}});
  G.updateMatrixWorld(true);
  const dist=(a,b)=>a.getWorldPosition(_wa).distanceTo(b.getWorldPosition(_wb));
  const len={arm:[dist(N.sh[1],N.el[1]),dist(N.el[1],N.wr[1])],leg:[dist(N.hp[1],N.kn[1]),dist(N.kn[1],N.an[1])]};
  const P=V(0,0,0),Q=V(0,0,0),W=V(0,0,0);
- const fb=[[29,33,37,41],[9,13,17,21]];
- function curl(i,ax){fb[i].forEach((b0,k)=>{const cu=k?[-.55,-1,-.9]:[-.3,-.5,-.4];for(let j=0;j<3;j++){const bn=by('bone_'+(b0+j));bn&&rotW(bn,ax,cu[j])}})}
+ function curl(i,ax){FB[i].forEach((ch,k)=>{const cu=k?[-.55,-1,-.9]:[-.3,-.5,-.4];ch.forEach((bn,j)=>bn&&rotW(bn,ax,cu[j]))})}
  function drive(rider,T){
   rider.updateWorldMatrix(true,false);
   for(const [b,q] of bind)b.quaternion.copy(q);

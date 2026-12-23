@@ -175,14 +175,14 @@ function applyOutfit(U,G,dh){const set=(c,i,f,k)=>{if(i>=0){c.copy(palCol(i));U.
  if(dh&&G.j>=0){const h={};U.uJ.value.getHSL(h);U.uJ.value.setHSL((h.h+dh/360+1)%1,h.s,h.l)}}
 /* przypięcie kasku do kości głowy i usunięcie wypalonej w modelu głowy (zostaje szyja) */
 function riderHead(sc,N,G){
- sc.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=o.skeleton.bones.map(b=>/Head_[12]$/.test(b.name));
+ sc.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=o.skeleton.bones.map(b=>/Head_1$/.test(b.name));
   const hw=new Float32Array(si.count);for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if(bn[si.getComponent(i,k)])w+=sw.getComponent(i,k);hw[i]=w}
   const ix=g.index.array,out=[];for(let t=0;t<ix.length;t+=3)if(!(hw[ix[t]]>.5&&hw[ix[t+1]]>.5&&hw[ix[t+2]]>.5))out.push(ix[t],ix[t+1],ix[t+2]);
   g.setIndex(out)});
  sc.updateMatrixWorld(true);
  const b=N.hd2,inv=new THREE.Matrix4().copy(sc.matrixWorld).invert().multiply(b.matrixWorld).invert();
  const HG=new THREE.Group();HG.matrixAutoUpdate=false;
- HG.matrix.copy(inv.multiply(new THREE.Matrix4().compose(new THREE.Vector3(0,GEAR_HY,0),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2),new THREE.Vector3(.5,.5,.5))));
+ HG.matrix.copy(inv.multiply(new THREE.Matrix4().compose(new THREE.Vector3(GEAR_HX,GEAR_HY,0),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2),new THREE.Vector3(GEAR_HS,GEAR_HS,GEAR_HS))));
  b.add(HG);return HG}
-const GEAR_HY=.885;
+const GEAR_HX=-.017,GEAR_HY=.9,GEAR_HS=.42;
 function setHelmet(HG,G){while(HG.children.length){const c=HG.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}HG.add(buildHelmet(G))}

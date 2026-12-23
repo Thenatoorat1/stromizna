@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.41.0
+- Nowy model rowerzysty (Magnific, Tripo P2, szczegółowa tekstura, szkielet): realistyczne proporcje, rękawice, ochraniacze łokci i kolan, koszulka z szwami i paskami, buty. Zastępuje poprzedni, kanciasty model.
+- Sterowanie kośćmi dostosowane do nowego szkieletu (kręgosłup, ramiona, pięć palców na każdej dłoni z kciukiem). Kaski i stroje z kreatora działają bez zmian: kask jest przypięty do kości głowy (wycinana jest wypalona głowa), a strój to nadal przekolorowanie tekstury (żółć = koszulka, granat = spodnie, turkus = akcenty).
+- Stały zestaw ustawień kasku (`GEAR_HX/HY/HS`) dopasowany do mniejszej głowy nowego modelu.
+
 ## 0.40.0
 - Rower: odbicia otoczenia (mapa nieba liczona raz) na lakierze, aluminium i karbonie, więc rama, widelec i felgi błyszczą jak prawdziwy metal i lakier zamiast płaskiego plastiku. Nowe detale: wyprofilowane siodło z szynami, mostek, manetki z pierścieniami blokującymi, dźwignie hamulców, osłona zębatki.
 - Otoczenie: pyłki i drobinki unoszące się w świetle wokół kamery (wyłączone w trybie niskim i przy śniegu, na telefonie mniej cząstek), miękkie chmury na niebie w losowych górach.
