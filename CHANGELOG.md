@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.39.2
+- Daszki kasków wyglądają jak daszek czapki z daszkiem: wysunięte do przodu z czoła, zaokrąglone z przodu i wygięte w dół na boki (poprzednia wersja owijała skorupę).
+
 ## 0.39.1
 - Daszki kasków są zagięte wzdłuż kształtu skorupy: otaczają czoło łukiem i opadają po bokach, zamiast być płaską płytką.
 

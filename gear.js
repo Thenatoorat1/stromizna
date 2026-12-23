@@ -67,8 +67,9 @@ const fillRibbon=(mb,Sy,list)=>{for(const v of list)ventLine(mb,Sy,v[0],v[1])};
 const vline=(x0,z0,x1,z1,w,n=7)=>{const P=[];for(let i=0;i<n;i++){const t=i/(n-1);P.push([x0+(x1-x0)*t,z0+(z1-z0)*t])}return[P,w]};
 /* daszek: wachlarz od brwi, górna strona w kolorze kasku, spód w kolorze wkładki; rise = uniesienie ku przodowi */
 function peakMesh(grp,o,topM,botM){const {y,z,hw,len,rise,tip}=o,nu=22,nv=6,am=Math.min(1.1,hw*7.4),Bz=-z+.004,Bx=Bz*.93,
- P=(u,v,dy)=>{const A=(u*2-1)*am,r=Math.abs(A/am),lf=len*(1-(tip+.3)*r*r*(.55+.45*v)),R=1+lf*v/Bz;
-  return[Bx*R*Math.sin(A),y+rise*v*len*.9-.05*r*r*(.4+v)+dy,-Bz*R*Math.cos(A)]};
+ /* daszek jak w czapce z daszkiem: podstawa na łuku czoła, bryła wysuwa się do przodu, zaokrąglona z przodu i wygięta w dół na boki */
+ P=(u,v,dy)=>{const A=(u*2-1)*am,r=Math.abs(A/am),f=len*Math.pow(Math.max(0,1-r*r),.55)*(1-tip*.25*r),x=Bx*Math.sin(A)*(1+.12*v);
+  return[x,y+rise*v*len*.9-4.2*x*x*(.45+.55*v)+dy,-Bz*Math.cos(A)-f*v]};
  const top=new MB().grid(nu,nv,(u,v)=>P(u,v,0),null,false),bot=new MB().grid(nu,nv,(u,v)=>P(u,v,-.004),null,true);
  for(const [mb,m] of [[top,topM],[bot,botM]]){const me=new THREE.Mesh(mb.geo(),m);me.castShadow=true;grp.add(me)}}
 function strapTube(grp,pts,m,r){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const me=new THREE.Mesh(new THREE.TubeGeometry(c,24,r||.0045,5,false),m);grp.add(me)}
@@ -104,7 +105,7 @@ function buildHelmet(G){
   const m=new MB();fillRibbon(m,d.Sy,[vline(0,-.125,0,-.045,.024),vline(0,-.02,0,.06,.02),vline(0,.085,0,.13,.016),
    ...[-1,1].flatMap(s=>[vline(s*.05,-.1,s*.062,-.03,.02),vline(s*.085,-.085,s*.105,.0,.022),vline(s*.07,.02,s*.085,.1,.02),vline(s*.122,-.05,s*.128,.03,.018)])]);
   add(m.geo(),vent);
-  peakMesh(grp,{y:.062,z:-.14,hw:.12,len:.13,rise:.34,tip:.5},solid,lining);
+  peakMesh(grp,{y:.062,z:-.14,hw:.12,len:.145,rise:.12,tip:.5},solid,lining);
   add(new THREE.BoxGeometry(.05,.016,.012),metal,[0,.075,-.148]);
   straps(-.1,.06,.05,.03);
   for(const s of [-1,1])add(new THREE.SphereGeometry(.009,8,6),metal,[s*.148,.032,-.03]);
@@ -121,7 +122,7 @@ function buildHelmet(G){
   const d=sh({Rx:.152,Ry:.13,Rz:.158,thick:.91,rim:[[0,69],[36,74],[66,90],[100,104],[130,113],[180,116]]});
   const m=new MB();fillRibbon(m,d.Sy,[vline(0,-.1,0,-.04,.026),...[-1,1].flatMap(s=>[vline(s*.062,-.09,s*.07,-.02,.02),vline(s*.105,-.05,s*.112,.03,.016)])]);
   add(m.geo(),vent);
-  peakMesh(grp,{y:.058,z:-.142,hw:.1,len:.07,rise:.2,tip:.35},solid,foam);
+  peakMesh(grp,{y:.058,z:-.142,hw:.1,len:.085,rise:.05,tip:.35},solid,foam);
   const lamp=add(new THREE.BoxGeometry(.05,.012,.012),mat(0xd8281e,{emissive:0x5a0c08,roughness:.4}),[0,-.012,.152]);
   straps(-.1,.06,.05,.0);
  }else{
@@ -149,8 +150,8 @@ function buildHelmet(G){
   /* odpinana szczęka: zawiasy po bokach i wyraźna przerwa */
   if(en)for(const s of [-1,1]){add(new THREE.CylinderGeometry(.014,.014,.008,12),metal,[s*(Rx+.002),-.045,.0]).rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(.008,.008,.01,10),mat(0x1b1d21,{metalness:.4}),[s*(Rx+.006),-.045,.0]).rotation.z=Math.PI/2}
   else for(const s of [-1,1])add(new THREE.SphereGeometry(.011,10,8),metal,[s*(Rx-.006),.07,-.115]);
-  if(en)peakMesh(grp,{y:.066,z:-.146,hw:.126,len:.14,rise:.38,tip:.55},solid,lining);
-  else peakMesh(grp,{y:.062,z:-.146,hw:.118,len:.1,rise:.2,tip:.45},solid,lining);
+  if(en)peakMesh(grp,{y:.066,z:-.146,hw:.126,len:.16,rise:.16,tip:.55},solid,lining);
+  else peakMesh(grp,{y:.062,z:-.146,hw:.118,len:.12,rise:.05,tip:.45},solid,lining);
   if(!en){/* gogle na oczach: ramka, szkło w kolorze „szyby” i pasek wokół kopuły */
    const pv=new THREE.Group(),fr=new THREE.Mesh(new THREE.BoxGeometry(.17,.062,.04),mat(0x23262b,{roughness:.6})),ln=new THREE.Mesh(new THREE.BoxGeometry(.15,.044,.044),mat(vis,{roughness:.15,metalness:.4}));
    ln.position.z=-.006;pv.add(fr,ln);pv.position.set(0,.022,-.128);pv.rotation.x=.08;grp.add(pv);
