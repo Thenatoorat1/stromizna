@@ -59,7 +59,7 @@ const BIKE_CATS=[
   {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne siodło, czarne chwyty.',th:1,sad:0x16171a,len:1,w:1,grip:0x0d0d0e},
   {n:'Gravity',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Krótkie, płaskie siodło i czerwone chwyty.',th:0.85,sad:0x1d1d20,len:.82,w:1.05,grip:0xd8281e},
   {n:'Comfort Trail',b:'Kornik',sp:'Trail',st:'Komfortowy',d:'Szersze, brązowe siodło i skórzane chwyty.',th:1.4,sad:0x6b4a2f,len:1.05,w:1.25,grip:0x5a3d26},
-  {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie, białe siodło i białe chwyty.',th:0.8,sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
+  {n:'Race 120',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Długie, wąskie siodło z czerwonym pasem. Białe chwyty.',glb:'saddle-race',th:0.8,sad:0xe8e8ea,len:1.15,w:.78,grip:0xe8e8ea},
   {n:'Enduro Pro',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Średnie siodło w grafitowym kolorze i pomarańczowe chwyty.',th:1,sad:0x3a3f47,len:.95,w:1.05,grip:0xe0701a}]},
  {k:'pedals',n:'Pedały',foc:'drive',list:[
   {n:'Seryjne',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Czarne, płaskie pedały.',sy:1,col:0x141414,sx:1,sz:1},
@@ -78,9 +78,21 @@ const bikeSel=(G,k)=>{const i=BIKE_CATS.findIndex(c=>c.k===k);return BIKE_CATS[i
 function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
  const f=bikeSel(G,'fork'),s=bikeSel(G,'shock'),br=bikeSel(G,'brakes'),w=bikeSel(G,'wheels'),sd=bikeSel(G,'saddle'),pd=bikeSel(G,'pedals');
  P.stan.color.setHex(f.col);P.spring.color.setHex(s.col);P.rim.color.setHex(w.rim);P.tire.color.setHex(w.tyre);
- P.sad.color.setHex(sd.sad);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
+ P.sad.color.setHex(sd.sad);saddleApply(bike,G);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
  P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>{c.material.color.setHex(br.cal);c.scale.setScalar(br.cs)});P.wheelG.forEach(g=>{g.children[0].scale.x=w.tw;g.children[1].scale.x=w.tw;g.children[2].scale.x=w.rw});
  P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,pd.sy,pd.sz)})}
+
+/* siodło jako model 3D (assets/gear/saddle-*.glb): zastępuje siodło z kodu, długi bok modelu = oś roweru, nos do przodu (-z) */
+const SADDLE_CACHE={};
+function saddleApply(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);const sd=bikeSel(G,'saddle');
+ if(P.sadGlb){P.sadGlb.parent&&P.sadGlb.parent.remove(P.sadGlb);P.sadGlb=null}
+ P.sadMesh.visible=P.noseMesh.visible=!sd.glb;P.rails.forEach(r=>r&&(r.visible=!sd.glb));
+ if(!sd.glb)return;
+ const put=gl=>{const sc=gl.scene.clone(),b=new THREE.Box3().setFromObject(sc),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=.27/sz.z,gr=new THREE.Group();
+  sc.position.set(-c.x,-c.y,-c.z);gr.add(sc);gr.scale.set(k,k,k);gr.position.set(0,.862,.30);sc.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material.map)o.material.map.colorSpace=THREE.SRGBColorSpace}});
+  bike.frame.add(gr);P.sadGlb=gr;if(typeof bikeShine==='function')bikeShine(bike.root)};
+ if(SADDLE_CACHE[sd.glb])return put(SADDLE_CACHE[sd.glb]);
+ if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('assets/gear/'+sd.glb+'.glb?v='+(typeof VERSION!=='undefined'?VERSION:0),gl=>{SADDLE_CACHE[sd.glb]=gl;if(bikeSel(gearClean(SV.gear),'saddle')===sd)saddleApply(bike,SV.gear)},undefined,e=>console.warn('siodło nie wczytane',e))}
 /* sprzężenie z suwakami: wybór części ustawia suwaki z jej wpisu set */
 function bikeSetSliders(G){const out={};BIKE_CATS.forEach((c,i)=>Object.assign(out,c.list[G.b[i]].set||{}));return out}
 
@@ -309,17 +321,20 @@ function protectorsApply(sc,N,G,st){
  /* piszczele: płyta po przedniej stronie goleni */
  if(K(4)){const a=wp(N.kn[0]),b=wp(N.an[0]);[0,1].forEach(i=>{const A=wp(N.kn[i]),B=wp(N.an[i]),mid=A.clone().lerp(B,.5),dir=B.clone().sub(A),L=dir.length(),k=K(4);
    put(N.kn[i],mid,dir,box(.085+k*.008,L*(.55+k*.08),.022+k*.012),mk(k),F.clone().multiplyScalar(.045));
-   if(k>1)put(N.kn[i],mid,dir,box(.06,L*.4,.012),mkDark(),F.clone().multiplyScalar(.06+k*.004))})}
+   if(k>1){put(N.kn[i],mid,dir,box(.06,L*.4,.012),mkDark(),F.clone().multiplyScalar(.06+k*.004));[.3,.7].forEach(t=>put(N.kn[i],A.clone().lerp(B,t),dir,new THREE.TorusGeometry(.058,.009,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3()))}})}
  /* kolana: skorupa na rzepce */
  if(K(3)){[0,1].forEach(i=>{const A=wp(N.kn[i]),B=wp(N.an[i]),dir=B.clone().sub(A),k=K(3);
    put(N.kn[i],A,dir,cap(.055+k*.006,.065+k*.008,.035+k*.01),mk(k),F.clone().multiplyScalar(.055));
-   put(N.kn[i],A,dir,new THREE.TorusGeometry(.07,.01,6,16).rotateX(Math.PI/2).rotateZ(0),mkDark(),new THREE.Vector3())})}
+   put(N.kn[i],A,dir,new THREE.TorusGeometry(.07,.01,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3());
+   if(k>1){const H=wp(N.hp[i]),up=A.clone().sub(H).normalize();put(N.kn[i],A.clone().addScaledVector(up,.1),up,new THREE.TorusGeometry(.082,.009,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3());put(N.kn[i],A.clone().addScaledVector(dir.clone().normalize(),.1),dir,new THREE.TorusGeometry(.066,.009,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3())}})}
  /* łokcie: osłona z tyłu łokcia */
  if(K(2)){[0,1].forEach(i=>{const A=wp(N.el[i]),B=wp(N.wr[i]),dir=B.clone().sub(A),k=K(2);
-   put(N.el[i],A,dir,cap(.045+k*.005,.06+k*.008,.03+k*.008),mk(k),F.clone().multiplyScalar(-.045))})}
+   put(N.el[i],A,dir,cap(.045+k*.005,.06+k*.008,.03+k*.008),mk(k),F.clone().multiplyScalar(-.045));
+   if(k>1){const dn=dir.clone().normalize(),Sh=wp(N.sh[i]),up=A.clone().sub(Sh).normalize();put(N.el[i],A.clone().addScaledVector(dn,.09),dn,new THREE.TorusGeometry(.05,.008,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3());put(N.el[i],A.clone().addScaledVector(up,.09),up,new THREE.TorusGeometry(.055,.008,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3())}})}
  /* ramiona: nakładka na barku */
  if(K(1)){[0,1].forEach(i=>{const A=wp(N.sh[i]),B=wp(N.el[i]),dir=B.clone().sub(A),k=K(1);
-   put(N.sh[i],A,dir,cap(.055+k*.005,.028+k*.006,.055+k*.005),mk(k),Up.clone().multiplyScalar(.04))})}
+   put(N.sh[i],A,dir,cap(.055+k*.005,.028+k*.006,.055+k*.005),mk(k),Up.clone().multiplyScalar(.04));
+   if(k>1)put(N.sh[i],A.clone().lerp(B,.3),dir,new THREE.TorusGeometry(.055,.008,6,16).rotateX(Math.PI/2),mkDark(),new THREE.Vector3())})}
  /* klatka i plecy: dwie płyty między miednicą a głową */
  if(K(0)){const A=wp(N.pel),B=wp(N.hd),mid=A.clone().lerp(B,.74),dir=B.clone().sub(A),L=dir.length(),k=K(0);
    put(N.ch,mid,dir,box(.25+k*.02,L*(.22+k*.03),.03+k*.008,1),mk(k),F.clone().multiplyScalar(.108));

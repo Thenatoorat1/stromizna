@@ -513,9 +513,9 @@ function makeBike(){
  const cranks=[0,1].map(()=>tube(.02,alloy,frame)),pedals=[0,1].map(()=>box(.1,.02,.1,pedM,V(0,0,0)));
  const chT=tube(.007,black,frame),chB=tube(.007,black,frame);
  /* detale: siodło, mostek, manetki, dźwignie, wspornik wspornika, łańcuchowa prowadnica */
- let sadMesh;{const rub=mat(0x0d0d0e,{roughness:.9}),sad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),sadM);sadMesh=sad;sad.scale.set(.068,.03,.16);sad.position.set(0,.885,.30);sad.rotation.x=-.06;sad.castShadow=true;frame.add(sad);
-  const nose=new THREE.Mesh(new THREE.CylinderGeometry(.018,.05,.17,10),sadM);nose.rotation.x=Math.PI/2-.04;nose.position.set(0,.88,.14);nose.scale.set(1,1,.55);nose.castShadow=true;frame.add(nose);
-  for(const sx of [-1,1])bar(V(sx*.035,.86,.40),V(sx*.02,.86,.17),.007,metal);
+ let sadMesh,noseMesh;const rails=[];{const rub=mat(0x0d0d0e,{roughness:.9}),sad=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),sadM);sadMesh=sad;sad.scale.set(.068,.03,.16);sad.position.set(0,.885,.30);sad.rotation.x=-.06;sad.castShadow=true;frame.add(sad);
+  const nose=new THREE.Mesh(new THREE.CylinderGeometry(.018,.05,.17,10),sadM);nose.rotation.x=Math.PI/2-.04;nose.position.set(0,.88,.14);nose.scale.set(1,1,.55);nose.castShadow=true;frame.add(nose);noseMesh=nose;
+  for(const sx of [-1,1]){const t=tube(.007,metal,frame);span(t,V(sx*.035,.86,.40),V(sx*.02,.86,.17));rails.push(t)}
   box(.1,.045,.07,alloy,V(0,1.03,-.34),0);
   for(const sx of [-1,1]){cyl(.027,.012,alloy,V(sx*.255,1.03,-.34));const g=cyl(.03,.1,gripM,V(sx*.32,1.03,-.34));
    bar(V(sx*.29,1.045,-.37),V(sx*.275,1.04,-.50),.008,alloy);box(.012,.018,.05,alloy,V(sx*.27,1.036,-.41),0)}
@@ -574,7 +574,7 @@ let frameObj=null;
   if(model)model.drive(rider,{hip:tv(0,hip.y,hip.z),sh,feet,hands})}
  function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
- const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},grip:gripM,rotors,cal:cals,pedals};
+ const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},noseMesh,rails,grip:gripM,rotors,cal:cals,pedals};
  return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts};
 }
 
