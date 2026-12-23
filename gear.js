@@ -20,11 +20,11 @@ const OUTFITS=[
  {n:'Leśny zielony',j:6,p:11,a:5},
  {n:'Biała koszulka',j:0,p:8,a:2},
  {n:'Fiolet i turkus',j:9,p:1,a:7}];
-const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1,b:[0,0,0,0,0,0],pr:[0,0,0,0,0],pc:1,sh:0};
+const GEAR0={h:0,hc:0,hp:0,hv:0,gc:1,j:-1,p:-1,a:-1,b:[0,0,0,0,0,0],pr:[0,0,0,0,0],pc:1,sh:0,fr:0};
 /* wartości z zapisu lub z sieci -> bezpieczny obiekt z indeksami w zakresie */
 function gearClean(g){g=g||{};const n=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)&&v>=a&&v<=b?v:d},P=GEAR_PAL.length-1;
  const arr=(v,len,maxs)=>{v=Array.isArray(v)?v:[];return Array.from({length:len},(_,i)=>n(v[i],0,maxs(i),0))};
- return{b:arr(g.b,BIKE_CATS.length,i=>BIKE_CATS[i].list.length-1),pr:arr(g.pr,PROT_CATS.length,i=>PROT_LIST.length-1),pc:n(g.pc,0,P,1),sh:n(g.sh,0,SHOES.length-1,0),h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
+ return{b:arr(g.b,BIKE_CATS.length,i=>BIKE_CATS[i].list.length-1),pr:arr(g.pr,PROT_CATS.length,i=>PROT_LIST.length-1),pc:n(g.pc,0,P,1),sh:n(g.sh,0,SHOES.length-1,0),fr:n(g.fr,0,FRAMES.length-1,0),h:n(g.h,0,HELMETS.length-1,0),hc:n(g.hc,0,P,0),hp:n(g.hp,0,HEL_PATTERNS.length-1,0),hv:n(g.hv,0,HEL_VISORS.length-1,0),gc:n(g.gc,0,P,1),j:n(g.j,-1,P,-1),p:n(g.p,-1,P,-1),a:n(g.a,-1,P,-1)}}
 
 /* ---------- części roweru i ochraniacze: katalog (wymyśleni producenci, bez prawdziwych logo) ----------
    sp = sport, st = styl jazdy; set = wartości suwaków roweru (0-100), które wybór ustawia; reszta pól to wygląd. Zapis: SV.gear.b[kategoria] = indeks. */
@@ -83,6 +83,19 @@ function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClea
  P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,pd.sy,pd.sz)})}
 /* sprzężenie z suwakami: wybór części ustawia suwaki z jej wpisu set */
 function bikeSetSliders(G){const out={};BIKE_CATS.forEach((c,i)=>Object.assign(out,c.list[G.b[i]].set||{}));return out}
+
+/* ---------- ramy: modele 3D (assets/gear/frame-*.glb); cfg = punkty w modelu [z,y] po obrocie (flip=obrót o 180° wokół Y) ---------- */
+const FRAMES=[
+ {n:'Seryjna (zjazdowa, czerwona)',b:'Stromizna',sp:'Zjazd',st:'Wszechstronny',d:'Domyślna rama z amortyzatorem. Kolor zmienisz suwakiem odcienia.',glb:null},
+ {n:'Endurak Z',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Surowe aluminium z pomarańczowym tylnym trójkątem, skok pod enduro.',glb:'frame-enduro',cfg:{MB:[.012,-.175],MH:[-.322,.163],flip:1,hideSwing:1}},
+ {n:'Trail XC Lekka',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Biała karbonowa rama z niebieskimi akcentami, niski skok i niska waga.',glb:'frame-xc',cfg:{MB:[-.019,-.177],MH:[-.355,.158],flip:1,hideSwing:1}},
+ {n:'DH Spire',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Grafitowa rama zjazdowa z turkusem i sprężyną tylnego amortyzatora, z długim tylnym trójkątem.',glb:'frame-dh',cfg:{MB:[0,-.209],MH:[-.449,.192],flip:1,hideSwing:1}}];
+const FRAME_CACHE={},FRAME_WAIT={};
+function frameApply(bike,G){G=gearClean(G);const f=FRAMES[G.fr];if(!bike)return;
+ if(!f.glb){if(typeof frameGltf!=='undefined'&&frameGltf)bike.useFrame(frameGltf);return}
+ if(FRAME_CACHE[f.glb]){bike.useFrame(FRAME_CACHE[f.glb],f.cfg);typeof bikeShine==='function'&&bikeShine(bike.root);return}
+ (FRAME_WAIT[f.glb]=FRAME_WAIT[f.glb]||[]).push(()=>{if(gearClean(SV.gear).fr===G.fr)frameApply(bike,G)});if(FRAME_WAIT[f.glb].length>1||!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('assets/gear/'+f.glb+'.glb?v='+(typeof VERSION!=='undefined'?VERSION:0),gl=>{if(typeof patchHue==='function'&&typeof HUEU!=='undefined')patchHue(gl.scene,HUEU.f);FRAME_CACHE[f.glb]=gl;FRAME_WAIT[f.glb].forEach(x=>x());FRAME_WAIT[f.glb]=[]},undefined,e=>console.warn('rama nie wczytana',e))}
 const palCol=i=>new THREE.Color(GEAR_PAL[i][1]);
 const SKIN='#e8b99c';
 
@@ -189,7 +202,7 @@ function buildHelmet(G){
    add(new THREE.BoxGeometry(.024,.012,.014),mat(0x2a2d33,{metalness:.5,roughness:.4}),[0,-.124,-.093])}
   if(H.id==='full'){/* gogle: zakrzywiona ramka i szkło wzdłuż łuku twarzy, pasek wokół kopuły */
    const gy=.018,gr=.103,arc=(r,h,a0,dy)=>new MB().grid(20,2,(u,v)=>{const A=(-a0+2*a0*u)*DEG;return[Math.sin(A)*r*1.04,gy+dy+(v-.5)*h,-Math.cos(A)*r]},null,false).geo();
-   const fm=mat(0x23262b,{roughness:.6,side:THREE.DoubleSide}),lm=mat(vis,{roughness:.15,metalness:.4,side:THREE.DoubleSide});
+   const fm=mat(0x3b4048,{roughness:.55,side:THREE.DoubleSide}),lm=new THREE.MeshPhongMaterial({color:vis,shininess:120,specular:0xffffff,emissive:vis.clone().multiplyScalar(.35),side:THREE.DoubleSide});
    add(arc(gr,.046,44,0),fm);add(arc(gr+.003,.034,41,0),lm);
    const pts=[];for(let k=0;k<=24;k++){const A=(50+k*(260/24))*DEG;pts.push([Math.sin(A)*gr*1.04,gy,-Math.cos(A)*gr*1.0])}
    strapTube(grp,pts,fm,.006)}

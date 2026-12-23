@@ -2,6 +2,13 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.47.0
+- Podgląd w kreatorze wyśrodkowany w wolnym obszarze nad menu: gra mierzy prawdziwą wysokość (lub szerokość, na poziomie i na komputerze) panelu i ustawia kamerę tak, żeby wybrany element mieścił się cały w tym, co zostaje widoczne. Kask jest większy i wyżej, a każda zakładka ma własne oddalenie.
+- Nowe ramy 3D (Magnific): DH Spire (grafit z turkusem), Endurak Z (surowe aluminium z pomarańczowym tyłem) i Trail XC Lekka (biała z niebieskim). Wybór w zakładce Rama; rama dopasowuje się do suportu, główki i tylnej osi, a tylny trójkąt jest częścią modelu. Domyślna czerwona rama zostaje.
+- Gogle mają połysk, szkło nie jest już płaskim ciemnym blokiem.
+- Zimowe listowie: nie ma już regularnej siatki białych kropek (to ona dawała pasy i moiré na telefonie) ani prawie białych plam.
+- Kamera orbituje bliżej osi trasy, więc nie wchodzi w krzaki przy drodze.
+
 ## 0.46.1
 - Paski na koronach drzew: karty listowia przestały odbierać cienie (własny cień nakładał się na nie w prążki). Dalej rzucają cień na ziemię i rower. Nie umiałem odtworzyć prążków w przeglądarce na komputerze, więc daj znać, czy zniknęły na telefonie.
 
