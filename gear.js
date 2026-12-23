@@ -3,11 +3,11 @@
    Aby dodać kolor lub wzór: dopisz do GEAR_PAL / HEL_PATTERNS / HEL_VISORS. Zapis gracza trzyma tylko indeksy (SV.gear). */
 const GEAR_PAL=[['Biały','#f2f3f5'],['Czarny','#1b1d21'],['Czerwony','#d8281e'],['Pomarańczowy','#f26a14'],['Żółty','#f0c419'],['Limonka','#8fd81f'],['Zielony','#1f9a52'],['Turkusowy','#16b2bf'],['Niebieski','#2457d6'],['Fioletowy','#7b2fd0'],['Różowy','#e0309c'],['Grafitowy','#4a4f58']];
 const HELMETS=[
- {id:'full',n:'Full-face zjazdowy',d:'Pełny kask z daszkiem i szczęką, jak na zjeździe i w bike parku. Gogle na oczach.',shape:'full'},
- {id:'enduro',n:'Enduro, odpinana szczęka',d:'Kask enduro z dużym daszkiem i wentylacją, ze szczęką, którą można odpiąć na podjazdach.',shape:'enduro'},
- {id:'mtb',n:'MTB z daszkiem',d:'Otwarty kask trail i freeride: daszek, długie otwory wentylacyjne, osłonięty tył głowy.',shape:'mtb'},
- {id:'road',n:'Szosowy',d:'Lekki, niski i opływowy, z wieloma otworami. Na szosę, gravel i dłuższe wyprawy.',shape:'road'},
- {id:'city',n:'Miejski',d:'Gładka, zaokrąglona skorupa z krótkim daszkiem i tylną lampką. Na miasto i trekking.',shape:'city'}];
+ {id:'full',n:'Full-face zjazdowy',d:'Pełny kask z daszkiem i szczęką, jak na zjeździe i w bike parku. Gogle na oczach.',shape:'full',glb:1,gog:1},
+ {id:'enduro',n:'Enduro, odpinana szczęka',d:'Kask enduro z dużym daszkiem i wentylacją, ze szczęką, którą można odpiąć na podjazdach.',shape:'enduro',glb:1},
+ {id:'mtb',n:'MTB z daszkiem',d:'Otwarty kask trail i freeride: daszek, długie otwory wentylacyjne, osłonięty tył głowy.',shape:'mtb',glb:1},
+ {id:'road',n:'Szosowy',d:'Lekki, niski i opływowy, z wieloma otworami. Na szosę, gravel i dłuższe wyprawy.',shape:'road',glb:1},
+ {id:'city',n:'Miejski',d:'Gładka, zaokrąglona skorupa z krótkim daszkiem i tylną lampką. Na miasto i trekking.',shape:'city',glb:1}];
 const HEL_PATTERNS=['Pazury','Pasy','Szachownica','Fale','Gładki'];
 const HEL_VISORS=[['Dymione','#2a2d33'],['Lustrzane złote','#c9a227'],['Lustrzane niebieskie','#2c6fb8'],['Przezroczyste','#9fc4d4'],['Pomarańczowe','#e0701a'],['Czerwone','#b3262a']];
 const OUTFITS=[
@@ -81,6 +81,34 @@ function domeParts(sp){const rimF=rimFn(sp.rim),tw=sp.tw||((x,y,z)=>[x,y,z]),NU=
  const ring=f=>{const r=[];for(let i=0;i<=NU;i++)r.push(f(i/NU,1));return r};
  return{outer:new MB().grid(NU,NV,outer,uvf,true).geo(),inner:new MB().grid(NU,NV,inner,uvf,false).geo(),rim:new MB().strip(ring(outer),ring(inner),false).geo(),
   Sy:(x,z)=>sp.Ry*Math.sqrt(Math.max(0,1-(x/sp.Rx)*(x/sp.Rx)-(z/sp.Rz)*(z/sp.Rz))),outerAt:outer}}
+/* ---------- modele 3D kasków (assets/helmets/*.glb, wygenerowane w Magnific): wczytywane raz, dopasowane do głowy, kolor i wzór w shaderze ---------- */
+/* f = w którą stronę patrzy model w pliku, h/w = docelowa wysokość lub szerokość [m, układ kasku], top = wysokość czubka nad środkiem głowy */
+const HELM_GLB={full:{f:'z',h:.27,top:.14},enduro:{f:'x',h:.28,top:.14},mtb:{f:'x',w:.30,top:.13},road:{f:'x',w:.29,top:.12},city:{f:'z',w:.30,top:.13}};
+const HELM_CACHE={},HELM_WAIT={};
+function helmGlbPrepare(id,gl){const sp=HELM_GLB[id],rot=({'z':Math.PI,'x':Math.PI/2,'-x':-Math.PI/2})[sp.f],R=new THREE.Matrix4().makeRotationY(rot),parts=[];
+ gl.scene.updateMatrixWorld(true);
+ gl.scene.traverse(o=>{if(o.isMesh){const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(R,o.matrixWorld));parts.push({g,map:o.material.map})}});
+ const b=new THREE.Box3();parts.forEach(p=>{p.g.computeBoundingBox();b.union(p.g.boundingBox)});
+ const sz=b.getSize(new THREE.Vector3()),sc=sp.h?sp.h/sz.y:sp.w/sz.z,c=b.getCenter(new THREE.Vector3());
+ const M=new THREE.Matrix4().makeTranslation(0,sp.top-b.max.y*sc,0).multiply(new THREE.Matrix4().makeScale(sc,sc,sc)).multiply(new THREE.Matrix4().makeTranslation(-c.x,0,-c.z));
+ parts.forEach(p=>{p.g.applyMatrix4(M);p.g.computeBoundingSphere();p.g.userData.keep=1});
+ /* średnia jasność jasnych pikseli tekstury = punkt odniesienia cieniowania */
+ let ref=.5;try{const im=parts[0].map.image,cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');cx.drawImage(im,0,0,64,64);const d=cx.getImageData(0,0,64,64).data;let sum=0,n=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/765;if(l>.3){sum+=l;n++}}if(n)ref=Math.pow(sum/n,2.2)}catch(e){}
+ return{parts,ref}}
+function helmGlbLoad(id,cb){if(HELM_CACHE[id])return cb&&cb();(HELM_WAIT[id]=HELM_WAIT[id]||[]).push(cb);if(HELM_WAIT[id].length>1||!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('assets/helmets/'+id+'.glb?v='+(typeof VERSION!=='undefined'?VERSION:0),gl=>{HELM_CACHE[id]=helmGlbPrepare(id,gl);HELM_WAIT[id].forEach(f=>f&&f());HELM_WAIT[id]=[]},undefined,e=>console.warn('kask nie wczytany',id,e))}
+function helmGlbMat(map,ref,base,acc,pat){const U={uB:{value:new THREE.Color(base)},uA:{value:new THREE.Color(acc)},uPat:{value:pat},uRef:{value:ref}};
+ const m=new THREE.MeshStandardMaterial({map,roughness:.5,metalness:.04});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  sh.vertexShader='varying vec3 vLp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');
+  sh.fragmentShader='uniform vec3 uB,uA;uniform float uPat,uRef;varying vec3 vLp;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'
+   +'{float g=dot(diffuseColor.rgb,vec3(.3333)),a=atan(vLp.x,-vLp.z),m=0.;\n'
+   +'if(uPat<.5){float d=fract(vLp.y*8.+vLp.z*5.*sign(vLp.x));m=smoothstep(.0,.1,d)*(1.-smoothstep(.2,.3,d))*smoothstep(.07,.11,abs(vLp.x))*smoothstep(-.09,-.03,vLp.y);}\n'
+   +'else if(uPat<1.5){m=1.-smoothstep(.011,.015,abs(abs(vLp.x)-.04));}\n'
+   +'else if(uPat<2.5){float cx=floor(a*16./3.14159),cy=floor(vLp.y*75.);m=step(abs(vLp.y-.03),.02)*mod(cx+cy,2.);}\n'
+   +'else if(uPat<3.5){float w=.04+.012*sin(a*6.);m=max(1.-smoothstep(.01,.014,abs(vLp.y-w)),1.-smoothstep(.004,.007,abs(vLp.y-w-.028)));}\n'
+   +'diffuseColor.rgb=mix(uB,uA,m)*clamp(g/uRef,0.,1.4);}')};
+ return m}
 function buildHelmet(G){
  const H=HELMETS[G.h]||HELMETS[0],base=GEAR_PAL[G.hc][1],acc=(()=>{const c=palCol(G.hc),l=c.r*.3+c.g*.59+c.b*.11;return l>.55?'#1d1f24':'#f2f3f5'})(),vis=new THREE.Color(HEL_VISORS[G.hv][1]);
  const grp=new THREE.Group();
@@ -95,6 +123,14 @@ function buildHelmet(G){
   add(new THREE.SphereGeometry(.02,10,8),skin,[0,-.03,-.098]);
   for(const s of [-1,1]){add(new THREE.SphereGeometry(.012,8,6),mat(0x1b1613),[s*.04,.012,-.088]);add(new THREE.SphereGeometry(.022,10,8),skin,[s*.098,-.02,.01]).scale.set(.5,1,.8)}
   const hr=add(new THREE.SphereGeometry(.1,20,14,0,Math.PI*2,0,Math.PI*.62),hair,[0,-.005,.012]);hr.scale.set(.98,1.1,1.06)}
+ if(H.glb&&HELM_CACHE[H.id]){const c=HELM_CACHE[H.id];
+  for(const p of c.parts)add(p.g,helmGlbMat(p.map,c.ref,base,acc,G.hp));
+  if(H.id==='mtb'||H.id==='road'||H.id==='city'){const strapM=mat(0x16171a,{roughness:.8});
+   for(const s of [-1,1]){strapTube(grp,[[s*.094,-.03,-.06],[s*.098,-.04,-.02],[s*.06,-.1,-.075],[0,-.122,-.09]],strapM);strapTube(grp,[[s*.097,-.03,.04],[s*.1,-.04,.02],[s*.098,-.035,-.02]],strapM)}
+   add(new THREE.BoxGeometry(.024,.012,.014),mat(0x2a2d33,{metalness:.5,roughness:.4}),[0,-.124,-.093])}
+  if(H.id==='full'){const pv=new THREE.Group(),fr=new THREE.Mesh(new THREE.BoxGeometry(.15,.052,.03),mat(0x23262b,{roughness:.6})),ln=new THREE.Mesh(new THREE.BoxGeometry(.132,.037,.033),mat(vis,{roughness:.15,metalness:.4}));
+   ln.position.z=-.005;pv.add(fr,ln);pv.position.set(0,.018,-.098);pv.rotation.x=.08;grp.add(pv)}
+  return grp}
  const sh=(sp)=>{const d=domeParts(sp);add(d.outer,shell);add(d.inner,foam);add(d.rim,foam);return d};
  /* paski pod brodę: z przodu i z tyłu skorupy do klamry pod brodą */
  const straps=(fz,bz,fy,by)=>{for(const s of [-1,1]){strapTube(grp,[[s*.118,fy,fz],[s*.098,-.03,fz*.2],[s*.06,-.1,-.075],[0,-.122,-.09]],strapM);strapTube(grp,[[s*.1,by,bz],[s*.1,-.03,bz*.3],[s*.098,-.035,fz*.2]],strapM)}
@@ -185,4 +221,5 @@ function riderHead(sc,N,G){
  HG.matrix.copy(inv.multiply(new THREE.Matrix4().compose(new THREE.Vector3(GEAR_HX,GEAR_HY,0),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2),new THREE.Vector3(GEAR_HS,GEAR_HS,GEAR_HS))));
  b.add(HG);return HG}
 const GEAR_HX=-.017,GEAR_HY=.9,GEAR_HS=.42;
-function setHelmet(HG,G){while(HG.children.length){const c=HG.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}HG.add(buildHelmet(G))}
+function setHelmet(HG,G){HG.userData.G=G;while(HG.children.length){const c=HG.children.pop();c.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose()})}HG.add(buildHelmet(G));
+ const H=HELMETS[G.h];if(H&&H.glb&&!HELM_CACHE[H.id])helmGlbLoad(H.id,()=>{if(HG.userData.G===G)setHelmet(HG,G)})}

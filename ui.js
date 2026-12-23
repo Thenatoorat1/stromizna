@@ -109,7 +109,7 @@ const UI=(()=>{
   if(orig)add(-1,'','Oryginał');GEAR_PAL.forEach((c,i)=>add(i,c[1],c[0]))}
  function renderGear(){const G=SV.gear;
   chipRow($('gHel'),HELMETS.map(h=>h.n),G.h,'h');$('gHelD').textContent=HELMETS[G.h].d;
-  palRow($('gHc'),G.hc,'hc');chipRow($('gHp'),HEL_PATTERNS,G.hp,'hp');
+  palRow($('gHc'),G.hc,'hc');{const on=!!HELMETS[G.h].gog;$('gHv').hidden=!on;$('gHv').previousElementSibling.hidden=!on}chipRow($('gHp'),HEL_PATTERNS,G.hp,'hp');
   $('gHv').innerHTML='';HEL_VISORS.forEach((v,i)=>{const b=document.createElement('button');b.style.background=v[1];b.title=v[0];b.className=i===G.hv?'on':'';b.setAttribute('aria-pressed',i===G.hv);b.onclick=()=>gearSet('hv',i);$('gHv').appendChild(b)});
   const o=$('gOut');o.innerHTML='';OUTFITS.forEach(f=>{const b=document.createElement('button');b.textContent=f.n;const on=f.j===G.j&&f.p===G.p&&f.a===G.a;b.className=on?'on':'';b.onclick=()=>{SV.gear.p=f.p;SV.gear.a=f.a;gearSet('j',f.j)};o.appendChild(b)});
   palRow($('gJ'),G.j,'j',1);palRow($('gP'),G.p,'p',1);palRow($('gA'),G.a,'a',1)}
