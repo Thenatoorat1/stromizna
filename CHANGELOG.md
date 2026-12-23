@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.42.0
+- Atmosfera: smugi światła przez korony drzew (półprzezroczyste, pulsujące karty ułożone wzdłuż kierunku słońca) i niska mgła przy ziemi (miękkie, spłaszczone sprite'y wzdłuż trasy). Elementy są recyklowane w miarę jazdy, więc koszt jest stały. Wyłączone w trybie niskim i przy śniegu, na telefonie jest ich mniej (5 smug i 7 kęp mgły zamiast 9 i 13).
+- Karta wyniku: po zjeździe przycisk „Udostępnij wynik” robi obrazek 1080×1350 z kadrem z końca zjazdu, nazwą trasy, czasem, punktami, życiami i najlepszym trikiem. Na telefonie otwiera systemowe udostępnianie, a gdzie go nie ma, pobiera plik PNG i kopiuje opis ze linkiem do schowka.
+- Wydajność: pozycja rowerzysty i IK nóg i rąk (kilkadziesiąt wektorów na klatkę na każdego kolarza) liczą się teraz na wstępnie przydzielonej puli wektorów zamiast nowych obiektów, więc odśmiecanie pamięci mniej przycina na telefonach.
+
 ## 0.41.0
 - Nowy model rowerzysty (Magnific, Tripo P2, szczegółowa tekstura, szkielet): realistyczne proporcje, rękawice, ochraniacze łokci i kolan, koszulka z szwami i paskami, buty. Zastępuje poprzedni, kanciasty model.
 - Sterowanie kośćmi dostosowane do nowego szkieletu (kręgosłup, ramiona, pięć palców na każdej dłoni z kciukiem). Kaski i stroje z kreatora działają bez zmian: kask jest przypięty do kości głowy (wycinana jest wypalona głowa), a strój to nadal przekolorowanie tekstury (żółć = koszulka, granat = spodnie, turkus = akcenty).

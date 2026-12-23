@@ -20,6 +20,7 @@ const UI=(()=>{
  $('pRoute').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();menuArea(null);go('menu')};
  $('pBike').onclick=()=>{bikeRet='pause';bikeEdit=true;go('char');charStep(2)};
  $('pMain').onclick=()=>{TUT.stop();paused=false;mode='menu';$('hud').hidden=true;$('touch').hidden=true;$('back').hidden=true;rebuild();go('title')};
+ $('sShare').onclick=()=>shareResult();
  $('sRoute').onclick=()=>menuArea(null);
  $('sMain').onclick=()=>{$('sum').hidden=true;$('sumBtns').hidden=true;$('pMain').onclick()};
  $('sBike').onclick=()=>{bikeRet='menu';bikeEdit=true;go('char');charStep(2)};
