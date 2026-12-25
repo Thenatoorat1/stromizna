@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.48.1
+- Koła wyglądają jak rowerowe: cienkie opony (zamiast grubych, motocyklowych), większa obręcz, drobniejszy bieżnik i cienkie szprychy narysowane od zera (wcześniej było zdjęcie koła od motocykla z tarczą).
+- Rowerzysta siedzi bardziej wyprostowany: wyżej plecy i głowa, lekko ugięte ręce na kierownicy (wzór: płaska ilustracja z boku). Przy przyspieszaniu i hamowaniu nadal się chowa.
+
 ## 0.48.0
 - Widelce jako modele 3D (Magnific): Spire 200 (złote golenie), Trailer 150 (czarny) i Rakieta XC (srebrny). Górna część zostaje w ramie, dolne golenie pracują razem z kołem.
 - Siodła jako modele 3D: Race 120 (czarne z czerwonym pasem), Comfort Trail (brązowe skórzane) i Enduro Pro (grafitowe z pomarańczowym pasem). Seryjne i Gravity zostają z kodu.
