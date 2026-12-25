@@ -2,6 +2,10 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.48.2
+- Koła: obręcz dosunięta do opony (koniec szczeliny), grubsze, wyraźne szprychy, rotor hamulca z otworami zamiast jasnego dysku, krótsza piasta, klocki bieżnika nie wchodzą już w bok opony.
+- Widelce 3D były dwa razy za szerokie i rozstawione szerzej niż koło. Teraz golenie stoją po obu stronach koła, na osi.
+
 ## 0.48.1
 - Koła wyglądają jak rowerowe: cienkie opony (zamiast grubych, motocyklowych), większa obręcz, drobniejszy bieżnik i cienkie szprychy narysowane od zera (wcześniej było zdjęcie koła od motocykla z tarczą).
 - Rowerzysta siedzi bardziej wyprostowany: wyżej plecy i głowa, lekko ugięte ręce na kierownicy (wzór: płaska ilustracja z boku). Przy przyspieszaniu i hamowaniu nadal się chowa.

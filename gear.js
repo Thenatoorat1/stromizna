@@ -90,12 +90,12 @@ function forkApply(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
  const on=!!fk.glb;P.forkUp.concat(P.forkLo).forEach(o=>o&&(o.visible=!on));if(!on)return;
  const put=gl=>{const {C,DIR,UPF,A0}=P.fG,sc=gl.scene.clone(true);sc.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(sc),H=b.max.y-b.min.y,crown=b.min.y+H*(fk.cr||.5),k=(fk.len||.48)/(crown-b.min.y);
-  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),UPF),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
+  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),UPF),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;const xs=(fk.wd||.24)/((b.max.x-b.min.x)*k);
   const cut=.26,U=[],D=[],v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
   sc.traverse(o=>{if(!o.isMesh)return;const gm=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(),pa=gm.attributes.position,na=gm.attributes.normal,ua=gm.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
    const up=[],un=[],uu=[],lp=[],ln=[],lu=[];
    for(let i=0;i<pa.count;i+=3){const P3=[];let dsum=0;
-    for(let j=0;j<3;j++){v.fromBufferAttribute(pa,i+j).applyMatrix4(o.matrixWorld);v.set(v.x-cx,v.y-crown,v.z-cz).multiplyScalar(k).applyQuaternion(q).add(C);P3.push(v.clone());dsum+=v.clone().sub(C).dot(DIR)}
+    for(let j=0;j<3;j++){v.fromBufferAttribute(pa,i+j).applyMatrix4(o.matrixWorld);v.set((v.x-cx)*xs,v.y-crown,v.z-cz).multiplyScalar(k).applyQuaternion(q).add(C);P3.push(v.clone());dsum+=v.clone().sub(C).dot(DIR)}
     if(dsum/3<-.13)continue;const low=dsum/3>cut,Pp=low?lp:up,Nn=low?ln:un,Uu=low?lu:uu;
     for(let j=0;j<3;j++){const p=P3[j];if(low)p.sub(A0);Pp.push(p.x,p.y,p.z);n.fromBufferAttribute(na,i+j).applyMatrix3(nm).applyQuaternion(q).normalize();Nn.push(n.x,n.y,n.z);if(ua)Uu.push(ua.getX(i+j),ua.getY(i+j))}}
    const mk=(p,nn,uv,list)=>{if(!p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));if(uv.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const m=new THREE.Mesh(g,o.material);m.castShadow=true;list.push(m)};

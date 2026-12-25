@@ -442,14 +442,14 @@ function makeWheel(Rt,tr,Rr,tireM,rimM,metalM){
  const w=new THREE.Group();
  const t=new THREE.Mesh(new THREE.TorusGeometry(Rt,tr,12,40),tireM);t.rotation.y=Math.PI/2;t.castShadow=true;w.add(t);
  const kn=new THREE.InstancedMesh(new THREE.BoxGeometry(.03,.02,.03),tireM,108),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),p3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1);
- let n=0;for(const b of [0,.9,-.9])for(let i=0;i<36;i++){const th=(i+(b?.5:0))/36*Math.PI*2,r=Rt+(tr+.004)*Math.cos(b),x=(tr+.004)*Math.sin(b);
+ let n=0;for(const b of [0,.7,-.7])for(let i=0;i<36;i++){const th=(i+(b?.5:0))/36*Math.PI*2,r=Rt+(tr+.004)*Math.cos(b),x=(tr+.004)*Math.sin(b);
   p3.set(x,r*Math.sin(th),r*Math.cos(th));E.set(Math.PI/2-th,0,-b*.6);Q.setFromEuler(E);M.compose(p3,Q,sc);kn.setMatrixAt(n++,M)}
  kn.castShadow=true;kn.frustumCulled=false;w.add(kn);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(Rr,.012,8,40),rimM);rim.rotation.y=Math.PI/2;w.add(rim);
  const DR=Rr+.014,dg=new THREE.CircleGeometry(DR,56),du=dg.attributes.uv,dp=dg.attributes.position;
  for(let i=0;i<du.count;i++)du.setXY(i,.5+.485*dp.getX(i)/DR*.97/.97,.5+.485*dp.getY(i)/DR);
  const disc=new THREE.Mesh(dg,new THREE.MeshLambertMaterial({map:wheelTex,side:THREE.DoubleSide,transparent:true,alphaTest:.35,depthWrite:true}));disc.rotation.y=Math.PI/2;w.add(disc);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.15,12),metalM);hub.rotation.z=Math.PI/2;w.add(hub);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.105,12),metalM);hub.rotation.z=Math.PI/2;w.add(hub);
  return w;
 }
 
@@ -487,8 +487,9 @@ function makeBike(){
  const forkUp=frame.children.slice(nf0);
  const fork=new THREE.Group();fork.position.copy(A0);frame.add(fork);
  const rimMat=mat(0x1b1c1f,{roughness:.4,metalness:.25}),calM=mat(0x141414),pedM=mat(0x141414),sadM=mat(0x16171a,{roughness:.8}),gripM=mat(0x0d0d0e,{roughness:.9}),rotors=[],cals=[];
- const fw=makeWheel(.343,.032,.292,tireM,rimMat,metal);fork.add(fw);
- rotors.push(cyl(.1,.004,metal,V(-.085,0,0),fw));rotors[0].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ const rotorM=mat(0x9a9da3,{metalness:.7,roughness:.35});rotorM.alphaMap=canvasTex(256,(g,n)=>{g.fillStyle='#000';g.fillRect(0,0,n,n);g.fillStyle='#fff';g.beginPath();g.arc(n/2,n/2,n*.5,0,7);g.arc(n/2,n/2,n*.36,0,7,true);g.fill();g.fillStyle='#000';for(let i=0;i<22;i++){const a=i/22*6.283,r=n*.43;g.beginPath();g.arc(n/2+Math.cos(a)*r,n/2+Math.sin(a)*r,n*.022,0,7);g.fill()}g.fillStyle='#fff';for(let i=0;i<5;i++){const a=i/5*6.283;g.save();g.translate(n/2,n/2);g.rotate(a);g.fillRect(n*.1,-n*.025,n*.3,n*.05);g.restore()}});rotorM.alphaTest=.5;rotorM.side=THREE.DoubleSide;
+ const fw=makeWheel(.343,.032,.314,tireM,rimMat,metal);fork.add(fw);
+ rotors.push(cyl(.1,.004,rotorM,V(-.065,0,0),fw));rotors[0].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  const nk0=fork.children.length;
  for(const sx of [-1,1])bar(V(sx*.095,0,0),V(sx*.095,0,0).addScaledVector(UPF,.25),.025,alloy,fork);
  box(.2,.03,.05,alloy,UPF.clone().multiplyScalar(.2),PHI,fork);cyl(.012,.25,metal,V(0,0,0),fork);cals.push(box(.035,.07,.05,calM,V(-.12,.05,.085),0,fork));const forkLo=fork.children.slice(nk0).filter(o=>!cals.includes(o));
@@ -498,8 +499,8 @@ function makeBike(){
  /* wahacz */
  const swing=new THREE.Group();swing.position.copy(PIV);frame.add(swing);
  const R=R0.clone().sub(PIV),S1l=S1.clone().sub(PIV);
- const rw=makeWheel(.318,.032,.267,tireM,rimMat,metal);rw.position.copy(R);swing.add(rw);
- rotors.push(cyl(.1,.004,metal,V(-.095,0,0),rw));rotors[1].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
+ const rw=makeWheel(.318,.032,.289,tireM,rimMat,metal);rw.position.copy(R);swing.add(rw);
+ rotors.push(cyl(.1,.004,rotorM,V(-.065,0,0),rw));rotors[1].geometry=new THREE.CylinderGeometry(.1,.1,.004,28);
  cyl(.055,.05,metal,V(.075,0,0),rw);
  for(const sx of [-1,1]){
   bar(V(sx*.055,0,0),V(sx*.075,R.y,R.z),.02,carbon,swing);
