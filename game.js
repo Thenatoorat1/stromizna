@@ -87,7 +87,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(65,1,.1,900);
 /* Jakość grafiki (SV.q): 'low' = szybko, 'high' = cienie, 'ultra' = + bloom, SSAO (GTAO), miększe cienie */
-const FX=(()=>{let comp=null,rp,ao,bl,sun=null,sz=0,rs=1,ft=0,fn=0,base=1/60,okT=0,need=4;
+const FX=(()=>{let comp=null,rp,ao,bl,sun=null,sz=0,rs=1,ft=0,fn=0,base=1/60,okT=0,need=4,slow=0,drops=0;
  const lv=()=>SV.q==='ultra'?2:SV.q==='low'?0:1,pr=()=>(lv()===0?1:Math.min(devicePixelRatio,lv()===2?1.5:2))*rs;
  const SH=[[1024,1],[2048,1.5],[2048,3.2]];
  function build(){
@@ -107,9 +107,10 @@ const FX=(()=>{let comp=null,rp,ao,bl,sun=null,sz=0,rs=1,ft=0,fn=0,base=1/60,okT
   shadow(s){if(s)sun=s;if(!sun)return;const[m,r]=SH[lv()];if(sz!==m||!sun.shadow.map||sun.shadow.map.width!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sz=m}sun.shadow.radius=r;sun.shadow.normalBias=.02},
   apply(){this.size();this.shadow()},
   /* adaptacyjna rozdzielczość: gdy jazda zwalnia poniżej ok. 45 kl./s, zmniejsza skalę renderu (min 0,6), gdy jest zapas, wraca */
-  adapt(dt,on){if(!on||dt>.1){ft=0;fn=0;return}ft+=dt;fn++;if(ft<1)return;const a=ft/fn;ft=0;fn=0;base=Math.min(Math.max(Math.min(base*1.02,a),1/144),1/57);
-   if(a>base*1.4&&rs>.6){rs=Math.max(.6,rs-.1);okT=0;need=Math.min(need*2,32);this.size()}
-   else if(a<base*1.15&&rs<1&&++okT>=need){rs=Math.min(1,rs+.1);okT=0;this.size()}else if(a>=base*1.15)okT=0},
+  adapt(dt,on){if(!on||dt>.1){ft=0;fn=0;return}ft+=dt;fn++;if(ft<2)return;const a=ft/fn;ft=0;fn=0;base=Math.min(Math.max(Math.min(base*1.02,a),1/144),1/57);
+   /* zmiana skali przestawia bufor płótna i dla gracza wygląda jak mrugnięcie, więc: dwa wolne okna z rzędu, jeden krok na raz, a po trzech spadkach już nie wracamy w górę (koniec huśtawki) */
+   if(a>base*1.4&&rs>.6){if(++slow>=2){slow=0;drops++;rs=Math.max(.6,rs-.1);okT=0;need=Math.min(need*2,64);this.size()}}
+   else{slow=0;if(a<base*1.15&&rs<1&&drops<3&&++okT>=need){rs=Math.min(1,rs+.1);okT=0;this.size()}else if(a>=base*1.15)okT=0}},
   render(){if(lv()===2){if(!comp)build();rp.scene=scene;ao.scene=scene;bl.enabled=mode!=='menu';comp.render()}else renderer.render(scene,camera)},
   get level(){return lv()}}})();
 const resize=()=>{FX.size();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
@@ -1093,5 +1094,5 @@ loadMap(SEAS?'pascia-gora-access-zima'+SEAS:'pascia-gora-access').then(r=>{RT=r;
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rider.glb?v='+VERSION,g=>{riderModel=riderRig(g,SV.gear);bike.useModel(riderModel)},undefined,e=>console.warn('model kolarza nie wczytany',e));
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/frame.glb?v='+VERSION,g=>{patchHue(g.scene,HUEU.f);frameGltf=g;bike.useFrame(g);bikeShine(bike.root)},undefined,e=>console.warn('rama nie wczytana',e));
 let last=performance.now();
-renderer.setAnimationLoop(now=>{const rdt=(now-last)/1000,dt=clamp(rdt,0,.05);last=now;FX.adapt(rdt,mode==='play'&&!paused);frame(dt)});
+renderer.setAnimationLoop(now=>{const rdt=(now-last)/1000,dt=clamp(rdt,0,.05);last=now;FX.adapt(rdt,mode==='play'&&!paused&&!P.air&&P.crashT<=0);frame(dt)});
 window.__g={get P(){return P},get T(){return T},get mode(){return mode},step,start,trailAng,end};

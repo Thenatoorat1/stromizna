@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.49.2
+- Mruganie obrazu przy wywrotkach, skokach i trikach: automatyczna skala rozdzielczości reagowała na chwilowe spadki klatek właśnie wtedy i przestawiała bufor obrazu, co wyglądało jak mrugnięcie lub skok ostrości (najmocniej na iPhonie). Teraz nie zmienia skali w locie ani podczas wywrotki, czeka na dwie wolne sekundy z rzędu, a po trzech obniżeniach już nie wraca w górę.
+
 ## 0.49.1
 - Koła: szerokość opony i obręczy skalowała się wzdłuż kierunku jazdy, więc przy szerszych oponach (Grip DH, Trailmaster, Złote Enduro) opona robiła się owalna i nie pasowała do obręczy. Teraz zmienia się tylko szerokość, koła zostają okrągłe i współosiowe.
 
