@@ -2,6 +2,11 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.49.0
+- Trzy nowe ramy 3D wzorowane na rowerach ze zdjęć (wymyślone nazwy, bez logo): Kornik Trail 29 (szara z czerwonym tylnym trójkątem), Orlik Freeride (musztardowa, pionowy amortyzator ze zbiornikiem) i Halny Bike Park (czarna z żółtymi łącznikami i sprężyną). Wybór w zakładce Rama.
+- Dwa nowe widelce 3D: Skałka 140 (jedna korona, srebrne golenie) i Titan 200 DH (dwie korony, złote rury nośne). Wybór w zakładce Części, Widelec.
+- Rama dopasowuje się jednocześnie do główki i do tylnej osi (obrót i osobne skale wzdłuż i w górę), więc tylny trójkąt trafia w koło. Widelec ma osobną wysokość klamry i miejsce przecięcia.
+
 ## 0.48.2
 - Koła: obręcz dosunięta do opony (koniec szczeliny), grubsze, wyraźne szprychy, rotor hamulca z otworami zamiast jasnego dysku, krótsza piasta, klocki bieżnika nie wchodzą już w bok opony.
 - Widelce 3D były dwa razy za szerokie i rozstawione szerzej niż koło. Teraz golenie stoją po obu stronach koła, na osi.

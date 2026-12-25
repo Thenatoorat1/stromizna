@@ -543,9 +543,16 @@ let frameObj=null;
   const s=gl.scene.clone(),MB=cfg.MB,MH=cfg.MH;/* [z,y] w modelu: suport i główka (po obrocie flip) */
   const GB=[.08,.36],GH=[-.40,.925];
   const mv=[MH[1]-MB[1],MH[0]-MB[0]],gv=[GH[1]-GB[1],GH[0]-GB[0]];
-  const sc=Math.hypot(...gv)/Math.hypot(...mv),th=Math.atan2(gv[1],gv[0])-Math.atan2(mv[1],mv[0])+(cfg.dth||0);
-  const g=new THREE.Group(),w=new THREE.Group();w.add(s);if(cfg.flip)w.rotation.y=Math.PI;g.add(w);g.scale.set(sc*.5,sc,sc);g.rotation.x=th;
-  const c=Math.cos(th),sn=Math.sin(th),by=MB[1]*sc,bz=MB[0]*sc;
+  let sc=Math.hypot(...gv)/Math.hypot(...mv),th=Math.atan2(gv[1],gv[0])-Math.atan2(mv[1],mv[0])+(cfg.dth||0),sy=sc,sz=sc;
+  if(cfg.rax){/* dopasowanie do główki i tylnej osi naraz: obrót i osobne skale wzdłuż i w górę (najmniejsze kwadraty) */
+   const GA=[.66,.35],hv=[MH[0]-MB[0],MH[1]-MB[1]],av=[cfg.rax[0]-MB[0],cfg.rax[1]-MB[1]],hg=[GH[0]-GB[0],GH[1]-GB[1]],ag=[GA[0]-GB[0],GA[1]-GB[1]];let best=1e9;
+   for(let t=th-.6;t<=th+.6;t+=.002){const c=Math.cos(t),s=Math.sin(t);let A=0,B=0,Cc=0,D=0,E=0;/* gy=c*sy*dy-s*sz*dz, gz=s*sy*dy+c*sz*dz */
+    for(const [v,gq] of [[hv,hg],[av,ag]]){const a1=c*v[1],b1=-s*v[0],a2=s*v[1],b2=c*v[0];A+=a1*a1+a2*a2;B+=a1*b1+a2*b2;Cc+=b1*b1+b2*b2;D+=a1*gq[1]+a2*gq[0];E+=b1*gq[1]+b2*gq[0]}
+    const det=A*Cc-B*B;if(Math.abs(det)<1e-9)continue;const Y=(D*Cc-B*E)/det,Z=(A*E-B*D)/det;if(Y<.5||Z<.5)continue;
+    let r=0;for(const [v,gq] of [[hv,hg],[av,ag]]){const ey=c*Y*v[1]-s*Z*v[0]-gq[1],ez=s*Y*v[1]+c*Z*v[0]-gq[0];r+=ey*ey+ez*ez}
+    if(r<best){best=r;th=t;sy=Y;sz=Z}}}
+  const g=new THREE.Group(),w=new THREE.Group();w.add(s);if(cfg.flip)w.rotation.y=Math.PI;g.add(w);g.scale.set((sy+sz)*.25,sy,sz);g.rotation.x=th;
+  const c=Math.cos(th),sn=Math.sin(th),by=MB[1]*sy,bz=MB[0]*sz;
   g.position.set(0,GB[1]-(by*c-bz*sn),GB[0]-(by*sn+bz*c));
   s.traverse(o=>{if(o.isMesh){o.castShadow=true;const m=o.material;m.metalness=.1;m.roughness=.45;if(m.map)m.map.colorSpace=THREE.SRGBColorSpace}});
   frame.add(g);frameObj=g;

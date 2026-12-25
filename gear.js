@@ -36,6 +36,8 @@ const BIKE_CATS=[
   {n:'Spire 200',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Długi skok i złote golenie. Połyka lądowania, mniej żwawy.',glb:'fork-dh',cr:.5,len:.48,col:0xc9a227,set:{fork:22}},
   {n:'Trailer 150',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Czarny, uniwersalny. Dobrze trzyma tor i dobrze tłumi.',glb:'fork-trail',cr:.5,len:.48,col:0x15161a,set:{fork:48}},
   {n:'Rakieta XC',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Lekki, srebrny i sztywny. Szybki, ale twardy na nierównościach.',glb:'fork-xc',cr:.5,len:.48,col:0xc8ccd2,set:{fork:86}},
+  {n:'Skałka 140',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Widelec z jedną koroną: srebrne golenie, czarne rury nośne. Prosty i lekki.',glb:'fork-single',cr:.75,cut:.15,wd:.253,len:.48,col:0xc8ccd2,set:{fork:55}},
+  {n:'Titan 200 DH',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Dwukoronowy widelec zjazdowy: złote rury nośne, czarne golenie i dwa mocne klamry.',glb:'fork-dual',cr:.674,cut:.15,wd:.275,len:.5,col:0xc9a227,set:{fork:18}},
   {n:'Endurak 170',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Pomarańczowe golenie, duży skok i żwawe prowadzenie.',col:0xe0701a,set:{fork:38}}]},
  {k:'shock',n:'Amortyzator',foc:'shock',list:[
   {n:'Seryjny',b:'Stromizna',sp:'Trail',st:'Wszechstronny',d:'Standardowa sprężyna.',col:0xff6a1f,set:{shock:50}},
@@ -91,7 +93,7 @@ function forkApply(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClean(G);
  const put=gl=>{const {C,DIR,UPF,A0}=P.fG,sc=gl.scene.clone(true);sc.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(sc),H=b.max.y-b.min.y,crown=b.min.y+H*(fk.cr||.5),k=(fk.len||.48)/(crown-b.min.y);
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),UPF),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;const xs=(fk.wd||.24)/((b.max.x-b.min.x)*k);
-  const cut=.26,U=[],D=[],v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
+  const cut=fk.cut||.26,U=[],D=[],v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
   sc.traverse(o=>{if(!o.isMesh)return;const gm=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(),pa=gm.attributes.position,na=gm.attributes.normal,ua=gm.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
    const up=[],un=[],uu=[],lp=[],ln=[],lu=[];
    for(let i=0;i<pa.count;i+=3){const P3=[];let dsum=0;
@@ -122,7 +124,10 @@ const FRAMES=[
  {n:'Seryjna (zjazdowa, czerwona)',b:'Stromizna',sp:'Zjazd',st:'Wszechstronny',d:'Domyślna rama z amortyzatorem. Kolor zmienisz suwakiem odcienia.',glb:null},
  {n:'Endurak Z',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Surowe aluminium z pomarańczowym tylnym trójkątem, skok pod enduro.',glb:'frame-enduro',cfg:{MB:[.012,-.175],MH:[-.322,.163],flip:1,hideSwing:1}},
  {n:'Trail XC Lekka',b:'Wicher',sp:'XC / szosa',st:'Wyścigowy',d:'Biała karbonowa rama z niebieskimi akcentami, niski skok i niska waga.',glb:'frame-xc',cfg:{MB:[-.019,-.177],MH:[-.355,.158],flip:1,hideSwing:1}},
- {n:'DH Spire',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Grafitowa rama zjazdowa z turkusem i sprężyną tylnego amortyzatora, z długim tylnym trójkątem.',glb:'frame-dh',cfg:{MB:[0,-.209],MH:[-.449,.192],flip:1,hideSwing:1}}];
+ {n:'DH Spire',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Grafitowa rama zjazdowa z turkusem i sprężyną tylnego amortyzatora, z długim tylnym trójkątem.',glb:'frame-dh',cfg:{MB:[0,-.209],MH:[-.449,.192],flip:1,hideSwing:1}},
+ {n:'Kornik Trail 29',b:'Kornik',sp:'Trail',st:'Wszechstronny',d:'Szara rama z czerwonym tylnym trójkątem i dolnym amortyzatorem. Lekka, żwawa, na każdą trasę.',glb:'frame-trail',cfg:{MB:[.028,-.222],MH:[-.412,.192],rax:[.427,-.188],flip:0,hideSwing:1}},
+ {n:'Orlik Freeride',b:'Orlik',sp:'Enduro',st:'Agresywny',d:'Musztardowa rama z pionowym amortyzatorem z dodatkowym zbiornikiem i osłoną dolnej rury.',glb:'frame-free',cfg:{MB:[.028,-.22],MH:[-.3,.2],rax:[.315,-.195],flip:0,hideSwing:1}},
+ {n:'Halny Bike Park',b:'Halny',sp:'Zjazd',st:'Agresywny',d:'Czarna rama zjazdowa z żółtymi łącznikami i sprężyną tylnego amortyzatora, wysoka górna rura.',glb:'frame-dhblack',cfg:{MB:[-.012,-.172],MH:[-.375,.145],rax:[.355,-.15],flip:0,hideSwing:1}}];
 const FRAME_CACHE={},FRAME_WAIT={};
 function frameApply(bike,G){G=gearClean(G);const f=FRAMES[G.fr];if(!bike)return;
  if(!f.glb){if(typeof frameGltf!=='undefined'&&frameGltf)bike.useFrame(frameGltf);return}
