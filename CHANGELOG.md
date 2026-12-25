@@ -2,6 +2,9 @@
 
 Numer wersji jest w jednym miejscu: stała `VERSION` w `index.html`. Przy każdej aktualizacji podbijamy go i dopisujemy wpis tutaj. Widać go w grze w prawym dolnym rogu.
 
+## 0.49.1
+- Koła: szerokość opony i obręczy skalowała się wzdłuż kierunku jazdy, więc przy szerszych oponach (Grip DH, Trailmaster, Złote Enduro) opona robiła się owalna i nie pasowała do obręczy. Teraz zmienia się tylko szerokość, koła zostają okrągłe i współosiowe.
+
 ## 0.49.0
 - Trzy nowe ramy 3D wzorowane na rowerach ze zdjęć (wymyślone nazwy, bez logo): Kornik Trail 29 (szara z czerwonym tylnym trójkątem), Orlik Freeride (musztardowa, pionowy amortyzator ze zbiornikiem) i Halny Bike Park (czarna z żółtymi łącznikami i sprężyną). Wybór w zakładce Rama.
 - Dwa nowe widelce 3D: Skałka 140 (jedna korona, srebrne golenie) i Titan 200 DH (dwie korony, złote rury nośne). Wybór w zakładce Części, Widelec.

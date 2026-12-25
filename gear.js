@@ -81,7 +81,7 @@ function applyBikeParts(bike,G){const P=bike&&bike.parts;if(!P)return;G=gearClea
  const f=bikeSel(G,'fork'),s=bikeSel(G,'shock'),br=bikeSel(G,'brakes'),w=bikeSel(G,'wheels'),sd=bikeSel(G,'saddle'),pd=bikeSel(G,'pedals');
  P.stan.color.setHex(f.col);P.spring.color.setHex(s.col);P.rim.color.setHex(w.rim);P.tire.color.setHex(w.tyre);
  P.sad.color.setHex(sd.sad);saddleApply(bike,G);forkApply(bike,G);P.sadMesh.scale.set(.068*sd.w,.03*sd.th,.16*sd.len);P.nose.material.color.setHex(sd.sad);P.grip.color.setHex(sd.grip);
- P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>{c.material.color.setHex(br.cal);c.scale.setScalar(br.cs)});P.wheelG.forEach(g=>{g.children[0].scale.x=w.tw;g.children[1].scale.x=w.tw;g.children[2].scale.x=w.rw});
+ P.rotors.forEach(r=>r.scale.set(1,br.rot,br.rot));P.cal.forEach(c=>{c.material.color.setHex(br.cal);c.scale.setScalar(br.cs)});P.wheelG.forEach(g=>{g.children[0].scale.z=w.tw;g.children[1].scale.x=w.tw;g.children[2].scale.z=w.rw});
  P.pedals.forEach(p=>{p.material.color.setHex(pd.col);p.scale.set(pd.sx,pd.sy,pd.sz)})}
 
 
