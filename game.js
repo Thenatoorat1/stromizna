@@ -154,8 +154,9 @@ function rockGeo(det=1){const g=new THREE.IcosahedronGeometry(1,det).toNonIndexe
 function tuftGeo(){const P=[];for(let i=0;i<7;i++){const a=i*.9,x=Math.cos(a)*.16,z=Math.sin(a)*.16,w=.035;P.push(x-w,0,z, x+w,0,z, x*2.2,.34+.2*hash(i,3),z*2.2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const n=new Float32Array(P.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));return g}
 
 /* ---------- las świerkowo-bukowy (prawdziwe mapy) ---------- */
-const FOREST={sky:['#a9b9b4','#e2e6df'],fog:0xb8c3b4,far:150,sun:0xfff0d8,dirt:[.30,.22,.14],ground:[.12,.21,.07],alt:[.17,.27,.09],side:.16,mount:0x70857a,hemi:1.45,sunI:1.0};
-const GRAVEL=[.56,.55,.52];
+/* mokry, mglisty las (wzór: zdjęcie z rajdu): chłodna szara mgła, stonowana zieleń, ciemna mokra droga, słońce tylko przebija */
+const FOREST={sky:['#8b9ca2','#e3e9e8'],fog:0xa4b2b3,far:125,sun:0xf1f1e6,dirt:[.19,.15,.11],ground:[.10,.16,.075],alt:[.14,.20,.085],side:.16,mount:0x66797d,hemi:1.3,sunI:.8};
+const GRAVEL=[.30,.30,.29];
 function gmesh(P,N,U,I){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
 function cardsGeo(cards){const P=[],N=[],U=[],I=[];for(const c of cards){const k=P.length/3,{o,d,n,L,W,cen}=c,sd=d.clone().cross(n).normalize();
   const a=cen?o.clone().addScaledVector(d,-L/2):o.clone(),q=[[0,-1],[1,-1],[1,1],[0,1]];
@@ -200,8 +201,8 @@ function buildWorld(){
  const WN=RT&&RT.winter||0;if(WN)Object.assign(B,WINTER,{far:[0,190,150,115][WN]});
  makeTrack();
  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
- scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,WN?[0,26,20,14][WN]:RT?18:35,B.far);world=scene;SNF.init(WN);
- scene.add(new THREE.HemisphereLight(WN?0xdfe8f5:RT?0xe4f0ea:0xcfe0ff,biome?0x8a4a28:WN?0x8794a8:RT?0x38472a:0x4a5530,(B.hemi||1.05)*LP));
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(B.fog,WN?[0,26,20,14][WN]:RT?7:35,B.far);world=scene;SNF.init(WN);
+ scene.add(new THREE.HemisphereLight(WN?0xdfe8f5:RT?0xd6e2ea:0xcfe0ff,biome?0x8a4a28:WN?0x8794a8:RT?0x38472a:0x4a5530,(B.hemi||1.05)*LP));
  sun=new THREE.DirectionalLight(B.sun,(B.sunI||1.6)*LP);sun.castShadow=true;FX.shadow(sun);
  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);menuSun=new THREE.DirectionalLight(0xffdfae,0);menuAmb=new THREE.AmbientLight(0xdfe8d8,0);scene.add(menuSun,menuSun.target,menuAmb);
  const sky=canvasTex(256,(g,n)=>{const gr=g.createLinearGradient(0,0,0,n);gr.addColorStop(0,B.sky[0]);gr.addColorStop(.46,B.sky[1]);gr.addColorStop(1,B.sky[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);if(!biome){const r=rng(9);for(let i=0;i<46;i++){const x=r()*n,y=44+r()*70,R=10+r()*22,gr=g.createRadialGradient(x,y,1,x,y,R);gr.addColorStop(0,'rgba(255,252,242,.34)');gr.addColorStop(.6,'rgba(255,250,235,.12)');gr.addColorStop(1,'rgba(255,250,235,0)');g.fillStyle=gr;g.save();g.translate(x,y);g.scale(1,.38);g.translate(-x,-y);g.fillRect(x-R,y-R,2*R,2*R);g.restore()}}});
@@ -227,7 +228,7 @@ function buildWorld(){
   float nf=1.-smoothstep(10.,40.,fdist);
   mapN.xy=(mapN.xy*normalScale+mN2.xy*.55)*(.7+.6*nf)+mN3.xy*lf*1.25;
   normal=normalize(tbn*mapN);`)};
- const veg=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.9});
+ const veg=mat(RT&&!WN?0xc9d3cb:0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.9});
  const rockM=mat(biome?0xd8805a:WN?0xaeb6c0:0xb4b2aa,{flatShading:true,map:rockTex});
  const rockMT=rockM.clone();
  const pebM=mat(biome?0xa8734f:WN?0xa8b0ba:0x86817a,{flatShading:true}),stkM=mat(0x5a4128);
@@ -1026,8 +1027,8 @@ function frame(dt){
 }
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const coarse=matchMedia('(pointer:coarse)').matches;
-function start(){{const s=$('sum');s&&(s.hidden=true);$('sumBtns').hidden=true}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
-function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
+function start(){{const s=$('sum');s&&(s.hidden=true);$('sumBtns').hidden=true}typeof TUT!=='undefined'&&TUT.stop();typeof FAUNA!=='undefined'&&FAUNA.reset();audioInit();au&&au.c.resume();mode='play';P=freshP();trk.reset();paused=false;BK=BS();camera.position.set(cx(0),P.y+3,6);UI.show(null);$('hud').hidden=false;$('vig').classList.toggle('on',!!RT&&!RT.winter);$('touch').hidden=!coarse;say('Jazda!');document.activeElement.blur()}
+function menu(){typeof TUT!=='undefined'&&TUT.stop();mode='menu';paused=false;menuArea(RT?RT.area:'rand');UI.show('menu');$('hud').hidden=true;$('vig').classList.remove('on');$('touch').hidden=true;$('go').textContent='Zjeżdżaj'}
 function end(won){
  if(typeof MP!=='undefined'&&MP.on){MP.finish(won);return}
  let score=Math.round(P.score)+(won?P.lives*1000+Math.max(0,Math.round((150-P.time)*20)):0),best=0;
