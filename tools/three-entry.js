@@ -6,4 +6,5 @@ import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
-window.THREE=Object.assign({},T,{GLTFLoader,EffectComposer,RenderPass,UnrealBloomPass,GTAOPass,OutputPass});
+import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+window.THREE=Object.assign({},T,{GLTFLoader,EffectComposer,RenderPass,UnrealBloomPass,GTAOPass,OutputPass,ShaderPass});
