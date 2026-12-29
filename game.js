@@ -573,6 +573,12 @@ let frameObj=null;
  const helmet=makeHelmet();hd.add(helmet);
  const shoes=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.07,.22),black);rider.add(m);return m});
  rider.add(hips,chest,hd);[hips,chest].forEach(m=>m.castShadow=true);
+ /* widok z kierownicy (camMode 2): bez korpusu i głowy, tylko ręce w rękawach, przedramiona i rękawice */
+ const gloveM=mat(0x1c1e22,{roughness:.8}),glv=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.052,14,10),gloveM);m.scale.set(1.05,.85,1.5);m.visible=false;rider.add(m);return m});
+ let fpOn=false;
+ function setFP(on){if(on===fpOn)return;fpOn=on;if(model)model.G.visible=!on;
+  if(model)for(const k of ['fl','fr']){limbs[k].visible=on}else for(const o of [torso,hips,chest,hd,...shoes,limbs.tl,limbs.tr,limbs.sl,limbs.sr])o.visible=!on;
+  const sk=limbs.fl.material;if(!setFP.sk)setFP.sk=sk;for(const k of ['fl','fr'])limbs[k].material=on?gloveM:setFP.sk;glv.forEach(m=>m.visible=on)}
  const Z5=[0,0,0,0,0],I4=new THREE.Matrix4(),V0=V(0,0,0);
  let model=null;
  function pose(crouch,trick,crank,shift=0,rise=0,fx=null){
@@ -589,12 +595,12 @@ let frameObj=null;
    shoes[i].position.copy(foot);feet.push(tc(foot));
    const h=tv(x*.11,hip.y,hip.z),knee=ik(h,foot,.46,.46,tv(x*.15,0,-1));span(limbs['t'+k],h,knee);span(limbs['s'+k],knee,foot);
    const s=tv(x*.19,sh.y,sh.z),hand=tv(x*.3,1.03,-.34).applyMatrix4(F).sub(RO).lerp(tv(x*.85,sh.y+.25,sh.z+.05),trick),el=ik(s,hand,.31,.31,tv(x,-.3,.3));
-   span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand);hands.push(tc(hand))});
+   span(limbs['u'+k],s,el);span(limbs['f'+k],el,hand);glv[i].position.copy(hand);hands.push(tc(hand))});
   if(model)model.drive(rider,{hip:tv(0,hip.y,hip.z),sh,feet,hands})}
- function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false)}
+ function useModel(rg){model=rg;rider.add(rg.G);[torso,hips,chest,hd,...shoes,...Object.values(limbs)].forEach(o=>o.visible=false);if(fpOn){fpOn=false;setFP(true)}}
  frame.position.y=rider.position.y=-.5;pose(0,0,0);suspend(.25,.25);const pivot=new THREE.Group();
  const parts={stan,spring:springM,rim:rimMat,wheelG:[fw,rw],tire:tireM,sad:sadM,sadMesh,nose:{material:sadM},noseMesh,rails,forkUp,forkLo,fork,fG:{C,DIR,UPF,A0},grip:gripM,rotors,cal:cals,pedals};
- return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts};
+ return{root,body,frame,rider,wheels:[fw,rw],wr:[.375,.35],pose,pivot,suspend,useModel,useFrame,parts,setFP};
 }
 
 /* ---------- model rowerzysty (GLB ze szkieletem) sterowany kośćmi ---------- */
@@ -1007,9 +1013,9 @@ function frame(dt){
  ty=Math.max(ty,ground(-tz,tx-cx(-tz))+1);
  const k=camMode===2?1:Math.min(1,dt*9);
  camera.position.set(lerp(camera.position.x,tx,k),lerp(camera.position.y,ty,Math.min(1,dt*(camMode===2?40:8))),lerp(camera.position.z,tz,k));
- if(camMode===2){camera.position.set(x,P.y+high,z-.1)}
+ if(camMode===2){const fp=mode==='play';b.setFP(fp);if(fp){b.root.updateMatrixWorld(true);camera.position.copy(b.body.localToWorld(V(0,.96,.6)))}else camera.position.set(x,P.y+high,z-.1)}else b.setFP(false)
  const hurt=3-P.lives;
- if(mode==='menu')look.set(...(RT?(por?[x+.4,P.y+.35,z+.3]:[x-1.8,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else look.set(x+Math.sin(a)*5,P.y+(camMode===2?.9:1)+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
+ if(mode==='menu')look.set(...(RT?(por?[x+.4,P.y+.35,z+.3]:[x-1.8,P.y+.9,z]):(por?[x-.7,P.y+.35,z-.5]:[x+1.1,P.y+.9,z])));else camMode===2?look.set(camera.position.x+Math.sin(a)*5,camera.position.y-.5+Math.sin(P.pitch)*2,camera.position.z-Math.cos(a)*5):look.set(x+Math.sin(a)*5,P.y+1+Math.sin(P.pitch)*2,z-Math.cos(a)*5);
  const sh=(P.v>18?(P.v-18)*.0035:0)+hurt*.006;
  camera.position.x+=(Math.random()-.5)*sh;camera.position.y+=(Math.random()-.5)*sh;
  if(mode==='menu'&&CAMF.id&&CAMF.on){CAMF.step(dt,x,P.y,z);camera.position.copy(CAMF.pos);look.copy(CAMF.look)}else{CAMF.t=0;CAMF.clear()}
